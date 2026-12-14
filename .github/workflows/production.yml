@@ -15,6 +15,12 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
+      - name: Create build env from APP_ENV_FILE secret
+        # Only NEXT_PUBLIC_* is needed at build time (baked into the browser JS).
+        env:
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: printf '%s\n' "$APP_ENV_FILE" | grep '^NEXT_PUBLIC_' > .env.production
+
       - name: Login to Docker Hub
         uses: docker/login-action@v4
         with:
@@ -28,16 +34,6 @@ jobs:
           push: true
           tags: |
             hrd2571/bongoboti-frontend:latest
-          # Baked into the browser code at build time (see the Dockerfile).
-          build-args: |
-            NEXT_PUBLIC_APP_ENV=${{ secrets.NEXT_PUBLIC_APP_ENV }}
-            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
-            NEXT_PUBLIC_API_URL_ADMIN=${{ secrets.NEXT_PUBLIC_API_URL_ADMIN }}
-            NEXT_PUBLIC_AWS_IMAGE_URL=${{ secrets.NEXT_PUBLIC_AWS_IMAGE_URL }}
-            NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION=${{ secrets.NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION }}
-            NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=${{ secrets.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }}
-            NEXT_PUBLIC_CLARITY_ID=${{ secrets.NEXT_PUBLIC_CLARITY_ID }}
-            NEXT_PUBLIC_META_TEST_EVENT_CODE=${{ secrets.NEXT_PUBLIC_META_TEST_EVENT_CODE }}
 
   deploy:
     needs: build
@@ -46,13 +42,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
 
-      - name: Copy docker-compose.yml to server
+      - name: Create env file from APP_ENV_FILE secret
+        env:
+          APP_ENV_FILE: ${{ secrets.APP_ENV_FILE }}
+        run: printf '%s\n' "$APP_ENV_FILE" > app.env
+
+      - name: Copy docker-compose.yml and env file to server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USERNAME }}
           password: ${{ secrets.SERVER_PASSWORD }}
-          source: "./docker-compose.yml"
+          source: "./docker-compose.yml,./app.env"
           target: "~/bongoboti-frontend"
 
       - name: Deploy and ensure HTTPS
@@ -64,32 +65,9 @@ jobs:
           script: |
             cd ~/bongoboti-frontend
 
-            # Create .env file with all environment variables
-            cat > .env << EOL
-            # Docker configuration
-
-            # OpenAI configuration
-            OPENAI_API_KEY=${{ secrets.OPENAI_API_KEY }}
-
-            # Proves to the backend that Bongobotika chat logs come from this server.
-            # Must match the backend repo's secret of the same name.
-            GUARD_CLIENT_ID_SSR=${{ secrets.GUARD_CLIENT_ID_SSR }}
-            GUARD_KEY_SSR_WEB=${{ secrets.GUARD_KEY_SSR_WEB }}
-
-            # Meta Conversions API, read at runtime. NEXT_PUBLIC_APP_ENV is not
-            # here on purpose: it is build-time, passed as a build arg above.
-            META_PIXEL_ID=${{ secrets.META_PIXEL_ID }}
-            META_ACCESS_TOKEN=${{ secrets.META_ACCESS_TOKEN }}
-
-            # NextAuth + social login
-            NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL }}
-            NEXTAUTH_SECRET=${{ secrets.NEXTAUTH_SECRET }}
-            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
-            GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}
-            FACEBOOK_CLIENT_ID=${{ secrets.FACEBOOK_CLIENT_ID }}
-            FACEBOOK_CLIENT_SECRET=${{ secrets.FACEBOOK_CLIENT_SECRET }}
-
-            EOL
+            # .env comes from the APP_ENV_FILE secret (copied as app.env)
+            mv -f app.env .env
+            chmod 600 .env
 
             # Restart application containers
             docker compose pull

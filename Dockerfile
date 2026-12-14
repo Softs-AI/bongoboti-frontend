@@ -37,25 +37,9 @@ ENV NEXT_SHARP_PATH=/app/node_modules/sharp
 ENV NODE_ENV=production
 
 # `NEXT_PUBLIC_*` values are copied into the JavaScript while it is built, so
-# they have to exist *here*. Setting them on the running container is too late:
-# `IS_PRODUCTION` was always false in the shipped image, which switched off
-# every browser Meta event and the PageView beacon.
-ARG NEXT_PUBLIC_APP_ENV
-ENV NEXT_PUBLIC_APP_ENV=$NEXT_PUBLIC_APP_ENV
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
-ARG NEXT_PUBLIC_API_URL_ADMIN
-ENV NEXT_PUBLIC_API_URL_ADMIN=$NEXT_PUBLIC_API_URL_ADMIN
-ARG NEXT_PUBLIC_AWS_IMAGE_URL
-ENV NEXT_PUBLIC_AWS_IMAGE_URL=$NEXT_PUBLIC_AWS_IMAGE_URL
-ARG NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION
-ENV NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION=$NEXT_PUBLIC_FACEBOOK_DOMAIN_VERIFICATION
-ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-ENV NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=$NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
-ARG NEXT_PUBLIC_CLARITY_ID
-ENV NEXT_PUBLIC_CLARITY_ID=$NEXT_PUBLIC_CLARITY_ID
-ARG NEXT_PUBLIC_META_TEST_EVENT_CODE
-ENV NEXT_PUBLIC_META_TEST_EVENT_CODE=$NEXT_PUBLIC_META_TEST_EVENT_CODE
+# they must exist *here*: CI writes them to .env.production (from the
+# APP_ENV_FILE secret) and `COPY . .` above brings them in. Setting them on the
+# running container is too late.
 
 RUN \
   if [ -f yarn.lock ]; then yarn run build; \

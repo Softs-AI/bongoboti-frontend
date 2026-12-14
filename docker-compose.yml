@@ -4,49 +4,16 @@ services:
     container_name: bongoboti-frontend
     ports:
       - "3004:3000"
+    # All runtime variables (INTERNAL_API_URL, OPENAI_API_KEY, GUARD_KEY_SSR_WEB,
+    # META_*, NEXTAUTH_*, GOOGLE_*, FACEBOOK_*) come from the server's .env, which
+    # CI writes from the APP_ENV_FILE secret. Server-only secrets must never get a
+    # NEXT_PUBLIC_ name.
+    env_file:
+      - .env
     environment:
-      # Where server-side renders reach the API. Unset, `SERVER_BASE_URL` falls
-      # back to the public `NEXT_PUBLIC_API_URL`, which sends all ten of a
-      # homepage render's API calls out through DNS, TLS and the reverse proxy
-      # to reach a process on this same host — ten handshakes per render, and a
-      # handshake that gets reset is what Next logs as `TypeError: fetch failed`
-      # from a background revalidation. Point this at the API directly (plain
-      # HTTP, no proxy hop) and those handshakes stop existing.
-      #
-      # Note this container's own `127.0.0.1` is not the host's: use the API's
-      # service name if it is a container on the `web` network, or the host
-      # gateway if the API runs outside Docker.
-      - INTERNAL_API_URL=${INTERNAL_API_URL:-}
-      # Without a cap, Node sizes its heap from the host's 7.7GB and lets
-      # garbage pile up before collecting. 512MB is several times what this
-      # server needs once the React Query timer leak (see services/util.tsx)
-      # is gone, and a regression now restarts the container instead of
-      # squeezing every other service on the host.
+      # Cap the Node heap (otherwise it sizes from the host's RAM); a regression
+      # restarts the container instead of squeezing every other service.
       - NODE_OPTIONS=--max-old-space-size=512
-      # Bongobotika's "Ask anything" chat (`/api/assistant`). Server-only — never
-      # give it a NEXT_PUBLIC_ name. Without it the chat answers "not
-      # configured" and the rest of the site is unaffected.
-      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
-      # Shared secret for recording Bongobotika chats in the backend
-      # (`app/api/assistant/chatLog.ts`). Server-only, like the key above, and
-      # the same value as the backend's. Without it chats still work but none
-      # are saved.
-      - GUARD_KEY_SSR_WEB=${GUARD_KEY_SSR_WEB:-}
-      # Meta Conversions API (`app/api/meta/track`). Server-only: the access
-      # token must never get a NEXT_PUBLIC_ name. Listing them here is what
-      # delivers them — the deploy writes them to `.env`, but Compose only uses
-      # that file to fill in `${...}`, so a variable not named under
-      # `environment:` never reaches the container. Without both, every server
-      # event is sent to `.../undefined/events` and Meta rejects it.
-      - META_PIXEL_ID=${META_PIXEL_ID:-}
-      - META_ACCESS_TOKEN=${META_ACCESS_TOKEN:-}
-      # NextAuth + social login (Google / Facebook). Server-only secrets.
-      - NEXTAUTH_URL=${NEXTAUTH_URL:-}
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-}
-      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
-      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
-      - FACEBOOK_CLIENT_ID=${FACEBOOK_CLIENT_ID:-}
-      - FACEBOOK_CLIENT_SECRET=${FACEBOOK_CLIENT_SECRET:-}
     mem_limit: 768m
     restart: unless-stopped
     networks:
