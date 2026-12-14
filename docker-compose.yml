@@ -11,6 +11,8 @@ services:
     env_file:
       - .env
     environment:
+      # Pinned: Caddy proxies to bongoboti-frontend:3000.
+      - PORT=3000
       # Cap the Node heap (otherwise it sizes from the host's RAM); a regression
       # restarts the container instead of squeezing every other service.
       - NODE_OPTIONS=--max-old-space-size=512
