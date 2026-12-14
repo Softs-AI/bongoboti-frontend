@@ -2,8 +2,8 @@ services:
   app:
     image: abdullahmobin/bongoboti-frontend:latest
     container_name: bongoboti-frontend
-    ports:
-      - "3004:3000"
+    # No published host port: the host Caddy reaches this container by name
+    # (bongoboti-frontend:3000) over the `web` network.
     # All runtime variables (INTERNAL_API_URL, OPENAI_API_KEY, GUARD_KEY_SSR_WEB,
     # META_*, NEXTAUTH_*, GOOGLE_*, FACEBOOK_*) come from the server's .env, which
     # CI writes from the APP_ENV_FILE secret. Server-only secrets must never get a
