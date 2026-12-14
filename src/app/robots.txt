@@ -1,0 +1,110 @@
+User-agent: *
+Allow: /
+
+# Prefer clean URLs — do not encourage ?page=1 duplicates
+Disallow: /*?page=1
+Disallow: /*?page=1&
+Disallow: /brand/*?page=1
+Disallow: /category/*?page=1
+Disallow: /origin/*?page=1
+Disallow: /main-category/*?page=1
+Disallow: /products?page=1
+Disallow: /products?page=1&
+
+# Thin faceted filter pages — crawlable via links but keep budget on clean routes
+Disallow: /products?*occasion=
+Disallow: /products?*fabric=
+
+# Block tracking / sort clutter
+Disallow: /*?sort=
+Disallow: /*?filter=
+Disallow: /*?price=
+Disallow: /*?*fbclid=
+Disallow: /*?*gclid=
+Disallow: /*?*utm_
+
+# Block empty filter values
+Disallow: /products?brand=$
+Disallow: /products?category=$
+Disallow: /products?productType=$
+Disallow: /products?occasion=$
+Disallow: /products?fabric=$
+
+Disallow: /auth/
+Disallow: /wishlist
+Disallow: /cart
+Disallow: /checkout
+Disallow: /dashboard
+Disallow: /combo
+Disallow: /search
+Disallow: /index.php/
+Disallow: */store-location
+
+User-agent: NinjaBot
+Allow: /
+
+User-agent: Mediapartners-Google*
+Allow: /
+
+User-agent: Googlebot-Smartphone
+Allow: /
+
+User-agent: SearchGPT
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Perplexity
+Allow: /
+
+# Block SEO tools
+User-agent: SemrushBot
+Disallow: /
+
+User-agent: SemrushBot-SA
+Disallow: /
+
+User-agent: SemrushBot-BA
+Disallow: /
+
+User-agent: SemrushBot-SI
+Disallow: /
+
+User-agent: SemrushBot-SWA
+Disallow: /
+
+User-agent: SemrushBot-CT
+Disallow: /
+
+User-agent: AhrefsBot
+Disallow: /
+
+User-agent: LinkWalker
+Disallow: /
+
+User-agent: GigaBlast Spider
+Disallow: /
+
+User-agent: BLEXBot
+Disallow: /
+
+User-agent: UptimeRobot/2.0
+Disallow: /
+
+Sitemap: https://bongoboti.com/sitemap.xml

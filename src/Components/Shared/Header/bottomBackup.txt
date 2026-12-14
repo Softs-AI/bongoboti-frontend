@@ -1,0 +1,201 @@
+"use client";
+import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
+import { ROUTES } from "@/Routes";
+import { signOut } from "next-auth/react";
+import Image from "next/image";
+import Link from "next/link";
+import { redirect, usePathname, useRouter } from "next/navigation";
+import React, { useContext } from "react";
+import {
+  AiFillHome,
+  AiOutlineHeart,
+  AiOutlineShoppingCart,
+} from "react-icons/ai";
+import { BiMessageRounded } from "react-icons/bi";
+import { FaUserCircle } from "react-icons/fa";
+
+const BottomBarForMobile = () => {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { localCartItems, userHeaderDetails }: ContextDataType =
+    useContext(LocalDataContext);
+  const [showBrandsModal, setShowBrandsModal] = React.useState(false);
+
+  const isActive = (path: string) => pathname === path;
+  return (
+    <div className="w-full rounded-t-2xl bg-black px-4 pb-2 pt-3 shadow-lg">
+      <div className="relative flex items-center justify-between">
+        <Link href={ROUTES.HOME}>
+          <button
+            className="flex flex-col items-center"
+            aria-label="homePageButton"
+          >
+            <AiFillHome
+              className={`text-2xl ${isActive(ROUTES.HOME) ? "text-[#a2784e]" : "text-white"}`}
+            />
+            <span
+              className={`text-[10px] ${isActive(ROUTES.HOME) ? "text-[#a2784e]" : "text-white"}`}
+            >
+              Home
+            </span>
+          </button>
+        </Link>
+
+        <Link href={ROUTES.WISHLIST} className="mr-[55px]">
+          <div className="flex flex-col items-center">
+            <button
+              className="flex flex-col items-center"
+              aria-label="wishListButton"
+            >
+              <AiOutlineHeart
+                className={`text-2xl ${isActive(ROUTES.WISHLIST) ? "text-[#a2784e]" : "text-white"}`}
+              />
+              <span
+                className={`text-[10px] ${isActive(ROUTES.WISHLIST) ? "text-[#a2784e]" : "text-white"}`}
+              >
+                Wishlist
+                {userHeaderDetails?.wishlistCount ? (
+                  <span className="bg-primary absolute right-[-15px] top-[-10px] rounded-full px-2 py-1 text-xs text-white">
+                    ({userHeaderDetails?.wishlistCount})
+                  </span>
+                ) : (
+                  ""
+                )}
+              </span>
+            </button>
+          </div>
+        </Link>
+
+        <Link
+          href={ROUTES.CART}
+          className="bg-aliceblue absolute -top-10 left-1/2 flex h-[70px] w-[70px] -translate-x-1/2 transform items-center justify-center rounded-full border-4 border-white bg-[#A2784E] p-1.5 shadow"
+        >
+          <div className="flex flex-col items-center">
+            <button
+              className="flex flex-col items-center"
+              aria-label="cartButton"
+            >
+              <AiOutlineShoppingCart className="text-2xl text-white" />
+              <span className="text-[10px] text-white">
+                Cart{" "}
+                <span>
+                  {userHeaderDetails?.cartCount ? (
+                    <span>({userHeaderDetails?.cartCount})</span>
+                  ) : !userHeaderDetails && localCartItems?.length ? (
+                    <span>({localCartItems?.length})</span>
+                  ) : (
+                    ""
+                  )}
+                </span>
+              </span>
+            </button>
+          </div>
+        </Link>
+
+        <Link href="http://m.me/glowmeko" target="_blank" className="ml-[55px]">
+          <button
+            className="flex flex-col items-center"
+            aria-label="messangerButton"
+          >
+            <BiMessageRounded
+              className={`text-2xl ${isActive("http://m.me/glowmeko") ? "text-[#a2784e]" : "text-white"}`}
+            />
+            <span
+              className={`text-[10px] ${isActive("http://m.me/glowmeko") ? "text-[#a2784e]" : "text-white"}`}
+            >
+              Message
+            </span>
+          </button>
+        </Link>
+
+        <Link href="#">
+          <button
+            className="relative"
+            onMouseEnter={() => setShowBrandsModal(true)}
+            onMouseLeave={() => setShowBrandsModal(false)}
+            onClick={() => {
+              if (userHeaderDetails?.userDetails?.name) {
+                setShowBrandsModal(!showBrandsModal);
+              } else {
+                router.push(ROUTES.LOG_IN(""));
+              }
+            }}
+            aria-label="UserButton"
+          >
+            <div className="text-white">
+              {userHeaderDetails?.userDetails?.profilePicture ? (
+                <Image
+                  src={userHeaderDetails?.userDetails?.profilePicture ?? ""}
+                  alt="profile"
+                  className="rounded-full"
+                  height={100}
+                  width={100}
+                  style={{ height: "30px", width: "30px" }}
+                />
+              ) : (
+                <>
+                  {userHeaderDetails?.userDetails?.name ? (
+                    <div className="flex flex-col items-center">
+                      <span className="rounded-full bg-white px-2 py-1 text-xs font-bold text-white">
+                        {userHeaderDetails?.userDetails?.name.slice(0, 1)}
+                      </span>
+                      <span className="text-[10px] text-white">
+                        {userHeaderDetails?.userDetails?.name?.split(" ")[0]}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center">
+                      <FaUserCircle className="text-2xl text-white" />
+                      <span className="text-[10px] text-white">User</span>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+            {showBrandsModal && (
+              <UserMenuDropdownSmall userDetails={userHeaderDetails} />
+            )}
+          </button>
+        </Link>
+      </div>
+    </div>
+  );
+};
+
+export default BottomBarForMobile;
+
+const UserMenuDropdownSmall = ({ userDetails }: { userDetails: any }) => {
+  return (
+    <div className="absolute bottom-[40px]  right-[-10px]   w-40 border border-gray-300 bg-white p-4 shadow">
+      <div>
+        <button className="mb-2 w-full border-b-2">
+          <Link href={ROUTES.DASHBOARD.HOME}>Dashboard</Link>
+        </button>
+        <button className="mb-2 w-full border-b-2">
+          <Link href={ROUTES.DASHBOARD.ORDERS.HOME}>Orders</Link>
+        </button>
+        <button className="mb-2 w-full border-b-2">
+          <Link href={ROUTES.DASHBOARD.PROFILE}>Profile</Link>
+        </button>
+        {/* <button className="mb-2 w-full border-b-2">
+          <Link href={ROUTES.DASHBOARD.SUPPORT.HOME}>Support</Link>
+        </button> */}
+        <button>
+          {userDetails?.userDetails?.email ? (
+            <button
+              onClick={() => {
+                document.cookie = `GMK=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
+                signOut();
+                redirect(ROUTES.HOME);
+              }}
+            >
+              Log Out
+            </button>
+          ) : (
+            <Link href={ROUTES.LOG_IN("")}>Log In</Link>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+};

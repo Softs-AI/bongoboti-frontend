@@ -1,0 +1,1207 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+ * Truly global element defaults
+ * ------------------------------------------------------------------------- */
+body {
+  font-weight: 400;
+}
+
+ul {
+  list-style-type: disc;
+  margin-left: 40px;
+  font-weight: normal;
+}
+
+li {
+  margin-bottom: 0.5em;
+  font-weight: normal;
+}
+
+p {
+  font-weight: normal;
+}
+
+/* ---------------------------------------------------------------------------
+ * Global utilities used across many routes
+ * ------------------------------------------------------------------------- */
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.top-div {
+  z-index: 9999 !important;
+}
+
+@media (min-width: 768px) {
+  .rtl-md {
+    direction: rtl;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Third-party: react-inner-image-zoom emits these class names at runtime,
+ * so they must stay global (a CSS Module would scope/rename them and break
+ * the library's markup).
+ * ------------------------------------------------------------------------- */
+.iiz {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.iiz > div {
+  height: 100% !important;
+}
+
+.iiz__img {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * Styles for CMS / rich-text HTML injected via dangerouslySetInnerHTML.
+ * These target descendant tags inside untrusted HTML across several pages,
+ * so they stay global (CSS Modules can't reach un-scoped injected markup).
+ * ------------------------------------------------------------------------- */
+.dangerouslyHtml p strong {
+  font-weight: 500;
+}
+
+.textStyle h1 {
+  @apply text-[24px] font-bold text-black;
+}
+
+.textStyle h2 {
+  @apply text-[20px] font-bold text-black;
+}
+
+.textStyle h3 {
+  @apply text-[16px] font-bold text-black;
+}
+
+.textStyle a {
+  @apply text-[16px] font-bold text-primary underline;
+}
+
+/* ---------------------------------------------------------------------------
+ * Brand / category description card (ListingDescription.tsx). The HTML comes
+ * from the admin's rich-text editor, often with inline font sizes and copied
+ * ChatGPT spans, so sizes and colours are reset here for a consistent read.
+ * ------------------------------------------------------------------------- */
+.listing-description {
+  @apply max-w-[860px] text-[15px] leading-7 text-gray-700 md:text-base md:leading-8;
+}
+.listing-description * {
+  font-size: inherit !important;
+  line-height: inherit;
+}
+.listing-description span,
+.listing-description strong {
+  color: inherit;
+}
+.listing-description strong,
+.listing-description b {
+  @apply font-semibold text-gray-900;
+}
+.listing-description h1,
+.listing-description h2 {
+  @apply mb-3 mt-8 font-semibold text-gray-900;
+  font-size: 1.35rem !important;
+  line-height: 1.35 !important;
+}
+.listing-description > h1:first-child,
+.listing-description > h2:first-child {
+  @apply mt-0 pb-3;
+  font-size: 1.6rem !important;
+  border-bottom: 2px solid #eddadf;
+}
+.listing-description h3,
+.listing-description h4 {
+  @apply mb-2 mt-6 font-semibold text-gray-900;
+  font-size: 1.1rem !important;
+  line-height: 1.4 !important;
+}
+.listing-description p {
+  @apply my-3;
+}
+.listing-description ul,
+.listing-description ol {
+  @apply my-3 pl-0;
+  list-style: none;
+}
+.listing-description li {
+  @apply relative my-1.5 pl-6;
+}
+.listing-description ul > li::before {
+  content: "";
+  @apply absolute left-1 top-[0.7em] h-2 w-2 rounded-full bg-primary;
+}
+.listing-description ol {
+  counter-reset: listing-ol;
+}
+.listing-description ol > li::before {
+  counter-increment: listing-ol;
+  content: counter(listing-ol) ".";
+  @apply absolute left-0 top-0 font-semibold text-primary;
+}
+.listing-description a {
+  @apply font-medium text-primary underline decoration-primary/40 underline-offset-4 transition hover:decoration-primary;
+}
+.listing-description table {
+  @apply my-4 w-full border-collapse text-sm;
+}
+.listing-description th,
+.listing-description td {
+  @apply border border-[#eddadf] px-3 py-2 text-left align-top;
+}
+.listing-description th {
+  @apply bg-[#faf3f5] font-semibold text-gray-900;
+}
+.listing-description blockquote {
+  @apply my-4 rounded-r-lg border-l-4 border-primary bg-[#faf3f5] px-4 py-3 text-gray-800;
+}
+.listing-description img {
+  @apply my-4 h-auto max-w-full rounded-xl;
+}
+
+/* ---------------------------------------------------------------------------
+ * Homepage offer sections and navbar chips, styled per offer from the admin
+ * panel. A slug stored on the offer is mapped to one of these classes in
+ * `offerStyles.ts`; nothing here is ever built from a stored string.
+ * ------------------------------------------------------------------------- */
+@keyframes offerFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes offerSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes offerZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes offerBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes offerPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes offerShine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes offerBlink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes offerGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+  50% {
+    box-shadow: 0 0 10px 1px currentColor;
+  }
+}
+
+/* Section headings */
+.offer-anim-fade-in {
+  animation: offerFadeIn 0.6s ease-out both;
+}
+
+.offer-anim-slide-up {
+  animation: offerSlideUp 0.6s ease-out both;
+}
+
+.offer-anim-zoom-in {
+  animation: offerZoomIn 0.5s ease-out both;
+}
+
+.offer-anim-bounce {
+  display: inline-block;
+  animation: offerBounce 1.6s ease-in-out infinite;
+}
+
+.offer-anim-pulse {
+  display: inline-block;
+  animation: offerPulse 1.8s ease-in-out infinite;
+}
+
+/* Paints the text itself, so it overrides any colour picked for the title. */
+.offer-anim-shine {
+  background-image: linear-gradient(
+    90deg,
+    #f43f5e 0%,
+    #f97316 25%,
+    #facc15 50%,
+    #f97316 75%,
+    #f43f5e 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: offerShine 3s linear infinite;
+}
+
+/* Navbar chips */
+.offer-nav-pulse {
+  animation: offerPulse 1.8s ease-in-out infinite;
+}
+
+.offer-nav-bounce {
+  animation: offerBounce 1.6s ease-in-out infinite;
+}
+
+.offer-nav-blink {
+  animation: offerBlink 1.4s steps(1, end) infinite;
+}
+
+.offer-nav-glow {
+  animation: offerGlow 1.8s ease-in-out infinite;
+}
+
+.offer-nav-shine {
+  background-image: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 75%
+  );
+  background-size: 200% 100%;
+  animation: offerShine 2.2s linear infinite;
+}
+
+/* Looping animations are decoration; honour a reader who opted out of motion. */
+@media (prefers-reduced-motion: reduce) {
+  .offer-anim-bounce,
+  .offer-anim-pulse,
+  .offer-anim-shine,
+  .offer-nav-pulse,
+  .offer-nav-bounce,
+  .offer-nav-blink,
+  .offer-nav-glow,
+  .offer-nav-shine {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Flat-offer badge ("⚡ 11.11") on product cards and product pages. A shine
+ * sweeps across, then the badge gives a small pop, every few seconds; the
+ * bolt flickers. All motion stops for visitors who prefer reduced motion.
+ * ------------------------------------------------------------------------- */
+/* Zero specificity, so a utility like `absolute` can still place the badge. */
+:where(.flat-offer-badge) {
+  position: relative;
+}
+
+.flat-offer-badge {
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  overflow: hidden;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 0.32em 0.7em 0.32em 0.5em;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  color: #fff;
+  text-shadow: 0 1px 1px rgba(127, 29, 29, 0.35);
+  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 45%, #f97316 100%);
+  box-shadow:
+    0 3px 10px -3px rgba(225, 29, 72, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  animation: flatOfferPop 3.6s ease-in-out infinite;
+}
+
+.flat-offer-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.7) 50%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  animation: flatOfferShine 3.6s ease-in-out infinite;
+}
+
+.flat-offer-badge__bolt {
+  color: #fde047;
+  filter: drop-shadow(0 0 2px rgba(253, 224, 71, 0.9));
+  animation: flatOfferBolt 1.4s ease-in-out infinite;
+}
+
+@keyframes flatOfferShine {
+  0%,
+  50% {
+    transform: translateX(-130%);
+  }
+  80%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+@keyframes flatOfferPop {
+  0%,
+  78%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  83% {
+    transform: scale(1.1) rotate(-4deg);
+  }
+  88% {
+    transform: scale(1.04) rotate(3deg);
+  }
+  93% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes flatOfferBolt {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flat-offer-badge,
+  .flat-offer-badge::after,
+  .flat-offer-badge__bolt {
+    animation: none;
+  }
+}
+
+/* Offer countdown: each number slides in when it changes. */
+/* Bongobotika launcher: an icon button whose border always glows. A spinning
+   conic gradient sits behind the face and shows as a 3px ring. */
+.bongobotika-launcher {
+  position: relative;
+  display: flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 3px;
+  overflow: hidden;
+  isolation: isolate;
+  animation: bongobotikaPulse 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease;
+}
+.bongobotika-launcher:hover {
+  transform: scale(1.06);
+}
+.bongobotika-launcher::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  background: conic-gradient(#f3b6c6, #ff9a8b, #e9b8ff, #8a1538, #f3b6c6);
+  animation: bongobotikaSpin 3s linear infinite;
+}
+.bongobotika-launcher__face {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 25%, #ba163f, #8a1538 55%, #6b1030);
+  color: #fff;
+}
+@keyframes bongobotikaSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bongobotikaPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 10px 1px rgba(243, 182, 198, 0.55), 0 6px 18px -6px rgba(107, 16, 48, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 22px 5px rgba(255, 154, 139, 0.55), 0 6px 18px -6px rgba(107, 16, 48, 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bongobotika-launcher,
+  .bongobotika-launcher::before {
+    animation: none;
+  }
+  .bongobotika-launcher {
+    box-shadow: 0 0 14px 3px rgba(243, 182, 198, 0.6);
+  }
+}
+
+/* Live offer bar: a slow light sweep so it catches the eye. */
+.offer-bar-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: offerBarSweep 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes offerBarSweep {
+  0%,
+  35% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-bar-live::before {
+    animation: none;
+    display: none;
+  }
+}
+
+.countdown-digit {
+  display: inline-block;
+  animation: countdownTick 0.35s ease-out;
+}
+
+@keyframes countdownTick {
+  from {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .countdown-digit {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Seasonal theme layer (Components/SeasonalTheme/SeasonalThemeLayer.tsx)
+   Only transform/opacity are animated, so everything runs on the compositor.
+   ========================================================================== */
+.seasonal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.seasonal-layer > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---- Winter: falling snow (no fog, so the page stays fully clear) ---- */
+.st-flake {
+  top: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  /* Soft icy flake drawn with a gradient (no blur filter = cheap): white
+     core, pale-blue body, feathered edge — reads as snow on a white page. */
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(219, 234, 254, var(--alpha)) 38%,
+    rgba(147, 197, 253, calc(var(--alpha) * 0.55)) 62%,
+    rgba(147, 197, 253, 0) 75%
+  );
+  box-shadow: 0 0 8px rgba(147, 197, 253, 0.55);
+  will-change: transform;
+  animation: st-fall var(--duration) linear var(--delay) infinite;
+}
+
+/* ---- Monsoon: rain + cool tint ---- */
+.st-rain-tint {
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(51, 65, 85, 0.12),
+    rgba(51, 65, 85, 0) 40%
+  );
+}
+.st-drop {
+  top: 0;
+  width: 1.5px;
+  height: var(--len);
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    rgba(100, 116, 139, 0),
+    rgba(100, 116, 139, var(--alpha))
+  );
+  will-change: transform;
+  animation: st-rain var(--duration) linear var(--delay) infinite;
+}
+
+/* ---- Summer: sun glow + floating sparkles ---- */
+.st-sun {
+  top: -20vmax;
+  right: -20vmax;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(253, 186, 116, 0.42),
+    rgba(251, 191, 36, 0.16) 40%,
+    rgba(251, 191, 36, 0) 70%
+  );
+  will-change: transform, opacity;
+  animation: st-sun-pulse 7s ease-in-out infinite alternate;
+}
+.st-heat {
+  inset: auto 0 0 0;
+  height: 35%;
+  background: linear-gradient(
+    to top,
+    rgba(238, 186, 199, 0.22),
+    rgba(238, 186, 199, 0)
+  );
+}
+.st-sparkle {
+  bottom: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(251, 191, 36, 0.95),
+    rgba(251, 191, 36, 0) 70%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: st-rise var(--duration) ease-in-out var(--delay) infinite;
+}
+
+/* ==========================================================================
+   Seasonal discount badge on product cards (.seasonal-badge = the "xx% OFF"
+   badge, .seasonal-badge-wrap = its positioned wrapper). Static inline SVGs;
+   only the summer fan blades animate (transform only, on the GPU).
+   ========================================================================== */
+html[data-seasonal-theme] .seasonal-badge {
+  z-index: 1; /* own stacking context so decorations layer around the text */
+}
+html[data-seasonal-theme] .seasonal-badge-wrap {
+  box-shadow: none;
+}
+html[data-seasonal-theme] .seasonal-badge::before,
+html[data-seasonal-theme] .seasonal-badge::after {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Winter: the discount is printed on the chest of a puffer jacket. */
+html[data-seasonal-theme="winter"] .seasonal-badge {
+  margin: 20px 16px 0 0;
+  background: transparent;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.6);
+}
+html[data-seasonal-theme="winter"] .seasonal-badge::before {
+  content: "";
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 80px;
+  height: 80px;
+  transform: translate(-50%, -46%);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23e0f2fe' stroke='%237dd3fc' stroke-width='.8' stroke-linejoin='round'%3E%3Cpath d='M18 55l2 7 2-6.4z'/%3E%3Cpath d='M23.5 56.3l1.6 4.6 1.6-4.2z'/%3E%3Cpath d='M29 57l2 7 2-7z'/%3E%3Cpath d='M35 57l1.6 5 1.6-5.1z'/%3E%3Cpath d='M40.5 56.5l2 6.6 2-7.2z'/%3E%3Cpath d='M46 55.2l1.4 4 1.3-4.6z'/%3E%3Cpath d='M5 44.4l1.4 5 1.5-3.9z'/%3E%3Cpath d='M8.5 45.8l1.2 3.6 1.2-2.9z'/%3E%3Cpath d='M53 45.8l1.2 3.6 1.2-2.9z'/%3E%3Cpath d='M56 45.1l1.5 5 1.4-3.9z'/%3E%3C/g%3E%3Cpath d='M20 14c2-1 4-1.4 6-1.2M38 12.8c2-.2 4 .2 6 1.2' stroke='%23fff' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E") center / contain no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M17 15 5 41l7 3 9-15z' fill='%231d4ed8'/%3E%3Cpath d='M47 15l12 26-7 3-9-15z' fill='%231d4ed8'/%3E%3Cpath d='M17 13c5-3 9-4 15-4s10 1 15 4l2 41c-6 3-11 4-17 4s-11-1-17-4z' fill='%232563eb'/%3E%3C/g%3E%3Cpath d='M5 41l7 3-1 3-7-3z' fill='%231e3a8a'/%3E%3Cpath d='M59 41l-7 3 1 3 7-3z' fill='%231e3a8a'/%3E%3Cpath d='M16 50c10 3 22 3 32 0M11 27l7 2M53 27l-7 2M8 34l8 2M56 34l-8 2' stroke='%2393c5fd' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M17 13c2-5 7-8 15-8s13 3 15 8c-2 3-4 3-6 1-2 3-4 3-6 0-2 3-4 3-6 0-2 3-4 3-6 0-2 2-4 2-6-1z' fill='%23f5ede0' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M21 10c3-2 7-3 11-3s8 1 11 3' stroke='%23d6c3a5' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.3));
+}
+
+/* Winter animation: the jacket shivers in short bursts (cards out of sync),
+   frost sparkles twinkle around it. Transform/opacity only. */
+html[data-seasonal-theme="winter"] .seasonal-badge {
+  animation: st-shiver 2.4s linear infinite;
+  will-change: transform;
+}
+html[data-seasonal-theme="winter"] :nth-child(2n) > .seasonal-card .seasonal-badge,
+html[data-seasonal-theme="winter"] .seasonal-card:nth-child(2n) .seasonal-badge {
+  animation-delay: -0.8s;
+}
+html[data-seasonal-theme="winter"] :nth-child(3n) > .seasonal-card .seasonal-badge,
+html[data-seasonal-theme="winter"] .seasonal-card:nth-child(3n) .seasonal-badge {
+  animation-delay: -1.6s;
+}
+html[data-seasonal-theme="winter"] .seasonal-badge::after {
+  content: "";
+  left: 50%;
+  top: 50%;
+  width: 92px;
+  height: 92px;
+  margin: -44px 0 0 -46px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='%23fff' stroke='%2338bdf8' stroke-width='.5'%3E%3Cpath transform='translate%285 12%29 scale%281%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3Cpath transform='translate%2859 10%29 scale%280.8%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3Cpath transform='translate%282 30%29 scale%280.7%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3Cpath transform='translate%2862 30%29 scale%280.9%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3Cpath transform='translate%2810 60%29 scale%280.7%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3Cpath transform='translate%2855 62%29 scale%280.8%29' d='M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1z'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  animation: st-frost-twinkle 1.8s ease-in-out infinite alternate;
+}
+@keyframes st-shiver {
+  0%, 34%, 100% { transform: translate(0, 0) rotate(0); }
+  3% { transform: translate(-1.6px, 0) rotate(-2.5deg); }
+  6% { transform: translate(1.6px, -0.6px) rotate(2.5deg); }
+  9% { transform: translate(-1.4px, 0.4px) rotate(-2deg); }
+  12% { transform: translate(1.4px, 0) rotate(2deg); }
+  15% { transform: translate(-1.2px, -0.4px) rotate(-1.6deg); }
+  18% { transform: translate(1.2px, 0.4px) rotate(1.6deg); }
+  21% { transform: translate(-1px, 0) rotate(-1.2deg); }
+  24% { transform: translate(1px, -0.3px) rotate(1.2deg); }
+  27% { transform: translate(-0.6px, 0) rotate(-0.6deg); }
+  30% { transform: translate(0.6px, 0) rotate(0.6deg); }
+}
+@keyframes st-frost-twinkle {
+  from { opacity: 0.25; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-seasonal-theme="winter"] .seasonal-badge,
+  html[data-seasonal-theme="winter"] .seasonal-badge::after {
+    animation: none;
+  }
+}
+/* Phones: product cards are ~170px wide, so the jacket shrinks to fit. */
+@media (max-width: 767px) {
+  html[data-seasonal-theme="winter"] .seasonal-badge {
+    margin: 12px 9px 0 0;
+    padding: 3px 4px;
+    font-size: 8px;
+    line-height: 1.15;
+  }
+  html[data-seasonal-theme="winter"] .seasonal-badge::before {
+    width: 50px;
+    height: 50px;
+  }
+  html[data-seasonal-theme="winter"] .seasonal-badge::after {
+    width: 58px;
+    height: 58px;
+    margin: -28px 0 0 -29px;
+  }
+}
+
+/* Monsoon: the badge stands under an open umbrella. */
+html[data-seasonal-theme="monsoon"] .seasonal-badge {
+  margin: 34px 6px 0 0;
+  border-radius: 8px;
+}
+html[data-seasonal-theme="monsoon"] .seasonal-badge::before {
+  content: "";
+  left: 50%;
+  bottom: calc(100% - 3px);
+  width: 64px;
+  height: 40px;
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cg fill='%2338bdf8' stroke='%23fff' stroke-width='1'%3E%3Cpath d='M4 22c1.3 1.7 2 2.8 2 3.8a2 2 0 0 1-4 0c0-1 .7-2.1 2-3.8z'/%3E%3Cpath d='M60 20c1.3 1.7 2 2.8 2 3.8a2 2 0 0 1-4 0c0-1 .7-2.1 2-3.8z'/%3E%3Cpath d='M9 3c1.1 1.5 1.7 2.4 1.7 3.2a1.7 1.7 0 0 1-3.4 0c0-.8.6-1.7 1.7-3.2z'/%3E%3Cpath d='M55 4c1.1 1.5 1.7 2.4 1.7 3.2a1.7 1.7 0 0 1-3.4 0c0-.8.6-1.7 1.7-3.2z'/%3E%3C/g%3E%3Cpath d='M32 1v4' stroke='%231e293b' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 28C8 15 18 5 32 5s24 10 24 23c-3-3.4-9-3.4-12 0-3-3.4-9-3.4-12 0-3-3.4-9-3.4-12 0-3-3.4-9-3.4-12 0z' fill='%232563eb' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M32 5v23M20 8c-3 5-3.5 12 0 20M44 8c3 5 3.5 12 0 20' stroke='%23bfdbfe' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M14 19c2-5 6-8 11-9.5' stroke='%23fff' stroke-opacity='.55' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 28v12' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 28v12' stroke='%231e293b' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.25));
+}
+
+/* Summer: a little fan beside the badge, blowing on it to keep it cool. */
+html[data-seasonal-theme="summer"] .seasonal-badge {
+  --fan: 46px;
+  margin: 6px 6px 0 0;
+  border-radius: 8px;
+}
+html[data-seasonal-theme="summer"] .seasonal-badge::before {
+  content: "";
+  right: calc(100% + 1px);
+  top: calc(50% - var(--fan) / 2);
+  width: var(--fan);
+  height: var(--fan);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M54 14c3 0 5 2 5 4M55 24c4 0 6 2 6 5M54 34c3 0 5 2 5 4' stroke='%230ea5e9' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M32 44v11' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M32 44v11' stroke='%230f766e' stroke-width='3.4' stroke-linecap='round'/%3E%3Cellipse cx='32' cy='57.5' rx='12' ry='4' fill='%230f766e' stroke='%23fff' stroke-width='1.8'/%3E%3Ccircle cx='32' cy='24' r='21' fill='%23ecfeff' fill-opacity='.7' stroke='%23fff' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='24' r='21' fill='none' stroke='%230f766e' stroke-width='2'/%3E%3Cpath d='M32 3v42M11 24h42M17 9l30 30M47 9 17 39' stroke='%230f766e' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.22));
+}
+html[data-seasonal-theme="summer"] .seasonal-badge::after {
+  /* blades centred on the cage at (32, 24) of the 64-unit stand */
+  content: "";
+  width: calc(var(--fan) * 0.56);
+  height: calc(var(--fan) * 0.56);
+  top: calc(50% - var(--fan) / 2 + var(--fan) * 0.375 - var(--fan) * 0.28);
+  right: calc(100% + 1px + var(--fan) * 0.5 - var(--fan) * 0.28);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%2314b8a6' stroke='%23fff' stroke-width='1.2'%3E%3Cpath d='M20 20C17 13 17 5 22 3c5 2 4 10-2 17z'/%3E%3Cpath d='M20 20C17 13 17 5 22 3c5 2 4 10-2 17z' transform='rotate%28120 20 20%29'/%3E%3Cpath d='M20 20C17 13 17 5 22 3c5 2 4 10-2 17z' transform='rotate%28240 20 20%29'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4' fill='%230f766e' stroke='%23fff' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  will-change: transform;
+  animation: st-fan-spin 0.6s linear infinite;
+}
+@keyframes st-fan-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-seasonal-theme="summer"] .seasonal-badge::after {
+    animation: none;
+  }
+}
+
+/* ---- Monsoon: umbrella cursor (mouse/trackpad only) ----
+   Tiny inline SVGs, so no extra download. The umbrella tip is the click
+   point (hotspot 16 1). Links/buttons get a brown umbrella with a raindrop
+   so it's still obvious what's clickable; text fields keep the text cursor. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-seasonal-theme="monsoon"],
+  html[data-seasonal-theme="monsoon"] * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 1v4' stroke='%231e293b' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 16C3 8.5 9 4.5 16 4.5S29 8.5 29 16c-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0z' fill='%232563eb' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 4.5v11.5M9.5 6.5C8 9 7.5 12.5 9.5 16M22.5 6.5C24 9 24.5 12.5 22.5 16' stroke='%23bfdbfe' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 16v9.5a2.8 2.8 0 0 1-5.6 0' stroke='%23fff' stroke-width='3.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 16v9.5a2.8 2.8 0 0 1-5.6 0' stroke='%231e293b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 16 1, auto;
+  }
+  html[data-seasonal-theme="monsoon"] :is(a, button, summary, select, label, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="radio"]),
+  html[data-seasonal-theme="monsoon"] :is(a, button, summary, select, label, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="radio"]) * {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 1v4' stroke='%231e293b' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M3 16C3 8.5 9 4.5 16 4.5S29 8.5 29 16c-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0-1.6-1.9-4.9-1.9-6.5 0z' fill='%23A2784E' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M16 4.5v11.5M9.5 6.5C8 9 7.5 12.5 9.5 16M22.5 6.5C24 9 24.5 12.5 22.5 16' stroke='%23f6ecdc' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 16v9.5a2.8 2.8 0 0 1-5.6 0' stroke='%23fff' stroke-width='3.6' fill='none' stroke-linecap='round'/%3E%3Cpath d='M16 16v9.5a2.8 2.8 0 0 1-5.6 0' stroke='%231e293b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M26 21.5c1.4 1.8 2.2 3 2.2 4a2.2 2.2 0 0 1-4.4 0c0-1 .8-2.2 2.2-4z' fill='%2338bdf8' stroke='%23fff' stroke-width='1'/%3E%3C/svg%3E") 16 1, pointer;
+  }
+  html[data-seasonal-theme="monsoon"] :is(input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="reset"], [type="range"], [type="color"], [type="file"]), textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+  html[data-seasonal-theme="monsoon"] :is(:disabled, [aria-disabled="true"]),
+  html[data-seasonal-theme="monsoon"] :is(:disabled, [aria-disabled="true"]) * {
+    cursor: not-allowed;
+  }
+}
+
+@keyframes st-fall {
+  from { transform: translate3d(0, -5vh, 0); }
+  to { transform: translate3d(var(--drift), 105vh, 0); }
+}
+@keyframes st-rain {
+  from { transform: translate3d(0, -15vh, 0) rotate(10deg); }
+  to { transform: translate3d(-20vh, 115vh, 0) rotate(10deg); }
+}
+@keyframes st-sun-pulse {
+  from { transform: scale(0.95); opacity: 0.75; }
+  to { transform: scale(1.05); opacity: 1; }
+}
+@keyframes st-rise {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  12% { opacity: 0.9; }
+  85% { opacity: 0.5; }
+  100% { transform: translate3d(var(--drift), -105vh, 0); opacity: 0; }
+}
+
+/* Still, quieter version for visitors who ask for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-layer * {
+    animation: none !important;
+  }
+  .st-flake,
+  .st-drop,
+  .st-sparkle {
+    display: none;
+  }
+}
+@media print {
+  .seasonal-layer {
+    display: none;
+  }
+}
+
+/* -------------------------------- Supershop -------------------------------- */
+/* Striped shop awning over the storefront. */
+.supershop-awning {
+  background: repeating-linear-gradient(90deg, #8a1538 0 36px, #f3b6c6 36px 72px);
+  -webkit-mask: radial-gradient(18px at 18px 100%, transparent 98%, #000) 0 0 / 36px 100%;
+  mask: radial-gradient(18px at 18px 100%, transparent 98%, #000) 0 0 / 36px 100%;
+}
+/* Metal rack frame with uprights on both sides. */
+.supershop-rack {
+  background: linear-gradient(180deg, #5f1e2e, #3e1a23);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 14px 30px -14px rgba(44, 16, 23, 0.6);
+}
+/* Pegboard back panel. */
+.supershop-rack-back {
+  background-color: #faebef;
+  background-image: radial-gradient(circle, rgba(121, 21, 46, 0.18) 1.6px, transparent 1.8px);
+  background-size: 18px 18px;
+}
+/* Wooden shelf plank; neighbouring planks join into one shelf. */
+.supershop-plank {
+  background: linear-gradient(180deg, #ea416c 0 35%, #ad193e 35% 100%);
+  box-shadow: 0 5px 6px -3px rgba(53, 18, 26, 0.4);
+}
+/* Trolley: glow when a product is carried, brighter when it's over it. */
+.supershop-trolley {
+  transition: transform 0.2s ease, filter 0.2s ease;
+  filter: drop-shadow(0 10px 14px rgba(44, 16, 23, 0.35));
+}
+.supershop-trolley-drop {
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.supershop-trolley[data-drop-state="carrying"] .supershop-trolley-drop {
+  box-shadow: 0 0 0 3px rgba(138, 21, 56, 0.55);
+  background-color: rgba(243, 182, 198, 0.18);
+}
+.supershop-trolley[data-drop-state="over"] {
+  transform: scale(1.12);
+}
+.supershop-trolley[data-drop-state="over"] .supershop-trolley-drop {
+  box-shadow: 0 0 0 4px #16a34a;
+  background-color: rgba(22, 163, 74, 0.14);
+}
+.supershop-trolley--bump {
+  animation: supershop-bump 0.45s ease;
+}
+@keyframes supershop-bump {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(4px) rotate(-4deg); }
+  60% { transform: translateY(-2px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .supershop-trolley--bump { animation: none; }
+}
+
+/* Product page reviews slider: dots on the left (arrows sit on the right). */
+.product-reviews-slider .swiper-pagination {
+  bottom: 6px !important;
+  left: 0 !important;
+  width: auto !important;
+  text-align: left;
+}
+.product-reviews-slider .swiper-pagination-bullet {
+  background: #c19ba5;
+  opacity: 1;
+}
+.product-reviews-slider .swiper-pagination-bullet-active {
+  width: 18px;
+  border-radius: 9999px;
+  background: #8a1538;
+}
+
+/* ── Blog article body ──────────────────────────────────────────────────────
+   Typography for the admin-written HTML inside a post. Headings carry ids
+   (added server-side) for the table of contents; scroll-margin keeps them
+   clear of the sticky site header. */
+.blog-article {
+  /* Latin glyphs from Inter, Bangla glyphs from Hind Siliguri. */
+  font-family: var(--font-inter), var(--font-bangla), system-ui, sans-serif;
+}
+
+.article-section + .article-section {
+  margin-top: 2rem;
+}
+
+.article-content {
+  color: #3f282e;
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  overflow-wrap: break-word;
+}
+.article-content > * {
+  margin: 0;
+}
+.article-content > * + * {
+  margin-top: 1.25em;
+}
+
+/* headings */
+.article-content h2,
+.article-content h3,
+.article-content h4 {
+  color: #201619;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  scroll-margin-top: 140px;
+}
+.article-content h2 {
+  position: relative;
+  font-size: 1.6rem;
+  margin-top: 2.4em;
+  padding-top: 0.9em;
+}
+.article-content h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.75rem;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #8a1538, #e55b7e);
+}
+.article-content > h2:first-child {
+  margin-top: 0.5em;
+}
+.article-content h3 {
+  color: #6b1030;
+  font-size: 1.28rem;
+  margin-top: 1.9em;
+}
+.article-content h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  font-size: 1.06rem;
+  margin-top: 1.7em;
+}
+.article-content h4::before {
+  content: "";
+  flex-shrink: 0;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 2px;
+  background: #8a1538;
+  transform: translateY(-0.1em) rotate(45deg);
+}
+.article-content h2 + *,
+.article-content h3 + *,
+.article-content h4 + * {
+  margin-top: 0.7em;
+}
+
+/* inline */
+.article-content a {
+  color: #850f2c;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(138, 21, 56, 0.4);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.article-content a:hover {
+  color: #8a1538;
+  text-decoration-color: #8a1538;
+}
+.article-content strong {
+  color: #201619;
+  font-weight: 700;
+}
+.article-content p strong {
+  background: linear-gradient(transparent 62%, rgba(229, 91, 126, 0.38) 62%);
+  padding: 0 0.1em;
+}
+
+/* lists: soft cream card with brand bullets */
+.article-content ul,
+.article-content ol {
+  list-style: none;
+  padding: 1.05em 1.35em;
+  background: #faf3f5;
+  border: 1px solid #eddadf;
+  border-radius: 18px;
+}
+.article-content li {
+  position: relative;
+  padding-left: 1.75em;
+}
+.article-content li + li {
+  margin-top: 0.55em;
+}
+.article-content ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.25em;
+  top: 0.68em;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 9999px;
+  background: #8a1538;
+  box-shadow: 0 0 0 3px rgba(138, 21, 56, 0.18);
+}
+.article-content ol {
+  counter-reset: article-ol;
+}
+.article-content ol > li {
+  counter-increment: article-ol;
+  padding-left: 2.2em;
+}
+.article-content ol > li::before {
+  content: counter(article-ol);
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 9999px;
+  background: #8a1538;
+  color: #fff;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1;
+}
+.article-content li ul,
+.article-content li ol {
+  margin-top: 0.5em;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+/* blocks */
+.article-content blockquote {
+  border-left: 4px solid #8a1538;
+  background: #faf3f5;
+  border-radius: 0 16px 16px 0;
+  padding: 1em 1.35em;
+  color: #482f35;
+  font-size: 1.05em;
+  font-style: italic;
+}
+.article-content img {
+  display: block;
+  border-radius: 18px;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 100%;
+}
+.article-content hr {
+  border: 0;
+  border-top: 1px solid #eddadf;
+  margin: 2.5em 0;
+}
+.article-content .article-table {
+  overflow-x: auto;
+  border: 1px solid #eddadf;
+  border-radius: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+.article-content table {
+  border-collapse: collapse;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  min-width: 100%;
+}
+.article-content th,
+.article-content td {
+  border-bottom: 1px solid #eddadf;
+  padding: 0.75em 1em;
+  text-align: left;
+  vertical-align: top;
+}
+.article-content th + th,
+.article-content td + td {
+  border-left: 1px solid #eddadf;
+}
+.article-content tr:last-child td {
+  border-bottom: 0;
+}
+.article-content table tr:first-child > th,
+.article-content table tr:first-child > td {
+  background: #8a1538;
+  color: #fff;
+  font-weight: 700;
+}
+.article-content tbody tr:nth-child(even) td {
+  background: #fcf7f8;
+}
+.article-content td:first-child {
+  color: #201619;
+  font-weight: 600;
+}
+.article-content table p {
+  margin: 0;
+}
+.article-content code {
+  background: #faf3f5;
+  border-radius: 6px;
+  font-size: 0.9em;
+  padding: 0.15em 0.4em;
+}
+.article-content iframe {
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  height: auto;
+  max-width: 100%;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .article-content {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+  .article-content h2 {
+    font-size: 1.38rem;
+  }
+  .article-content h3 {
+    font-size: 1.16rem;
+  }
+  .article-content ul,
+  .article-content ol {
+    padding: 0.9em 1em;
+    border-radius: 14px;
+  }
+}
+
+/* Product page skeleton: warm, soft shimmer in brand tones. */
+.product-skeleton-bone {
+  background: linear-gradient(90deg, #f5e8eb 0%, #faf3f5 40%, #f5e8eb 80%);
+  background-size: 200% 100%;
+  animation: productSkeletonShimmer 1.4s ease-in-out infinite;
+}
+@keyframes productSkeletonShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-skeleton-bone { animation: none; }
+}

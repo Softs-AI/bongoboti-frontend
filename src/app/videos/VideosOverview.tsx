@@ -1,0 +1,213 @@
+"use client";
+
+import { useContext, useState, useCallback } from "react";
+import ReactPlayer from "react-player";
+import Image from "next/image";
+
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { getReelsApi, SingleReelDetails } from "@/services/bannerServices";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { invalidateUserData } from "@/services/invalidateUserData";
+import { useRouter } from "next/navigation";
+import SpinnerLoader from "@/Components/ReusableComponents/SpinnerLoader/SpinnerLoader";
+import toast from "react-hot-toast";
+import { SingleProductOfList } from "@/Types/productTypes";
+import { addToCartApi } from "@/services/cartServices";
+import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
+import AddToCartModal from "@/Components/ReusableComponents/AddToCartModal/AddToCartModal";
+import Modal from "@/Components/ReusableComponents/Modal/Modal";
+import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
+
+const VideosOverview = ({
+  accessToken,
+  videos,
+}: {
+  accessToken: string;
+  videos: SingleReelDetails[];
+}) => {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+
+  const { handleAddToLocalCart }: ContextDataType =
+    useContext(LocalDataContext);
+
+  const [playingReelId, setPlayingReelId] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedProductInfo, setSelectedProductInfo] =
+    useState<SingleProductOfList | null>(null);
+
+  /* ---------------- ADD TO CART ---------------- */
+  const { api: addToCartApiFn } = addToCartApi();
+  const { mutateAsync } = useMutation(addToCartApiFn, {
+    onSuccess: () => invalidateUserData(queryClient),
+  });
+
+  const handleAddToCart = async (product: SingleProductOfList) => {
+    const payload = {
+      productId: product._id,
+      quantity: 1,
+      price: product.discountPrice,
+    };
+
+    if (accessToken) {
+      toast.promise(
+        mutateAsync(payload).then((res) => {
+          notifyCartItemAdded({
+            name: product?.name,
+            imageUrl: product?.mainImageUrl,
+            price: product?.discountPrice,
+            quantity: 1,
+          });
+          return res;
+        }),
+        {
+          loading: "Adding to cart...",
+          success: "Product added to cart",
+          error: "Failed to add product",
+        },
+      );
+    } else {
+      handleAddToLocalCart({ ...product, quantity: 1 });
+      toast.success("Product added to cart");
+    }
+  };
+
+  /* ---------------- PLAY CONTROL ---------------- */
+  const handleTogglePlay = useCallback((reelId: string) => {
+    setPlayingReelId((prev) => (prev === reelId ? null : reelId));
+  }, []);
+
+  /* ---------------- UI ---------------- */
+  // if (isLoading) return <SpinnerLoader />;
+  if (!videos?.length) return null;
+
+  return (
+    <div className="w-full">
+      {/* ✅ RESPONSIVE GRID */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">
+        {videos.map((reel: SingleReelDetails) => {
+          const isPlaying = playingReelId === reel._id;
+
+          return (
+            <div key={reel._id} className="w-full">
+              {/* VIDEO / THUMBNAIL */}
+              <div
+                className="relative aspect-[9/16] w-full cursor-pointer overflow-hidden rounded-lg bg-black"
+                onClick={() => handleTogglePlay(reel._id)}
+              >
+                {/* ✅ THUMBNAIL */}
+                {!isPlaying && (
+                  <>
+                    <Image
+                      src={generateProductImage(reel.thumbnailUrl)}
+                      alt={reel.productId?.name || "Reel thumbnail"}
+                      fill
+                      className="object-cover"
+                    />
+
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-black/50">
+                        <svg
+                          className="ml-1 h-8 w-8 text-white"
+                          fill="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {/* ✅ VIDEO PLAYER — ONLY ONE MOUNTED */}
+                {isPlaying && (
+                  <ReactPlayer
+                    key={reel._id} // 🔥 important fix
+                    url={generateProductImage(reel.videoUrl)}
+                    playing={isPlaying}
+                    loop
+                    muted={false}
+                    playsinline
+                    width="100%"
+                    height="100%"
+                    controls
+                    style={{ position: "absolute", inset: 0 }}
+                    config={{
+                      file: {
+                        attributes: {
+                          style: {
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "cover",
+                          },
+                        },
+                      },
+                    }}
+                    onEnded={() => setPlayingReelId(null)}
+                  />
+                )}
+              </div>
+
+              {/* PRODUCT CARD */}
+              <div className="mt-3 rounded-lg border bg-white p-3 shadow-sm">
+                <div className="flex gap-3">
+                  <img
+                    src={generateProductImage(reel.productId?.mainImageUrl)}
+                    alt={reel.productId?.name}
+                    className="h-16 w-16 rounded-md object-cover"
+                  />
+
+                  <div className="flex-1">
+                    <h3 className="line-clamp-1 text-sm font-semibold text-gray-900">
+                      {reel.productId?.name}
+                    </h3>
+
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className="text-base font-bold text-primary">
+                        ৳{reel.productId?.discountPrice}
+                      </span>
+                      <span className="text-sm text-gray-400 line-through">
+                        ৳{reel.productId?.price}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex gap-2">
+                  <button
+                    className="flex-1 rounded-md bg-primary px-3 py-2 text-sm font-medium text-white"
+                    onClick={() => handleAddToCart(reel.productId)}
+                  >
+                    Add to Cart
+                  </button>
+
+                  <button
+                    className="flex-1 rounded-md border border-primary px-3 py-2 text-sm font-medium text-primary"
+                    onClick={() =>
+                      router.push(`/product/${reel.productId?.slug}`)
+                    }
+                  >
+                    Buy Now
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* MODAL */}
+      <Modal showModal={showModal} setShowModal={setShowModal}>
+        {selectedProductInfo && (
+          <AddToCartModal
+            product={selectedProductInfo}
+            handleClose={() => setShowModal(false)}
+            accessToken={accessToken}
+          />
+        )}
+      </Modal>
+    </div>
+  );
+};
+
+export default VideosOverview;
