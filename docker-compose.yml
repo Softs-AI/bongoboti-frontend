@@ -1,6 +1,6 @@
 services:
   app:
-    image: hrd2571/bongoboti-frontend:latest
+    image: abdullahmobin/bongoboti-frontend:latest
     container_name: bongoboti-frontend
     ports:
       - "3004:3000"

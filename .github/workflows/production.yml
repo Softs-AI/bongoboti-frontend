@@ -33,7 +33,7 @@ jobs:
           context: .
           push: true
           tags: |
-            hrd2571/bongoboti-frontend:latest
+            ${{ secrets.DOCKER_USERNAME }}/bongoboti-frontend:latest
 
   deploy:
     needs: build
