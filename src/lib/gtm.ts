@@ -370,7 +370,7 @@ export const trackAddToWishlist = (
         item_brand: product.brand,
         slug: product.slug,
         item_category: product.category,
-        sku: product.id?.replace("GMK-", ""),
+        sku: product.id?.replace(/^[A-Z]+-/, ""),
       },
     ],
   });

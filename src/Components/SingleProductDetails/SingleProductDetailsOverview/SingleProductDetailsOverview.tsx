@@ -94,7 +94,7 @@ const SingleProductDetailsOverview = ({
             item_brand: productDetails?.result?.brand,
             item_category: productDetails?.result?.productCategory,
             slug: productDetails?.result?.slug,
-            sku: productDetails?.result?.id?.replace("GMK-", ""),
+            sku: productDetails?.result?.id?.replace(/^[A-Z]+-/, ""),
           },
         ],
       };

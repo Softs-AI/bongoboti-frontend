@@ -86,7 +86,7 @@ const OrderSuccessOverview = ({ orderDetails, accessToken }: Props) => {
                   item_brand: single?.brand,
                   item_category: single?.productCategory,
                   item_quantity: single?.quantity,
-                  sku: single?.productId?.replace("GMK-", ""),
+                  sku: single?.productId?.replace(/^[A-Z]+-/, ""),
                 };
               },
             )

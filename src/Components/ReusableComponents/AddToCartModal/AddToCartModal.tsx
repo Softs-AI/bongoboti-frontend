@@ -403,7 +403,7 @@ const AddToCartModal = ({
               item_category: activeProduct?.productCategory,
               item_quantity: quantity,
               // slug: single?.slug,
-              sku: activeProduct?.id?.replace("GMK-", ""),
+              sku: activeProduct?.id?.replace(/^[A-Z]+-/, ""),
             },
           ],
         };

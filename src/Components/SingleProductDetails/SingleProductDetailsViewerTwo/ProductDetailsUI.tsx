@@ -551,11 +551,15 @@ export const MetaPills = ({
     >
       {brand}
     </Link>
-    <span className="text-gray-300">•</span>
-    <span className="inline-flex items-center gap-1">
-      <Globe className="h-3.5 w-3.5" />
-      {origin || "Korea"}
-    </span>
+    {origin?.trim() ? (
+      <>
+        <span className="text-gray-300">•</span>
+        <span className="inline-flex items-center gap-1">
+          <Globe className="h-3.5 w-3.5" />
+          {origin.trim()}
+        </span>
+      </>
+    ) : null}
     <span className="text-gray-300">•</span>
     <Link
       href={categoryRoute(categorySlug)}

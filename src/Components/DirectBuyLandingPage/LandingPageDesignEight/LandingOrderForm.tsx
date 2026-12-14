@@ -124,7 +124,7 @@ const LandingOrderForm = ({
           item_brand: selected.brand,
           item_category: selected.productCategory,
           slug: selected.slug,
-          sku: selected.id?.replace("GMK-", ""),
+          sku: selected.id?.replace(/^[A-Z]+-/, ""),
         },
       ],
     });

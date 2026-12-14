@@ -323,7 +323,7 @@ const NoUserCheckoutOverview = () => {
                   item_category: single?.productCategory,
                   item_quantity: single?.quantity,
                   // slug: single?.slug,
-                  sku: single?.id?.replace("GMK-", ""),
+                  sku: single?.id?.replace(/^[A-Z]+-/, ""),
                 };
               })
             : null,

@@ -235,7 +235,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
           item_brand: brand,
           slug: slug,
           item_category: productCategory,
-          sku: id?.replace("GMK-", ""),
+          sku: id?.replace(/^[A-Z]+-/, ""),
         },
       ],
     };
@@ -471,7 +471,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
       value: brand,
       href: ROUTES.BRANDS.VIEW(brandSlug),
     },
-    { label: "Origin", value: origin || "Korea" },
+    ...(origin?.trim() ? [{ label: "Origin", value: origin.trim() }] : []),
     { label: "Size", value: size },
     {
       label: "Category",

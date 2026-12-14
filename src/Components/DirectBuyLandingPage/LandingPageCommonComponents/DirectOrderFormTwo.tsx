@@ -198,7 +198,7 @@ const DirectOrderFormTwo = ({ productDetails }: Props) => {
             item_brand: productDetails?.brand,
             item_category: productDetails?.productCategory,
             slug: productDetails?.slug,
-            sku: productDetails?.id?.replace("GMK-", ""),
+            sku: productDetails?.id?.replace(/^[A-Z]+-/, ""),
           },
         ],
       };

@@ -20,6 +20,8 @@ import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getWebPageSchema } from "@/utils/seoSchema";
+import { NewCollectionItem } from "@/Components/LandingPage/NewCollection/NewCollectionShowcase";
+import { BestSellerItem } from "@/Components/LandingPage/BestSellers/BestSellersCarousel";
 
 export const metadata: Metadata = {
   title: "Bongoboti | Buy Dhakai Jamdani, Tangail & Benarasi Sarees Online in Bangladesh",
@@ -92,11 +94,14 @@ async function HomepageContent() {
   // more requests that could not even start until this batch had landed. The
   // endpoint populates them now, so what was a two-tier waterfall is a single
   // round trip.
-  const [cookieStore, data, reviews, blogs] = await Promise.all([
+  const [cookieStore, data, reviews, blogs, newCollection, bestSellers] =
+    await Promise.all([
     cookies(),
     getHomePageContent(),
     getHomePageReviewsServer(),
     getBlogsServer(),
+    getNewCollection(),
+    getBestSellers(),
   ]);
   const accessToken = cookieStore.get("GMK")?.value;
 
@@ -106,6 +111,8 @@ async function HomepageContent() {
       homepageContent={toViewContent(data.results)}
       reviews={toReviewCards(reviews)}
       blogs={toBlogCards(blogs)}
+      newCollection={newCollection}
+      bestSellers={bestSellers}
     />
   );
 }
@@ -179,6 +186,66 @@ function HomepageSpeedFallback() {
       <div className="mt-4 h-40 animate-pulse rounded-xl bg-gray-100 md:mt-6" />
     </div>
   );
+}
+
+/* Newest "New Arrival" products for the showcase under the hero. A failure here
+ * must never take the homepage down, so it degrades to an empty list (the
+ * section then simply does not render). Trimmed to the fields the card reads. */
+async function getNewCollection(): Promise<NewCollectionItem[]> {
+  try {
+    const res = await fetch(
+      `${SERVER_BASE_URL}/products/get-all?isNewArrival=true&size=8&page=1`,
+      withTimeout({ next: { revalidate: 300 } }),
+    );
+    if (!res.ok) return [];
+    const json = await res.json();
+    return (json?.results ?? []).map((p: any) => ({
+      _id: p._id,
+      slug: p.slug,
+      name: p.name,
+      mainImageUrl: p.mainImageUrl,
+      price: p.price,
+      discountPrice: p.discountPrice,
+      productCategory: p.productCategory,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/* Products for "Bestselling Sarees": the ones flagged Best Seller in the admin
+ * panel first, then topped up with other products so a young catalogue (few or
+ * none flagged yet) still fills the carousel. Same fail-safe as above. */
+async function getBestSellers(): Promise<BestSellerItem[]> {
+  const MIN_FILL = 8;
+  const pick = (p: any): BestSellerItem => ({
+    _id: p._id,
+    slug: p.slug,
+    name: p.name,
+    mainImageUrl: p.mainImageUrl,
+    price: p.price,
+    discountPrice: p.discountPrice,
+    productCategory: p.productCategory,
+    brand: p.brand,
+    isAvailable: p.isAvailable,
+  });
+  const load = async (query: string): Promise<any[]> => {
+    const res = await fetch(
+      `${SERVER_BASE_URL}/products/get-all?${query}&page=1`,
+      withTimeout({ next: { revalidate: 300 } }),
+    );
+    if (!res.ok) return [];
+    return (await res.json())?.results ?? [];
+  };
+  try {
+    const flagged = await load("isBestSeller=true&size=12");
+    if (flagged.length >= MIN_FILL) return flagged.map(pick);
+    const seen = new Set(flagged.map((p) => p._id));
+    const others = (await load("size=12")).filter((p) => !seen.has(p._id));
+    return [...flagged, ...others].slice(0, 12).map(pick);
+  } catch {
+    return [];
+  }
 }
 
 async function getHomePageContent(): Promise<HomePageContentResponse> {

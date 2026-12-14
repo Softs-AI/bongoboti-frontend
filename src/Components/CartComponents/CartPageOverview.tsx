@@ -258,7 +258,7 @@ const CartPageOverview = ({ accessToken }: Props) => {
                 item_brand: single?.brand,
                 item_category: single?.productCategory,
                 // slug: single?.slug,
-                sku: single?.productId?.replace("GMK-", ""),
+                sku: single?.productId?.replace(/^[A-Z]+-/, ""),
               };
             })
           : null,

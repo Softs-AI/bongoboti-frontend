@@ -242,7 +242,7 @@ const CheckoutPageOverview = ({ accessToken }: Props) => {
                     item_category: single?.productCategory,
                     item_quantity: single?.quantity,
                     // slug: single?.slug,
-                    sku: single?.productId?.replace("GMK-", ""),
+                    sku: single?.productId?.replace(/^[A-Z]+-/, ""),
                   };
                 },
               )

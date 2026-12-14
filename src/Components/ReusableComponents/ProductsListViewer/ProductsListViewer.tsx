@@ -158,7 +158,7 @@ const ProductsListViewer = ({
           price: product.discountPrice,
           item_brand: product.brand,
           slug: product.slug,
-          sku: product?.id?.replace("GMK-", ""),
+          sku: product?.id?.replace(/^[A-Z]+-/, ""),
           item_category: product.productCategory,
         },
       ],

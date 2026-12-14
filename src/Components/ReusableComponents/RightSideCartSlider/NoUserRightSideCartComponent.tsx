@@ -58,7 +58,7 @@ const NoUserRightSideCartComponent = ({ setOpenCartSlider }: Props) => {
                 item_brand: single?.brand,
                 item_category: single?.productCategory,
                 slug: single?.slug,
-                sku: single?.id?.replace("GMK-", ""),
+                sku: single?.id?.replace(/^[A-Z]+-/, ""),
               };
             })
           : null,

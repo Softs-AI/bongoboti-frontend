@@ -10,6 +10,12 @@ import { Suspense, useContext, useEffect } from "react";
 import MainCategories from "../FeaturedCategories/MainCategories";
 import ShopByOccasion from "../ShopByOccasion/ShopByOccasion";
 import ShopByFabric from "../ShopByFabric/ShopByFabric";
+import BestSellersCarousel, {
+  BestSellerItem,
+} from "../BestSellers/BestSellersCarousel";
+import NewCollectionShowcase, {
+  NewCollectionItem,
+} from "../NewCollection/NewCollectionShowcase";
 /* Imported directly, not via `next/dynamic`.
  *
  * A dynamic import puts the section behind a Suspense boundary, so the streamed
@@ -92,6 +98,10 @@ interface Props {
   homepageContent?: HomepageViewContent;
   reviews?: HomepageReviewCard[];
   blogs?: HomepageBlogCard[];
+  /* Newest "New Arrival" products for the showcase under the hero. */
+  newCollection?: NewCollectionItem[];
+  /* Best sellers (topped up with other products) for the coverflow carousel. */
+  bestSellers?: BestSellerItem[];
 }
 
 // https://i.ibb.co/Dwrf42K/365925207-257516197136005-3985834772567110265-n.jpg
@@ -102,6 +112,8 @@ const LandingPageOverview = ({
   homepageContent,
   reviews,
   blogs,
+  newCollection,
+  bestSellers,
 }: Props) => {
   const router = useRouter();
   const { userHeaderDetails }: ContextDataType = useContext(LocalDataContext);
@@ -136,6 +148,8 @@ const LandingPageOverview = ({
         />
       </div>
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
+        <NewCollectionShowcase items={newCollection} />
+        <BestSellersCarousel items={bestSellers} />
         <div className="mt-2 md:mt-4">
           <TitleViewer
             titleOne="Top"
