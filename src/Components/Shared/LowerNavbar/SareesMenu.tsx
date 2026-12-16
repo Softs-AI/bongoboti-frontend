@@ -1,176 +1,204 @@
 "use client";
 
+import { fabricsList, occasionsList } from "@/Components/utils/filterOptionData";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
-import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext } from "react";
 import { FiArrowRight } from "react-icons/fi";
 
 /**
- * The navbar's "Sarees" dropdown: shop by occasion, by fabric, or by the region
- * the saree is woven in.
+ * The navbar's "Sarees" panel: the three weaves as photo tiles, occasion and
+ * fabric as plain lists, and a feature card for the full collection.
+ *
+ * Each weave borrows the photo of its matching category (Jamdani, Tangail,
+ * Banarasi), so a new category image in the admin shows up here too.
+ * Occasions and fabrics come from the admin; while those lists are empty the
+ * standard ones the product filters use are shown instead.
  */
-
-const REGIONS = [
+const WEAVES = [
   {
     name: "Dhakai Jamdani",
     slug: "dhakai",
     note: "Fine muslin, woven-in motifs",
+    match: ["jamdani", "dhakai"],
   },
-  { name: "Tangail", slug: "tangail", note: "Light cotton and silk, bold borders" },
-  { name: "Benarasi", slug: "benarasi", note: "Rich zari brocade for weddings" },
+  {
+    name: "Tangail",
+    slug: "tangail",
+    note: "Light cotton & silk, bold borders",
+    match: ["tangail"],
+  },
+  {
+    name: "Benarasi",
+    slug: "benarasi",
+    note: "Rich zari brocade for weddings",
+    match: ["banarasi", "benarasi"],
+  },
 ];
 
 const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
-  const {
-    occasions,
-    isOccasionsLoading,
-    fabrics,
-    isFabricsLoading,
-  }: ContextDataType = useContext(LocalDataContext);
+  const { occasions, fabrics, categories }: ContextDataType =
+    useContext(LocalDataContext);
+
+  const occasionNames = (occasions ?? []).map((o) => o.name?.trim()).filter(Boolean);
+  const fabricNames = (fabrics ?? [])
+    .map((f) => f.name?.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const occasionList = occasionNames.length
+    ? occasionNames
+    : occasionsList.filter((o) => o.value).map((o) => o.label);
+  const fabricList = fabricNames.length
+    ? fabricNames
+    : fabricsList.filter((f) => f.value).map((f) => f.label);
+
+  const imageFor = (match: string[]) =>
+    categories?.find((c) =>
+      match.some((m) => `${c.name} ${c.slug}`.toLowerCase().includes(m)),
+    )?.imageUrl;
 
   return (
-    <div className="mx-auto max-h-[75vh] w-full max-w-[95vw] overflow-y-auto rounded-2xl border border-[#e7cad1] bg-white shadow-2xl sm:max-h-[80vh]">
-      <div className="grid gap-0 md:grid-cols-12">
-        {/* ------------------------------ occasions ----------------------------- */}
-        <section className="border-b border-[#efdce1] p-4 md:col-span-4 md:border-b-0 md:border-r md:p-5">
-          <SectionTitle
-            title="Shop by occasion"
-            subtitle="Wedding, Eid, Puja or every day"
-          />
-          {isOccasionsLoading ? (
-            <SkeletonRows count={5} />
-          ) : (
-            // `m-0 list-none p-0`: the global stylesheet bullets and indents
-            // every list.
-            <ul className="m-0 grid list-none grid-cols-2 gap-1.5 p-0 md:grid-cols-1">
-              {(occasions ?? []).map((type) => (
-                <li key={type._id} className="m-0">
-                  <Link
-                    href={ROUTES.PRODUCTS.OCCASION(
-                      encodeURIComponent(type.name),
-                    )}
-                    onClick={onNavigate}
-                    className="group flex items-center justify-between gap-2.5 rounded-xl border border-[#efdce1] bg-[#fcf7f8] py-1.5 pl-1.5 pr-3 transition hover:border-[#e2a5b4] hover:bg-[#fbeff2]"
+    <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      {/* ------------------------------ weaves ------------------------------ */}
+      <section className="lg:col-span-5">
+        <MenuHeading>Shop by weave</MenuHeading>
+        <div className="grid grid-cols-3 gap-3">
+          {WEAVES.map((weave) => {
+            const image = imageFor(weave.match);
+            return (
+              <Link
+                key={weave.slug}
+                href={`/origin/${weave.slug}`}
+                onClick={onNavigate}
+                className="group relative block aspect-[3/4] overflow-hidden rounded-xl bg-gradient-to-br from-[#7a1434] to-[#2a0611]"
+              >
+                {image ? (
+                  <Image
+                    src={generateProductImage(image)}
+                    alt=""
+                    fill
+                    sizes="200px"
+                    className="object-cover transition duration-700 group-hover:scale-105"
+                  />
+                ) : null}
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+                <span className="absolute inset-x-0 bottom-0 p-3 text-white">
+                  <span
+                    className={`${displayFont.className} block text-lg font-semibold leading-tight`}
                   >
-                    <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-[#f1dae0] ring-2 ring-white shadow-sm md:h-10 md:w-10">
-                      {type.imageUrl ? (
-                        <Image
-                          src={generateProductImage(type.imageUrl)}
-                          alt=""
-                          fill
-                          sizes="40px"
-                          className="object-cover transition duration-300 group-hover:scale-110"
-                        />
-                      ) : null}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-semibold text-gray-800 group-hover:text-[#6b1030] md:text-sm">
-                        {type.name}
-                      </span>
-                      {type.brief ? (
-                        <span className="hidden truncate text-[11px] text-gray-500 md:block">
-                          {type.brief}
-                        </span>
-                      ) : null}
-                    </span>
-                    <FiArrowRight className="shrink-0 text-xs text-[#da2d58] transition group-hover:translate-x-0.5 group-hover:text-[#8a1538]" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                    {weave.name}
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-white/75">
+                    {weave.note}
+                  </span>
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
 
-        {/* ------------------------------- fabrics ------------------------------ */}
-        <section className="border-b border-[#efdce1] p-4 md:col-span-4 md:border-b-0 md:border-r md:p-5">
-          <SectionTitle
-            title="Shop by fabric"
-            subtitle="Silk, cotton, katan, muslin and more"
+      {/* --------------------------- occasion / fabric ---------------------- */}
+      <section className="lg:col-span-2">
+        <MenuHeading>Occasion</MenuHeading>
+        <MenuList
+          items={occasionList.map((name) => ({
+            label: name,
+            href: ROUTES.PRODUCTS.OCCASION(encodeURIComponent(name)),
+          }))}
+          onNavigate={onNavigate}
+        />
+      </section>
+
+      <section className="lg:col-span-2">
+        <MenuHeading>Fabric</MenuHeading>
+        <MenuList
+          items={fabricList.map((name) => ({
+            label: name,
+            href: ROUTES.PRODUCTS.FABRIC(encodeURIComponent(name)),
+          }))}
+          onNavigate={onNavigate}
+        />
+      </section>
+
+      {/* ------------------------------ feature ----------------------------- */}
+      <section className="lg:col-span-3">
+        <div className="relative flex h-full min-h-[240px] flex-col justify-between overflow-hidden rounded-2xl bg-[radial-gradient(120%_100%_at_0%_0%,#7a1434_0%,#4a0b1e_55%,#2a0611_100%)] p-6 text-white">
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-60"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(45deg, rgba(232,196,132,0.08) 0 1px, transparent 1px 18px), repeating-linear-gradient(-45deg, rgba(232,196,132,0.08) 0 1px, transparent 1px 18px)",
+            }}
           />
-          {isFabricsLoading ? (
-            <SkeletonRows count={5} />
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {(fabrics ?? [])
-                .filter((fabric) => fabric?.name?.trim())
-                .map((fabric) => (
-                  <Link
-                    key={fabric._id}
-                    href={ROUTES.PRODUCTS.FABRIC(
-                      encodeURIComponent(fabric.name),
-                    )}
-                    onClick={onNavigate}
-                    className="rounded-full border border-[#e7cad1] bg-white px-3 py-1 text-xs text-gray-700 transition hover:border-[#8a1538] hover:bg-[#fbeff2] hover:text-[#6b1030]"
-                  >
-                    {fabric.name.replace(/\s+/g, " ").trim()}
-                  </Link>
-                ))}
-            </div>
-          )}
-        </section>
-
-        {/* ------------------------------- regions ------------------------------ */}
-        <section className="p-4 md:col-span-4 md:p-5">
-          <div className="flex h-full flex-col justify-between gap-4 rounded-2xl bg-gradient-to-br from-[#fbeff2] via-[#f8e5ea] to-[#f0c8d2] p-4">
-            <div>
-              <p className="text-sm font-semibold leading-snug text-gray-900 md:text-base">
-                Shop by weave
-              </p>
-              <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
-                {REGIONS.map((region) => (
-                  <li key={region.slug} className="m-0">
-                    <Link
-                      href={`/origin/${region.slug}`}
-                      onClick={onNavigate}
-                      className="group block rounded-xl bg-white/80 px-3 py-2 transition hover:bg-white"
-                    >
-                      <span className="block text-sm font-semibold text-gray-800 group-hover:text-[#6b1030]">
-                        {region.name}
-                      </span>
-                      <span className="block text-[11px] text-gray-500">
-                        {region.note}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="relative">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#e8c484]">
+              Just woven
+            </p>
+            <p
+              className={`${displayFont.className} mt-2 text-2xl font-semibold leading-tight`}
+            >
+              The new <span className="italic text-[#e8c484]">collection</span>
+            </p>
+            <p className="mt-2 text-sm text-white/70">
+              Fresh handloom sarees, straight from the loom.
+            </p>
+          </div>
+          <div className="relative mt-6 flex flex-col gap-2">
             <Link
               href={ROUTES.PRODUCTS.HOME}
               onClick={onNavigate}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#6b1030] md:text-sm"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white text-[11px] font-semibold uppercase tracking-[0.18em] text-[#200f13] transition hover:bg-[#f6e7c8]"
             >
-              Browse all sarees <FiArrowRight />
+              Shop all sarees <FiArrowRight />
+            </Link>
+            <Link
+              href="/combo"
+              onClick={onNavigate}
+              className="inline-flex h-10 items-center justify-center rounded-full border border-white/30 text-[11px] font-semibold uppercase tracking-[0.18em] text-white transition hover:border-white"
+            >
+              Combo deals
             </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </div>
   );
 };
 
-const SectionTitle = ({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle: string;
-}) => (
-  <div className="mb-3">
-    <h3 className="text-sm font-semibold text-[#6b1030] md:text-lg">{title}</h3>
-    <p className="text-[11px] text-gray-500 md:text-xs">{subtitle}</p>
-  </div>
+export const MenuHeading = ({ children }: { children: React.ReactNode }) => (
+  <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-gray-400">
+    {children}
+  </p>
 );
 
-const SkeletonRows = ({ count }: { count: number }) => (
-  <div className="flex flex-col gap-2">
-    {Array.from({ length: count }).map((_, index) => (
-      <div key={index} className="h-8 animate-pulse rounded-lg bg-gray-100" />
+const MenuList = ({
+  items,
+  onNavigate,
+}: {
+  items: { label: string; href: string }[];
+  onNavigate?: () => void;
+}) => (
+  <ul className="!ml-0 flex list-none flex-col gap-1">
+    {items.map((item) => (
+      <li key={item.href} className="!mb-0">
+        <Link
+          href={item.href}
+          onClick={onNavigate}
+          className="group flex items-center justify-between py-1.5 text-[15px] text-gray-700 transition hover:text-primary"
+        >
+          <span className="relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 group-hover:after:scale-x-100">
+            {item.label}
+          </span>
+          <FiArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
+        </Link>
+      </li>
     ))}
-  </div>
+  </ul>
 );
 
 export default SareesMenu;

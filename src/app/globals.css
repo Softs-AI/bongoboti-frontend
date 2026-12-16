@@ -1331,6 +1331,7 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   isolation: isolate;
   background: linear-gradient(110deg, #5e0d29 0%, #8a1538 45%, #b8326a 100%);
   animation: buyNowGlow 2.8s ease-in-out infinite;
+  animation-delay: var(--buy-now-delay, 0s);
 }
 .buy-now-btn::after {
   content: "";
@@ -1345,9 +1346,11 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   );
   transform: translateX(-120%);
   animation: buyNowShine 2.8s ease-in-out infinite;
+  animation-delay: var(--buy-now-delay, 0s);
 }
 .buy-now-btn svg {
   animation: buyNowZap 2.8s ease-in-out infinite;
+  animation-delay: var(--buy-now-delay, 0s);
 }
 .buy-now-btn:disabled {
   background: #e5e7eb;
@@ -1398,6 +1401,26 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   .buy-now-btn,
   .buy-now-btn::after,
   .buy-now-btn svg {
+    animation: none;
+  }
+}
+
+/* Navbar mega panel (Sarees, Categories): a short fade-and-drop on open. */
+.store-mega-panel {
+  animation: storeMegaIn 0.22s ease-out;
+}
+@keyframes storeMegaIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .store-mega-panel {
     animation: none;
   }
 }

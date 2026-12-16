@@ -1,4 +1,6 @@
 "use client";
+import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
+import { FiZap } from "react-icons/fi";
 import OfferPrice, { OfferTag } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { discountPercentage } from "@/Components/utils/PriceCalculator";
@@ -138,10 +140,12 @@ const ProductCard = ({
             <button
               type="button"
               aria-label="buyNowButton"
-              className="h-9 flex-1 rounded-lg bg-primary text-xs font-semibold text-white transition hover:bg-[#6b1030] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 md:text-sm"
+              className="buy-now-btn flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed md:text-sm"
+              style={buyNowDelayStyle(product._id)}
               onClick={(e) => stop(e, onBuyNow)}
               disabled={!canBuy}
             >
+              <FiZap className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {!canBuy ? "Sold out" : product.isPreOrder ? "Pre-Order" : "Buy Now"}
             </button>
           </div>

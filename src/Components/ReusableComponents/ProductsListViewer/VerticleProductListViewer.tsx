@@ -1,4 +1,6 @@
 "use client";
+import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
+import { FiZap } from "react-icons/fi";
 import OfferPrice from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
@@ -278,7 +280,8 @@ const VerticalProductListViewer = ({
                           </button>
                           <button
                             type="button"
-                            className="h-8 flex-1 rounded-lg bg-primary text-xs font-semibold text-white transition hover:bg-[#6b1030] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+                            className="buy-now-btn flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed"
+                            style={buyNowDelayStyle(product._id)}
                             aria-label="buyNowButton"
                             disabled={!canBuy}
                             onClick={(e) => {
@@ -289,6 +292,7 @@ const VerticalProductListViewer = ({
                               setShowModal(true);
                             }}
                           >
+                            <FiZap className="h-3.5 w-3.5 shrink-0" aria-hidden />
                             {!canBuy ? "Sold out" : product.isPreOrder ? "Pre-Order" : "Buy Now"}
                           </button>
                         </div>

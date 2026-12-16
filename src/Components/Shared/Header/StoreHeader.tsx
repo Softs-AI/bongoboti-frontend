@@ -2,7 +2,6 @@
 import { useCompareList } from "@/Components/Compare/compareList";
 import { NavbarOffer } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
 import { OfferCountdownBar } from "@/Components/ReusableComponents/OfferPrice/OfferCountdown";
-import BrandsMenu from "@/Components/Shared/LowerNavbar/BrandsMenu";
 import CategoryMegaMenu from "@/Components/Shared/LowerNavbar/CategoryMegaMenu";
 import SareesMenu from "@/Components/Shared/LowerNavbar/SareesMenu";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
@@ -30,14 +29,13 @@ import UserMenuDropdown from "./UserMenuDropdown";
 type MenuKey =
   | "sarees"
   | "categories"
-  | "brands"
   | "weaves"
   | "offers"
   | "more"
   | "account";
 
 /** Panels that span the full width of the header. */
-const MEGA_MENUS: MenuKey[] = ["sarees", "categories", "brands"];
+const MEGA_MENUS: MenuKey[] = ["sarees", "categories"];
 
 const WEAVES = [
   { label: "Dhakai Jamdani", slug: "dhakai", note: "Dhaka" },
@@ -239,11 +237,6 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 open={menu === "categories"}
                 {...triggerProps("categories")}
               />
-              <NavTrigger
-                label="Brands"
-                open={menu === "brands"}
-                {...triggerProps("brands")}
-              />
 
               {/* Weaves and Combo fold into "More" below xl, where they don't fit. */}
               <div className="relative hidden xl:flex">
@@ -435,16 +428,18 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
         </div>
 
         {/* ---------- full-width panels ---------- */}
+        {/* Full-width sheet under the bar, content aligned with the bar's. */}
         {isMegaOpen && (
           <div
-            className="absolute inset-x-0 top-full px-3 pt-2 sm:px-6 lg:px-10 xl:px-16"
+            className="store-mega-panel absolute inset-x-0 top-full border-t border-[#efe3e6] bg-white text-[#200f13] shadow-[0_30px_60px_-30px_rgba(32,15,19,0.45)]"
             onMouseEnter={cancelClose}
           >
-            {menu === "sarees" && <SareesMenu onNavigate={closeAll} />}
-            {menu === "categories" && (
-              <CategoryMegaMenu onNavigate={closeAll} />
-            )}
-            {menu === "brands" && <BrandsMenu onNavigate={closeAll} />}
+            <div className="max-h-[calc(100vh-120px)] overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-16">
+              {menu === "sarees" && <SareesMenu onNavigate={closeAll} />}
+              {menu === "categories" && (
+                <CategoryMegaMenu onNavigate={closeAll} />
+              )}
+            </div>
           </div>
         )}
 

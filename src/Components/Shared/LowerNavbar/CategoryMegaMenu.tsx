@@ -3,77 +3,84 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext } from "react";
+import { FiArrowRight } from "react-icons/fi";
+import { MenuHeading } from "./SareesMenu";
 
 /**
- * The catalogue laid out as an icon grid, one tile per category.
+ * The navbar's "Categories" panel: one tall photo card per category, in a row
+ * that wraps once there are more than six.
  *
- * Categories are already loaded eagerly by the layout context, so opening this
- * costs nothing — the skeleton only shows on a cold first paint.
+ * Categories are loaded eagerly by the layout context, so opening this costs
+ * nothing; the skeleton only shows on a cold first paint.
  */
 export const CategoryMegaMenu = ({ onNavigate }: { onNavigate: () => void }) => {
   const { categories, isCategoriesLoading }: ContextDataType =
     useContext(LocalDataContext);
 
-  const gridClass =
-    "grid grid-cols-3 gap-1 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10";
+  const gridClass = "grid grid-cols-3 gap-4 md:grid-cols-5 xl:grid-cols-6";
 
   return (
-    <div className="mx-auto max-h-[75vh] w-full max-w-[95vw] overflow-y-auto rounded-2xl border border-[#e7cad1] bg-white p-4 shadow-2xl md:p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="text-base font-semibold text-[#6b1030] md:text-xl">
-          Shop by Category
-        </h3>
+    <div>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <MenuHeading>Shop by category</MenuHeading>
+        </div>
         <Link
           href={ROUTES.CATEGORIES}
           onClick={onNavigate}
-          className="shrink-0 text-xs font-medium text-[#8a1538] transition hover:underline md:text-sm"
+          className="group mb-4 inline-flex shrink-0 items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-600 transition hover:text-primary"
         >
-          View all →
+          View all categories
+          <FiArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
         </Link>
       </div>
 
       {isCategoriesLoading ? (
         <div className={gridClass}>
-          {Array.from({ length: 20 }).map((_, index) => (
-            <div
-              key={index}
-              className="flex animate-pulse flex-col items-center gap-2 p-2"
-            >
-              <div className="h-14 w-14 rounded-full bg-gray-100" />
-              <div className="h-2.5 w-12 rounded bg-gray-100" />
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="animate-pulse">
+              <div className="aspect-[3/4] rounded-xl bg-gray-100" />
+              <div className="mt-3 h-3 w-2/3 rounded bg-gray-100" />
             </div>
           ))}
         </div>
       ) : categories?.length ? (
-        <div className={gridClass}>
+        <div className={`${gridClass} max-h-[62vh] overflow-y-auto`}>
           {categories.map((category) => (
             <Link
               key={category._id}
               href={ROUTES.PRODUCTS.CATEGORY(category.slug)}
               onClick={onNavigate}
-              title={category.name}
-              className="group flex flex-col items-center gap-2 rounded-xl border border-transparent p-2 text-center transition hover:border-[#edcbd3] hover:bg-[#fbeff2]"
+              className="group block"
             >
-              <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-[#f9f2f4] ring-1 ring-black/5 transition group-hover:ring-[#e7cad1]">
+              <span className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-[#f6ecee]">
                 {category.imageUrl ? (
                   <Image
                     src={generateProductImage(category.imageUrl)}
-                    alt={category.name}
+                    alt=""
                     fill
-                    sizes="56px"
-                    className="object-contain p-1.5"
+                    sizes="(min-width: 1280px) 200px, 160px"
+                    className="object-cover transition duration-700 group-hover:scale-105"
                   />
                 ) : (
-                  <span className="text-base font-semibold text-[#8a1538]">
+                  <span
+                    className={`${displayFont.className} absolute inset-0 flex items-center justify-center text-5xl text-primary/40`}
+                  >
                     {category.name?.[0]?.toUpperCase()}
                   </span>
                 )}
-              </div>
-              <span className="line-clamp-2 text-[11px] font-medium leading-tight text-gray-700 transition group-hover:text-[#8a1538] md:text-xs">
-                {category.name}
+              </span>
+              <span className="mt-3 flex items-center justify-between gap-2">
+                <span
+                  className={`${displayFont.className} truncate text-[17px] font-semibold text-[#200f13] transition group-hover:text-primary`}
+                >
+                  {category.name}
+                </span>
+                <FiArrowRight className="h-4 w-4 shrink-0 -translate-x-1 text-primary opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100" />
               </span>
             </Link>
           ))}

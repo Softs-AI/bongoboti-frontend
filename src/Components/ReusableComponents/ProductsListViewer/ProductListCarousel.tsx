@@ -1,4 +1,6 @@
 "use client";
+import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
+import { FiZap } from "react-icons/fi";
 import { trackAddToWishlist } from "@/lib/gtm";
 import { discountPercentage } from "@/Components/utils/PriceCalculator";
 import { notLoggedInModal } from "@/Components/utils/commonModal";
@@ -298,7 +300,8 @@ const ProductsListCarousel = ({ productList, loading, accessToken }: Props) => {
                             Add to Cart
                           </button>
                           <button
-                            className=" mt-4 w-full rounded-br-md bg-primary py-2 text-xs font-semibold text-white hover:bg-orange-400"
+                            className="buy-now-btn mt-4 flex w-full items-center justify-center gap-1.5 rounded-br-md py-2 text-xs font-semibold text-white transition hover:brightness-110"
+                            style={buyNowDelayStyle(product._id)}
                             onClick={(e) => {
                               e.stopPropagation();
                               e.preventDefault();
@@ -307,6 +310,7 @@ const ProductsListCarousel = ({ productList, loading, accessToken }: Props) => {
                               setShowModal(true);
                             }}
                           >
+                            <FiZap className="h-3.5 w-3.5 shrink-0" aria-hidden />
                             {product.isPreOrder ? "Pre-Order" : "Buy Now"}
                           </button>
                         </div>
