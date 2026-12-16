@@ -42,6 +42,7 @@ import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { copyText, shareOrCopyLink } from "@/Components/utils/shareProduct";
 import CompareToggleButton from "@/Components/Compare/CompareToggleButton";
 import { useContactInfo } from "@/hooks/useContactInfo";
+import { displayFont } from "@/utils/displayFont";
 import type { ContactInfo } from "@/utils/contactInfo";
 
 /**
@@ -94,7 +95,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
   selectedVariantId,
   onSelectVariant,
 }: Props) => {
-  const { details, brandSlug, origin, categorySlug, slug, sku } =
+  const { details, origin, categorySlug, slug, sku, fabric, occasion } =
     productDetails;
 
   const localVariants = useProductVariants(productDetails);
@@ -467,43 +468,53 @@ const ProductDetailsWithCartAndOtherIcons = ({
     }
   };
 
-  type ProductSpec = {
-    label: string;
-    value: string;
-    href?: string;
-    highlight?: boolean;
-  };
+  /* The quick facts under the title, as chips. Category, fabric and
+     occasion open the matching listing; the origin opens its weave page. */
+  type ProductChip = { key: string; label?: string; value: string; href?: string };
 
-  const productSpecs: ProductSpec[] = [
-    { label: "Code", value: id },
-    ...(sku?.trim() ? [{ label: "SKU", value: sku.trim() }] : []),
-    {
-      label: "Brand",
-      value: brand,
-      href: ROUTES.BRANDS.VIEW(brandSlug),
-    },
-    ...(origin?.trim() ? [{ label: "Origin", value: origin.trim() }] : []),
-    { label: "Size", value: size },
-    {
-      label: "Category",
-      value: productCategory,
-      href: ROUTES.PRODUCTS.CATEGORY(categorySlug),
-    },
-    {
-      label: "Status",
-      value: isPreOrder
-        ? "Pre-Order"
-        : isAvailable
-          ? "In Stock"
-          : "Out of Stock",
-      highlight: true,
-    },
+  const originSlug = ORIGIN_PAGES.find((o) =>
+    origin?.trim().toLowerCase().startsWith(o),
+  );
+  const productChips: ProductChip[] = [
+    { key: "code", label: "Code", value: sku?.trim() || id },
+    ...(origin?.trim()
+      ? [
+          {
+            key: "origin",
+            label: "Origin",
+            value: origin.trim(),
+            href: originSlug ? `/origin/${originSlug}` : undefined,
+          },
+        ]
+      : []),
+    ...(productCategory
+      ? [
+          {
+            key: "category",
+            value: productCategory,
+            href: ROUTES.PRODUCTS.CATEGORY(categorySlug),
+          },
+        ]
+      : []),
+    ...namesOf(fabric).map((f) => ({
+      key: `fabric-${f}`,
+      label: "Fabric",
+      value: f,
+      href: ROUTES.PRODUCTS.FABRIC(f),
+    })),
+    ...namesOf(occasion).map((o) => ({
+      key: `occasion-${o}`,
+      value: o,
+      href: ROUTES.PRODUCTS.OCCASION(o),
+    })),
   ];
 
   return (
     <div className="flex-1 px-1 text-black md:px-2">
       <div className="md:flex  md:flex-col md:justify-between">
-        <h1 className="mb-2 mt-1 text-lg font-semibold leading-snug text-gray-900 md:mt-0 md:text-xl lg:text-2xl">
+        <h1
+          className={`${displayFont.className} mb-1 mt-1 text-2xl font-semibold leading-tight text-[#200f13] md:mt-0 lg:text-[2rem]`}
+        >
           {name ?? productDetails?.name ?? ""}
         </h1>
         <VariantSelector
@@ -525,51 +536,47 @@ const ProductDetailsWithCartAndOtherIcons = ({
           name={name}
         />
 
-        <dl className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#8a1538]/10 bg-white sm:grid-cols-3">
-          {productSpecs.map((spec) => (
-            <div
-              key={spec.label}
-              className="flex min-w-0 flex-col gap-0.5 bg-white px-2.5 py-2 sm:px-3"
-            >
-              <dt className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">
-                {spec.label}
-              </dt>
-              <dd className="truncate text-xs font-semibold text-gray-900 sm:text-[13px]">
-                {spec.highlight ? (
-                  <span
-                    className={`inline-flex items-center gap-1.5 ${
-                      isPreOrder
-                        ? "text-fuchsia-600"
-                        : isAvailable
-                          ? "text-emerald-600"
-                          : "text-red-500"
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isPreOrder
-                          ? "bg-fuchsia-500"
-                          : isAvailable
-                            ? "bg-emerald-500"
-                            : "bg-red-500"
-                      }`}
-                    />
-                    {spec.value}
-                  </span>
-                ) : spec.href ? (
-                  <Link
-                    href={spec.href}
-                    className="text-[#8a1538] transition-colors hover:text-[#7d0e2a] hover:underline"
-                  >
-                    {spec.value}
+        <ul className="!ml-0 mt-3 flex list-none flex-wrap gap-2">
+          {!isAvailable ? (
+            <li className="!mb-0">
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
+                  isPreOrder
+                    ? "bg-fuchsia-50 text-fuchsia-700"
+                    : "bg-red-50 text-red-600"
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    isPreOrder ? "bg-fuchsia-500" : "bg-red-500"
+                  }`}
+                />
+                {isPreOrder ? "Pre-order" : "Out of stock"}
+              </span>
+            </li>
+          ) : null}
+          {productChips.map((chip) => {
+            const body = (
+              <>
+                {chip.label ? (
+                  <span className="text-gray-400">{chip.label}</span>
+                ) : null}
+                <span className="font-semibold text-[#200f13]">{chip.value}</span>
+              </>
+            );
+            return (
+              <li key={chip.key} className="!mb-0">
+                {chip.href ? (
+                  <Link href={chip.href} className={`${chipClass} ${chipLinkClass}`}>
+                    {body}
                   </Link>
                 ) : (
-                  spec.value
+                  <span className={chipClass}>{body}</span>
                 )}
-              </dd>
-            </div>
-          ))}
-        </dl>
+              </li>
+            );
+          })}
+        </ul>
         <div className="mt-4 hidden md:block">
           <OfferPrice
             price={price}
@@ -583,7 +590,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
             <QuantityStepper quantity={quantity} onChange={handleChangeQuantity} />
             <div className="flex min-w-[260px] flex-1 gap-3">
               <button
-                className={primaryBtn}
+                className={cartBtn}
                 onClick={(event) => handleAddToCart(event.currentTarget)}
                 aria-label="addToCartButton"
                 disabled={!canOrder}
@@ -592,7 +599,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
                 Add to cart
               </button>
               <button
-                className={secondaryBtn}
+                className={buyNowBtn}
                 onClick={() => handleCheckout()}
                 aria-label="buyNowButton"
                 disabled={!canOrder}
@@ -728,10 +735,37 @@ const ProductDetailsWithCartAndOtherIcons = ({
 
 export default ProductDetailsWithCartAndOtherIcons;
 
-const primaryBtn =
-  "flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition hover:bg-[#6b1030] active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400";
-const secondaryBtn =
-  "flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#da8da0] bg-white px-4 text-sm font-semibold text-[#6b1030] transition hover:border-[#8a1538] hover:bg-[#faf3f5] active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-400 disabled:hover:bg-white";
+/** Outlined companion to Buy now. */
+const cartBtn =
+  "flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#200f13] bg-white px-4 text-sm font-semibold text-[#200f13] transition hover:bg-[#200f13] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-white disabled:text-gray-400";
+/** The animated call to action; the shine, glow and icon wiggle live in globals.css (.buy-now-btn). */
+const buyNowBtn =
+  "buy-now-btn flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed";
+const chipClass =
+  "inline-flex items-center gap-1.5 rounded-full border border-[#ecdfe2] bg-white px-3 py-1.5 text-xs";
+const chipLinkClass =
+  "transition hover:border-[#200f13] hover:bg-[#faf6f4]";
+/**
+ * Fabric and occasion arrive as a string, a list of strings or a list of
+ * `{ name }` records depending on the endpoint; this flattens any of them to
+ * clean names.
+ */
+const namesOf = (value: unknown): string[] => {
+  const list = Array.isArray(value) ? value : value ? [value] : [];
+  return list
+    .map((item) =>
+      typeof item === "string"
+        ? item
+        : typeof item === "object" && item
+          ? String((item as { name?: unknown; label?: unknown }).name ?? (item as { label?: unknown }).label ?? "")
+          : "",
+    )
+    .map((name) => name.trim())
+    .filter(Boolean);
+};
+
+/** Weave pages that exist under /origin/<slug>. */
+const ORIGIN_PAGES = ["dhakai", "tangail", "benarasi"];
 const ghostBtn =
   "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030]";
 const socialBtn =
@@ -746,10 +780,10 @@ const QuantityStepper = ({
   onChange: (type: string) => void;
   compact?: boolean;
 }) => (
-  <div className="flex h-11 shrink-0 items-center rounded-xl border border-[#e2c6cd] bg-white">
+  <div className="flex h-12 shrink-0 items-center rounded-full border border-[#e2c6cd] bg-white">
     <button
       type="button"
-      className={`flex h-full items-center justify-center rounded-l-xl text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030] disabled:text-gray-300 ${compact ? "w-9" : "w-10"}`}
+      className={`flex h-full items-center justify-center rounded-l-full pl-1 text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030] disabled:text-gray-300 ${compact ? "w-9" : "w-10"}`}
       onClick={() => onChange("decrease")}
       disabled={quantity <= 1}
       aria-label="minusButton"
@@ -764,7 +798,7 @@ const QuantityStepper = ({
     </span>
     <button
       type="button"
-      className={`flex h-full items-center justify-center rounded-r-xl text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030] ${compact ? "w-9" : "w-10"}`}
+      className={`flex h-full items-center justify-center rounded-r-full pr-1 text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030] ${compact ? "w-9" : "w-10"}`}
       onClick={() => onChange("increase")}
       aria-label="plusButton"
     >
@@ -843,7 +877,7 @@ const SmallScreenComponent = ({
       <div className="mt-4 flex items-center gap-2">
         <QuantityStepper quantity={quantity} onChange={handleChangeQuantity} compact />
         <button
-          className={primaryBtn}
+          className={cartBtn}
           onClick={(event) => handleAddToCart(event.currentTarget)}
           disabled={!isAvailable}
           aria-label="addToCartButton"
@@ -854,7 +888,7 @@ const SmallScreenComponent = ({
       </div>
       <button
         onClick={() => handleCheckout()}
-        className={`${secondaryBtn} mt-2 w-full`}
+        className={`${buyNowBtn} mt-2 w-full`}
         disabled={!isAvailable}
         aria-label="buyNowButton"
       >
@@ -886,7 +920,7 @@ const SmallScreenComponent = ({
         <div className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 border-t border-[#eddadf] bg-white/95 px-3 py-3 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-screen-md items-center gap-2">
             <button
-              className={primaryBtn}
+              className={cartBtn}
               onClick={(event) => handleAddToCart(event.currentTarget)}
               disabled={!isAvailable}
               aria-label="addToCartButton"
@@ -896,7 +930,7 @@ const SmallScreenComponent = ({
             </button>
             <button
               onClick={() => handleCheckout()}
-              className={secondaryBtn}
+              className={buyNowBtn}
               disabled={!isAvailable}
               aria-label="buyNowButton"
             >

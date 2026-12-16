@@ -1319,3 +1319,85 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   border-radius: 9999px;
   opacity: 1;
 }
+
+/* ---------------------------------------------------------------------------
+   Animated "Buy now" (product page). A light sweeps across every few seconds,
+   the glow breathes and the bolt gives a small wiggle. Still when disabled,
+   and for visitors who ask for reduced motion.
+   ------------------------------------------------------------------------- */
+.buy-now-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(110deg, #5e0d29 0%, #8a1538 45%, #b8326a 100%);
+  animation: buyNowGlow 2.8s ease-in-out infinite;
+}
+.buy-now-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  animation: buyNowShine 2.8s ease-in-out infinite;
+}
+.buy-now-btn svg {
+  animation: buyNowZap 2.8s ease-in-out infinite;
+}
+.buy-now-btn:disabled {
+  background: #e5e7eb;
+  color: #9ca3af;
+  animation: none;
+  box-shadow: none;
+}
+.buy-now-btn:disabled::after {
+  display: none;
+}
+.buy-now-btn:disabled svg {
+  animation: none;
+}
+@keyframes buyNowShine {
+  0%,
+  55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes buyNowGlow {
+  0%,
+  100% {
+    box-shadow: 0 10px 24px -14px rgba(138, 21, 56, 0.85);
+  }
+  50% {
+    box-shadow:
+      0 12px 28px -10px rgba(138, 21, 56, 0.95),
+      0 0 0 5px rgba(138, 21, 56, 0.12);
+  }
+}
+@keyframes buyNowZap {
+  0%,
+  62%,
+  100% {
+    transform: none;
+  }
+  70% {
+    transform: rotate(-14deg) scale(1.2);
+  }
+  80% {
+    transform: rotate(12deg) scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buy-now-btn,
+  .buy-now-btn::after,
+  .buy-now-btn svg {
+    animation: none;
+  }
+}
