@@ -488,6 +488,8 @@ const ProductsPage = ({
         openFilterSlider={openFilterSlider}
         setOpenFilterSlider={setOpenFilterSlider}
         pageType={pageType}
+        brandName={brandName}
+        categoryName={categoryName}
       />
     </div>
   );

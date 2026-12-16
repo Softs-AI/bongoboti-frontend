@@ -4,7 +4,13 @@ import { BASE_URL } from "@/environment/environment";
 import axios from "axios";
 import { useFormik } from "formik";
 import { signIn } from "next-auth/react";
-import Image from "next/image";
+import AuthShell, {
+  AuthDivider,
+  AuthField,
+  AuthSubmit,
+  GoogleButton,
+  authInputClass,
+} from "@/Components/Authentication/AuthShell";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -121,292 +127,172 @@ const RegistrationComponent = () => {
     },
   });
 
+  /** Formik's message for a field once the visitor has been through it. */
+  const errorFor = (field: keyof typeof formik.values) =>
+    formik.touched[field] && formik.errors[field];
+
+  const fieldProps = (field: keyof typeof formik.values) => ({
+    id: field,
+    name: field,
+    value: formik.values[field],
+    onChange: formik.handleChange,
+    onBlur: formik.handleBlur,
+    "aria-invalid": Boolean(errorFor(field)) || undefined,
+  });
+
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-gradient-to-b from-[#fcf3f5] via-white to-[#f5d6de] px-4 py-10">
-      <div className="w-full max-w-4xl overflow-hidden rounded-2xl border border-[#edb8c5] bg-white/90 shadow-xl backdrop-blur-sm">
-        <div className="grid gap-8 md:grid-cols-2">
-          <div className="flex flex-col justify-between border-b border-[#edb8c5]/60 bg-gradient-to-br from-[#f9e7ec] to-[#f3ced7] px-8 py-8 md:border-b-0 md:border-r">
-            <div>
-              <div className="flex items-center gap-3">
-                <Image
-                  height={64}
-                  width={64}
-                  src="/images/logo-emblem.png"
-                  alt="Bongoboti logo"
-                  className="h-12 w-12 rounded-full bg-white/80 p-1 shadow-sm"
-                />
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#8a1538]">
-                    Join the glow
-                  </p>
-                  <p className="text-lg font-semibold text-gray-900">
-                    Create your Bongoboti account
-                  </p>
-                </div>
-              </div>
-              <p className="mt-4 text-sm text-gray-700">
-                Save your favourites, track orders, and get personalized product
-                recommendations tailored to your style.
-              </p>
-              <ul className="mt-4 space-y-1 text-xs text-gray-600">
-                <li>• Fast checkout & easy re-order</li>
-                <li>• Exclusive offers and member-only deals</li>
-                <li>• Secure account and order history</li>
-              </ul>
-            </div>
-            <div className="mt-6 hidden text-xs text-gray-500 md:block">
-              By creating an account, you agree to our{" "}
-              <span className="font-medium text-[#8a1538]">
-                Terms &amp; Conditions
-              </span>{" "}
-              and{" "}
-              <span className="font-medium text-[#8a1538]">Privacy Policy</span>
-              .
-            </div>
-          </div>
+    <AuthShell
+      mode="register"
+      redirectParam={redirectParam}
+      title="Create your account"
+      subtitle="Join Bongoboti for faster checkout, order tracking and member-only offers."
+    >
+      <GoogleButton onClick={continueWithGoogle}>Sign up with Google</GoogleButton>
+      <AuthDivider />
 
-          <div className="px-6 py-8 sm:px-8">
-            <form
-              className="space-y-4"
-              onSubmit={(e) => {
+      <form
+        className="grid gap-5 sm:grid-cols-2"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          formik.handleSubmit();
+        }}
+      >
+        <AuthField id="name" label="Full name" error={errorFor("name")}>
+          <input
+            type="text"
+            autoComplete="name"
+            className={authInputClass}
+            placeholder="Your name"
+            {...fieldProps("name")}
+          />
+        </AuthField>
+
+        <AuthField
+          id="mobileNumber"
+          label="Mobile number"
+          error={errorFor("mobileNumber")}
+        >
+          <input
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            maxLength={11}
+            className={authInputClass}
+            placeholder="01XXXXXXXXX"
+            {...fieldProps("mobileNumber")}
+            onKeyDown={(e) => {
+              if (
+                !/[\d\b]/.test(e.key) &&
+                !["ArrowLeft", "ArrowRight", "Backspace", "Tab", "Delete"].includes(e.key) &&
+                !e.metaKey &&
+                !e.ctrlKey
+              ) {
                 e.preventDefault();
-                formik.handleSubmit();
-              }}
+              }
+            }}
+          />
+        </AuthField>
+
+        <AuthField
+          id="email"
+          label="Email"
+          error={errorFor("email")}
+          className="sm:col-span-2"
+        >
+          <input
+            type="email"
+            autoComplete="email"
+            className={authInputClass}
+            placeholder="you@example.com"
+            {...fieldProps("email")}
+          />
+        </AuthField>
+
+        <AuthField id="username" label="Username" error={errorFor("username")}>
+          <input
+            type="text"
+            autoComplete="username"
+            className={authInputClass}
+            placeholder="At least 6 characters"
+            {...fieldProps("username")}
+          />
+        </AuthField>
+
+        <AuthField id="password" label="Password" error={errorFor("password")}>
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              className={`${authInputClass} pr-12`}
+              placeholder="At least 6 characters"
+              {...fieldProps("password")}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-gray-400 transition hover:text-gray-700"
+              onClick={() => setShowPassword(!showPassword)}
             >
-              <div>
-                <label
-                  htmlFor="firstName"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Full name
-                </label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="name"
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  placeholder="Enter your full name"
-                  onChange={formik.handleChange}
-                />
-                {formik.errors.name && formik.touched.name ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.name}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="mobile"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Mobile number
-                </label>
-                <input
-                  type="text"
-                  id="mobile"
-                  name="mobileNumber"
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  placeholder="Enter your mobile number"
-                  onChange={formik.handleChange}
-                  onKeyDown={(e) => {
-                    if (
-                      !/[\d\b]/.test(e.key) &&
-                      !["ArrowLeft", "ArrowRight", "Backspace"].includes(e.key)
-                    ) {
-                      e.preventDefault();
-                    }
-                  }}
-                />
-                {formik.errors.mobileNumber && formik.touched.mobileNumber ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.mobileNumber}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="deliveryAddress"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Delivery address
-                </label>
-                <textarea
-                  id="deliveryAddress"
-                  name="deliveryAddress"
-                  rows={3}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  placeholder="House, road, area, city"
-                  onChange={formik.handleChange}
-                />
-                {formik.errors.deliveryAddress &&
-                formik.touched.deliveryAddress ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.deliveryAddress}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="email"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  placeholder="Enter your email address"
-                  onChange={formik.handleChange}
-                />
-                {formik.errors.email && formik.touched.email ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.email}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="username"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Username
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  placeholder="Choose a username"
-                  onChange={formik.handleChange}
-                />
-                {formik.errors.username && formik.touched.username ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.username}
-                  </p>
-                ) : null}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="password"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    id="password"
-                    name="password"
-                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 pr-10 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                    placeholder="Create a password"
-                    onChange={formik.handleChange}
-                  />
-                  <button
-                    type="button"
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-xs text-gray-500"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <FaRegEyeSlash className="mr-1 text-sm" />
-                    ) : (
-                      <FaRegEye className="mr-1 text-sm" />
-                    )}
-                    <span className="hidden text-[11px] font-medium sm:inline">
-                      {showPassword ? "Hide" : "Show"}
-                    </span>
-                  </button>
-                </div>
-                {formik.errors.password && formik.touched.password ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.password}
-                  </p>
-                ) : null}
-              </div>
-
-              <div className="!mt-6 border-t border-[#eedadf] pt-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#8a1538]">
-                  Your profile
-                </p>
-                <p className="mt-1 text-[11px] text-gray-600">
-                  Optional — tell us your birthday and we will remember it.
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="dateOfBirth"
-                  className="mb-1 block text-xs font-medium text-gray-700"
-                >
-                  Date of birth
-                </label>
-                <input
-                  type="date"
-                  id="dateOfBirth"
-                  name="dateOfBirth"
-                  max={todayAsInputValue()}
-                  value={formik.values.dateOfBirth}
-                  className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal text-gray-900 outline-none ring-0 transition focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a15381f]"
-                  onChange={formik.handleChange}
-                />
-                {formik.errors.dateOfBirth && formik.touched.dateOfBirth ? (
-                  <p className="mt-1 text-[11px] text-red-500">
-                    {formik.errors.dateOfBirth}
-                  </p>
-                ) : null}
-              </div>
-
-              {error && (
-                <p className="text-xs font-normal text-red-500">{error}</p>
-              )}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex w-full items-center justify-center rounded-lg bg-[#8a1538] py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#6b1030] disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {isSubmitting ? (
-                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                ) : (
-                  "Create account"
-                )}
-              </button>
-
-              <button
-                type="button"
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white py-2.5 text-sm font-medium text-gray-700 shadow-sm transition hover:border-[#8a1538] hover:bg-[#fcf3f5]"
-                onClick={continueWithGoogle}
-              >
-                <Image
-                  height={24}
-                  width={24}
-                  src="https://i.ibb.co/JQr2Whx/download-removebg-preview.png"
-                  alt="Google"
-                  className="h-5 w-5"
-                />
-                <span>Sign up with Google</span>
-              </button>
-
-              <div className="mt-3 text-center text-[11px] text-gray-600 sm:text-xs">
-                <span>Already have an account? </span>
-                <Link
-                  href={ROUTES.LOG_IN(redirectParam)}
-                  className="font-semibold text-[#8a1538] hover:underline"
-                >
-                  Log in
-                </Link>
-              </div>
-            </form>
+              {showPassword ? <FaRegEyeSlash /> : <FaRegEye />}
+            </button>
           </div>
+        </AuthField>
+
+        <AuthField
+          id="deliveryAddress"
+          label="Delivery address"
+          error={errorFor("deliveryAddress")}
+          className="sm:col-span-2"
+        >
+          <textarea
+            rows={2}
+            autoComplete="street-address"
+            className={`${authInputClass} h-auto min-h-[76px] resize-none py-3`}
+            placeholder="House, road, area, city"
+            {...fieldProps("deliveryAddress")}
+          />
+        </AuthField>
+
+        <AuthField
+          id="dateOfBirth"
+          label="Date of birth"
+          hint="Optional"
+          error={errorFor("dateOfBirth")}
+          className="sm:col-span-2"
+        >
+          <input
+            type="date"
+            max={todayAsInputValue()}
+            className={authInputClass}
+            {...fieldProps("dateOfBirth")}
+          />
+        </AuthField>
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600 sm:col-span-2"
+          >
+            {error}
+          </p>
+        )}
+
+        <div className="sm:col-span-2">
+          <AuthSubmit busy={isSubmitting}>Create account</AuthSubmit>
         </div>
-      </div>
-    </div>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-gray-500">
+        Already have an account?{" "}
+        <Link
+          href={ROUTES.LOG_IN(redirectParam)}
+          className="font-semibold text-primary hover:underline"
+        >
+          Log in
+        </Link>
+      </p>
+    </AuthShell>
   );
 };
 

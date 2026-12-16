@@ -1,14 +1,25 @@
 "use client";
 import { Dialog, Transition } from "@headlessui/react";
 import { Fragment } from "react";
-import { MdClose } from "react-icons/md";
+import { FiX } from "react-icons/fi";
 import ProductFilterOptions from "../ProductFilterOptions/ProductFilterOptions";
 
+interface Props {
+  openFilterSlider: boolean;
+  setOpenFilterSlider: (open: boolean) => void;
+  pageType: string;
+  brandName?: string;
+  categoryName?: string;
+}
+
+/** Mobile filter drawer: slides in from the left with the chip filters. */
 const LeftSideFilterSlider = ({
   openFilterSlider,
   setOpenFilterSlider,
   pageType,
-}: any) => {
+  brandName,
+  categoryName,
+}: Props) => {
   return (
     <Transition.Root show={openFilterSlider} as={Fragment}>
       <Dialog
@@ -19,61 +30,59 @@ const LeftSideFilterSlider = ({
       >
         <Transition.Child
           as={Fragment}
-          enter="ease-in-out duration-500"
+          enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in-out duration-500"
+          leave="ease-in duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-gray-500 bg-opacity-50 transition-opacity" />
+          <div className="fixed inset-0 bg-black/40" />
         </Transition.Child>
 
-        <div className="fixed inset-0 overflow-hidden">
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="pointer-events-none fixed inset-y-0  flex max-w-[200px]">
-              <Transition.Child
-                as={Fragment}
-                enter="transform transition ease-in-out duration-500 sm:duration-700"
-                enterFrom="translate-x-[-200px]"
-                enterTo="translate-x-0"
-                leave="transform transition ease-in-out duration-500 sm:duration-700"
-                leaveFrom="translate-x-0"
-                leaveTo="translate-x-[-200px]"
-              >
-                <Dialog.Panel className="pointer-events-auto relative w-screen max-w-md">
-                  <Transition.Child
-                    as={Fragment}
-                    enter="ease-in-out duration-500"
-                    enterFrom="opacity-0"
-                    enterTo="opacity-100"
-                    leave="ease-in-out duration-500"
-                    leaveFrom="opacity-100"
-                    leaveTo="opacity-0"
-                  >
-                    <div />
-                  </Transition.Child>
-                  <div className="flex h-full w-[250px] flex-col overflow-y-auto bg-white py-6 shadow-xl">
-                    <div className="px-2 sm:px-2">
-                      <div className="flex items-center justify-between">
-                        <Dialog.Title className="mb-4 text-base font-semibold leading-6 text-gray-900">
-                          Filter
-                        </Dialog.Title>
-                        <div>
-                          <button onClick={() => setOpenFilterSlider(false)}>
-                            <MdClose />
-                          </button>
-                        </div>
-                      </div>
-                      <div className="mx-2">
-                        <ProductFilterOptions pageType={pageType} />
-                      </div>
-                    </div>
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
-            </div>
-          </div>
+        <div className="fixed inset-y-0 left-0 flex w-full max-w-[340px]">
+          <Transition.Child
+            as={Fragment}
+            enter="transform transition ease-out duration-300"
+            enterFrom="-translate-x-full"
+            enterTo="translate-x-0"
+            leave="transform transition ease-in duration-200"
+            leaveFrom="translate-x-0"
+            leaveTo="-translate-x-full"
+          >
+            <Dialog.Panel className="flex h-full w-full flex-col bg-white shadow-2xl">
+              <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <Dialog.Title className="text-sm font-semibold uppercase tracking-[0.22em] text-[#200f13]">
+                  Filters
+                </Dialog.Title>
+                <button
+                  type="button"
+                  aria-label="Close filters"
+                  onClick={() => setOpenFilterSlider(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-gray-600 transition hover:bg-gray-100"
+                >
+                  <FiX className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto px-5 py-6">
+                <ProductFilterOptions
+                  variant="panel"
+                  pageType={pageType}
+                  brandName={brandName}
+                  categoryName={categoryName}
+                />
+              </div>
+              <div className="border-t border-gray-100 p-4">
+                <button
+                  type="button"
+                  onClick={() => setOpenFilterSlider(false)}
+                  className="h-12 w-full rounded-full bg-[#200f13] text-xs font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-primary"
+                >
+                  Show results
+                </button>
+              </div>
+            </Dialog.Panel>
+          </Transition.Child>
         </div>
       </Dialog>
     </Transition.Root>
