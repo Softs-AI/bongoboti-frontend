@@ -56,7 +56,7 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
                     <div className="px-4">
                       <div className="mb-4 flex items-center justify-between">
                         <Dialog.Title className="text-lg font-semibold text-gray-900">
-                          Explore Categories & Brands
+                          Menu
                         </Dialog.Title>
                         <button
                           onClick={() => setOpenFilterSlider(false)}
@@ -66,6 +66,10 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
                           <MdClose size={22} />
                         </button>
                       </div>
+
+                      <QuickLinks
+                        handleClose={() => setOpenFilterSlider(false)}
+                      />
 
                       <SidebarComponent
                         handleClose={() => setOpenFilterSlider(false)}
@@ -83,6 +87,43 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
 };
 
 export default Sidebar;
+
+const QUICK_LINKS = [
+  { label: "Shop all", href: ROUTES.PRODUCTS.HOME },
+  { label: "Offers", href: "/offers", accent: true },
+  { label: "Combo deals", href: "/combo" },
+  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
+  { label: "Tangail Taant", href: "/origin/tangail" },
+  { label: "Benarasi Silk", href: "/origin/benarasi" },
+  { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
+  { label: "Compare", href: ROUTES.COMPARE() },
+  { label: "Track order", href: "/track" },
+  { label: "Reviews", href: ROUTES.REVIEWS },
+  { label: "Videos", href: ROUTES.VIDEOS },
+  { label: "Journal", href: ROUTES.BLOGS.HOME },
+];
+
+/** The header's navigation, for screens too narrow to show it in the bar. */
+const QuickLinks = ({ handleClose }: { handleClose: () => void }) => (
+  <nav aria-label="Quick links" className="mb-5 border-b border-gray-100 pb-5">
+    <div className="grid grid-cols-2 gap-2">
+      {QUICK_LINKS.map((link) => (
+        <Link
+          key={link.href}
+          href={link.href}
+          onClick={handleClose}
+          className={`rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${
+            link.accent
+              ? "bg-primary text-white hover:bg-[#6b1030]"
+              : "bg-[#faf3f5] text-gray-800 hover:bg-[#f3e2e6] hover:text-primary"
+          }`}
+        >
+          {link.label}
+        </Link>
+      ))}
+    </div>
+  </nav>
+);
 
 const highlightText = (text: string, query: string) => {
   if (!query.trim()) return text;

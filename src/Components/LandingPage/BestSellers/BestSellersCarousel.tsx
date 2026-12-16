@@ -30,14 +30,24 @@ interface Props {
 
 const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;
 
-/** Fewer slides than this and a looping coverflow shows gaps, so it stays still. */
-const MIN_FOR_LOOP = 5;
+/**
+ * Cards kept on each side of the centre card before it recentres: more than
+ * the widest screen shows on one side.
+ */
+const BUFFER = 10;
 
 /**
  * "Bestselling Sarees": a coverflow carousel. The middle card is the biggest
  * and the ones beside it shrink and tuck behind it, so the eye lands on the
  * centre card while the rest still read as a row. Arrows, dots, drag and the
  * auto-advance (paused on hover) all move it.
+ *
+ * Always centred with the same number of cards on each side. Swiper's own
+ * loop leaves the left side empty with centred auto-width slides, so instead
+ * the products are repeated into a long strip (a product can appear more than
+ * once) and the carousel starts in the middle of it. Whenever it drifts within
+ * BUFFER cards of either end it jumps, without animation, to the same product
+ * in the middle copy; the cards are identical, so the jump can't be seen.
  *
  * Products flagged "Best Seller" in the admin panel come first; the server tops
  * the list up with other sarees when fewer than a full row are flagged, so the
@@ -50,7 +60,19 @@ const BestSellersCarousel = ({ items }: Props) => {
 
   if (list.length < 3) return null;
 
-  const canLoop = list.length >= MIN_FOR_LOOP;
+  // Odd, so there is a true middle copy with as many copies either side.
+  const copies = Math.ceil(BUFFER / list.length) * 2 + 1;
+  const slides = Array.from({ length: copies }, (_, copy) =>
+    list.map((item) => ({ item, copy })),
+  ).flat();
+  const middle = list.length * Math.floor(copies / 2);
+
+  /** Jumps back to the middle copy when too close to either end. */
+  const recentre = (s: SwiperType) => {
+    const index = s.activeIndex;
+    if (index >= BUFFER && index < slides.length - BUFFER) return;
+    s.slideTo(middle + (index % list.length), 0, false);
+  };
 
   return (
     <section
@@ -94,10 +116,11 @@ const BestSellersCarousel = ({ items }: Props) => {
           grabCursor
           centeredSlides
           slidesPerView="auto"
-          loop={canLoop}
+          initialSlide={middle}
+          onSlideChangeTransitionEnd={recentre}
           speed={650}
           onSwiper={setSwiper}
-          onSlideChange={(s) => setCurrent(s.realIndex)}
+          onSlideChange={(s) => setCurrent(s.activeIndex % list.length)}
           coverflowEffect={{
             rotate: 0,
             stretch: -26,
@@ -106,25 +129,21 @@ const BestSellersCarousel = ({ items }: Props) => {
             scale: 0.9,
             slideShadows: false,
           }}
-          autoplay={
-            canLoop
-              ? {
-                  delay: 3200,
-                  disableOnInteraction: false,
-                  pauseOnMouseEnter: true,
-                }
-              : false
-          }
+          autoplay={{
+            delay: 3200,
+            disableOnInteraction: false,
+            pauseOnMouseEnter: true,
+          }}
           className="!py-6"
         >
-          {list.map((item) => {
+          {slides.map(({ item, copy }) => {
             const off =
               item.price > item.discountPrice
                 ? Math.round(((item.price - item.discountPrice) / item.price) * 100)
                 : 0;
             const soldOut = item.isAvailable === false;
             return (
-              <SwiperSlide key={item._id} className="!w-[230px] md:!w-[270px]">
+              <SwiperSlide key={`${item._id}-${copy}`} className="!w-[230px] md:!w-[270px]">
                 <Link
                   href={ROUTES.PRODUCTS.VIEW(item.slug)}
                   className="relative block overflow-hidden rounded-2xl border border-[#efd9de] bg-white shadow-[0_14px_34px_-18px_rgba(107,16,48,0.5)]"
@@ -184,7 +203,11 @@ const BestSellersCarousel = ({ items }: Props) => {
               type="button"
               aria-label={`Show ${item.name}`}
               aria-current={index === current}
-              onClick={() => (canLoop ? swiper?.slideToLoop(index) : swiper?.slideTo(index))}
+              onClick={() => {
+                if (!swiper) return;
+                const base = swiper.activeIndex - (swiper.activeIndex % list.length);
+                swiper.slideTo(base + index);
+              }}
               className={`h-1.5 rounded-full transition-all ${
                 index === current ? "w-6 bg-[#8a1538]" : "w-1.5 bg-[#e0c3ca]"
               }`}

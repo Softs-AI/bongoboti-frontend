@@ -1,10 +1,7 @@
 import CartAddedPrompt from "@/Components/ReusableComponents/CartAddedPrompt/CartAddedPrompt";
 import RightSideCartIcon from "@/Components/ReusableComponents/RightSideCartIcon/RightSideCartIcon";
 import Footer from "@/Components/Shared/Footer/Footer";
-import Navbar from "@/Components/Shared/Header/Navbar";
-import SiteHeader from "@/Components/Shared/Header/SiteHeader";
-import LowerNavbarTwo from "@/Components/Shared/LowerNavbar/LowerNavbarTwo";
-import UpperNavbar from "@/Components/Shared/UpperNavbar/UpperNavbar";
+import StoreHeader from "@/Components/Shared/Header/StoreHeader";
 import { cookies } from "next/headers";
 
 export default async function HomepageLayout({
@@ -15,12 +12,7 @@ export default async function HomepageLayout({
   const accessToken = (await cookies()).get("GMK")?.value;
   return (
     <section>
-      <SiteHeader
-        top={<UpperNavbar />}
-        main={<Navbar accessToken={accessToken} />}
-        lower={<LowerNavbarTwo />}
-        initialSpacerClassName="h-[104px] md:h-[109px]"
-      />
+      <StoreHeader />
       <CartAddedPrompt accessToken={accessToken} />
       <div className="fixed right-0 top-[60%]" style={{ zIndex: 99 }}>
         <RightSideCartIcon accessToken={accessToken} />

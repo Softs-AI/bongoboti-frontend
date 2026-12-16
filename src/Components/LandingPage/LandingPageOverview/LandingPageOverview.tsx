@@ -140,13 +140,7 @@ const LandingPageOverview = ({
 
   return (
     <div>
-      <div className="h-[25vh] overflow-hidden md:h-[30vh] lg:h-[75vh]">
-        <LandingPageBannerTwo
-          banners={homepageContent?.banners?.filter(
-            (banner) => banner.bannerType === "main",
-          )}
-        />
-      </div>
+      <LandingPageBannerTwo banners={homepageContent?.banners} />
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         <NewCollectionShowcase items={newCollection} />
         <BestSellersCarousel items={bestSellers} />

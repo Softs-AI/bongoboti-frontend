@@ -73,6 +73,8 @@ const Highlight = ({ text, query }: { text: string; query: string }) => {
 };
 
 interface Props {
+  /** Overrides the panel's horizontal placement and width. */
+  panelClassName?: string;
   query: string;
   rows: SuggestionRow[];
   /** Index into `rows` currently highlighted by the keyboard. */
@@ -95,6 +97,7 @@ interface Props {
  * that keyboard navigation and rendering agree on the ordering.
  */
 const SearchSuggestions = ({
+  panelClassName,
   query,
   rows,
   activeIndex,
@@ -130,7 +133,9 @@ const SearchSuggestions = ({
          in the same place no matter which of them resolves as the containing
          block — and the panel can never run off the right of the screen. It
          then grows leftward into the logo's space, where there is room. */
-      className="absolute right-0 top-[calc(100%+8px)] z-50 flex max-h-[70vh] w-[90vw] flex-col overflow-hidden rounded-2xl border border-[#ecd8dd] bg-white shadow-2xl sm:w-[420px] lg:w-[480px]"
+      className={`absolute top-[calc(100%+8px)] z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-2xl border border-[#ecd8dd] bg-white shadow-2xl ${
+        panelClassName ?? "right-0 w-[90vw] sm:w-[420px] lg:w-[480px]"
+      }`}
     >
       {/* Phones only: the panel covers most of the screen there, so it needs a
           visible way out. Larger screens already have Escape and click-away,

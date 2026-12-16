@@ -1205,3 +1205,68 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 @media (prefers-reduced-motion: reduce) {
   .product-skeleton-bone { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Store header (Components/Shared/Header/StoreHeader.tsx)
+
+   Solid white by default. On a page that has a hero marked
+   [data-hero-overlay] it starts transparent with white type over the hero,
+   and goes solid once the header sets data-solid (scrolled, hovered or a menu
+   open). Done in CSS so the first paint is already right: no flash while the
+   client works out whether there is a hero. Browsers without :has() simply
+   keep the solid header.
+   ------------------------------------------------------------------------- */
+.store-header {
+  background-color: #fff;
+  color: #1f1416;
+  box-shadow: 0 1px 0 rgba(31, 20, 22, 0.08);
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.store-header[data-scrolled] {
+  box-shadow: 0 10px 30px -18px rgba(31, 20, 22, 0.45);
+}
+.store-header .store-header-logo {
+  transition: filter 0.35s ease;
+}
+.store-header .store-header-accent {
+  color: #8a1538;
+  transition: color 0.35s ease;
+}
+
+body:has([data-hero-overlay]) .store-header:not([data-solid]) {
+  background-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-logo {
+  filter: brightness(0) invert(1);
+}
+body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-accent {
+  color: #fcd9a4;
+}
+/* Hover tints read on both white and the dark hero. */
+body:has([data-hero-overlay]) .store-header:not([data-solid]) .hover\:bg-black\/5:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Hero slider dots. */
+.hero-swiper .swiper-pagination {
+  bottom: 18px !important;
+}
+.hero-swiper .swiper-pagination-bullet {
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  opacity: 0.5;
+  transition:
+    width 0.3s ease,
+    opacity 0.3s ease;
+}
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 26px;
+  border-radius: 9999px;
+  opacity: 1;
+}
