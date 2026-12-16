@@ -99,9 +99,8 @@ export interface ReturnPolicy {
     openedOrUsedRefundable: false;
   };
 
+  /** Email and WhatsApp come from admin → Shop Settings (getContactInfo). */
   contact: {
-    email: string;
-    whatsapp: string;
     contactPageUrl: string;
   };
 }
@@ -159,8 +158,6 @@ export const RETURN_POLICY: ReturnPolicy = {
   },
 
   contact: {
-    email: "info@bongoboti.com",
-    whatsapp: "+8801XXX-XXXXXX",
     contactPageUrl: "https://bongoboti.com/contact-us",
   },
 };

@@ -115,8 +115,5 @@ export const isWalletMethod = (
   method: ManualPaymentMethod,
 ): method is ManualWalletMethod => method.kind === "wallet";
 
-/** Where the customer sends their transaction ID if the form will not do. */
-export const MANUAL_PAYMENT_SUPPORT = {
-  whatsappNumber: "8801XXXXXXXXX",
-  displayNumber: "+8801XXX-XXXXXX",
-};
+// Payment support over WhatsApp uses the WhatsApp number from
+// admin → Shop Settings (see utils/contactInfo.ts).

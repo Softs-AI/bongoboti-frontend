@@ -4,20 +4,20 @@ import MetaPageView from "@/Components/MetaComponents/MetaPageView";
 import SeasonalThemeLayer from "@/Components/SeasonalTheme/SeasonalThemeLayer";
 import WelcomePopup from "@/Components/WelcomePopup/WelcomePopup";
 import LocalDataProvider from "@/Context/LocalDataProvider";
-import { IS_PRODUCTION, SERVER_BASE_URL } from "@/environment/environment";
+import { IS_PRODUCTION } from "@/environment/environment";
 import Providers from "@/hooks/Providers";
 import { GetShopSettingsResponse } from "@/Types/public-types";
-import { withTimeout } from "@/services/serverFetch";
 import { getLayoutData, getUserScopedData } from "@/services/serverQueries";
+import { getShopSettings } from "@/services/shopSettings";
 import GetCustomerTrackUTMSource from "@/utils/CustomerPlatformSourceTrack";
+import { contactFrom } from "@/utils/contactInfo";
 import {
-  localBusinessSchema,
-  organizationSchema,
+  withContact,
   websiteSchema,
 } from "@/utils/seoSchema";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import React, { cache, Suspense } from "react";
+import React, { Suspense } from "react";
 
 /* Vendor CSS, imported here rather than from the components that use it.
  *
@@ -124,7 +124,9 @@ export default async function RootLayout({
     GetShopSettingsResponse,
     Awaited<ReturnType<typeof getLayoutData>>,
     Awaited<ReturnType<typeof getUserScopedData>>,
-  ] = await Promise.all([getShopData(), getLayoutData(), getUserScopedData()]);
+  ] = await Promise.all([getShopSettings(), getLayoutData(), getUserScopedData()]);
+
+  const schemas = withContact(contactFrom(siteSettings?.result));
 
   return (
     <html lang="en">
@@ -196,13 +198,13 @@ export default async function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(organizationSchema),
+            __html: JSON.stringify(schemas.organization),
           }}
         />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(localBusinessSchema),
+            __html: JSON.stringify(schemas.localBusiness),
           }}
         />
         <script
@@ -259,21 +261,3 @@ export default async function RootLayout({
     </html>
   );
 }
-
-const getShopData = cache(async () => {
-  try {
-    const res = await fetch(
-      `${SERVER_BASE_URL}/settings/get-all`,
-      // 5 minutes, so a theme or setting change shows up quickly.
-      withTimeout({ next: { revalidate: 300 } }),
-    );
-
-    if (!res.ok) {
-      throw new Error("Failed to fetch shop settings");
-    }
-
-    return res.json();
-  } catch {
-    return { result: null };
-  }
-});

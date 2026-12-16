@@ -1,6 +1,8 @@
 import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
+import ContactLines from "@/Components/ReusableComponents/ContactLines/ContactLines";
+import { getContactInfo } from "@/services/shopSettings";
 import React from "react";
 
 export const metadata: Metadata = {
@@ -39,7 +41,9 @@ export const metadata: Metadata = {
     canonical: "https://bongoboti.com/terms-and-conditions",
   },
 };
-const TermsAndConditions = () => {
+const TermsAndConditions = async () => {
+  // Email, WhatsApp and phone: admin → Shop Settings.
+  const contact = await getContactInfo();
   return (
     <ShopLayout>
       <div className="pb-14">
@@ -58,15 +62,16 @@ const TermsAndConditions = () => {
                 সর্বশেষ আপডেট: ১ এপ্রিল, ২০২৬
               </p>
               <p className="mt-1 text-sm text-gray-600 sm:text-base">
-                প্রযোজ্য: Bongoboti (bongoboti.com) ওয়েবসাইটের ব্যবহারকারীদের জন্য
+                প্রযোজ্য: Bongoboti (bongoboti.com) ওয়েবসাইটের ব্যবহারকারীদের
+                জন্য
               </p>
               <p className="mt-4 text-base leading-7 text-gray-700 sm:text-lg">
-                Bongoboti-তে আপনাকে স্বাগতম। এই শর্তাবলী Bongoboti ওয়েবসাইট, সেবা
-                এবং অনলাইন স্টোর ব্যবহারের নিয়ম ও নীতিমালা নির্ধারণ করে। আমাদের
-                ওয়েবসাইট ব্যবহার করা, পণ্য অর্ডার করা অথবা আমাদের সেবার সাথে
-                যুক্ত হওয়ার মাধ্যমে আপনি এই শর্তাবলী মেনে নিতে সম্মত হচ্ছেন। যদি
-                আপনি এই শর্তাবলীর কোনো অংশের সাথে একমত না হন, তাহলে অনুগ্রহ করে
-                আমাদের ওয়েবসাইট ব্যবহার করবেন না।
+                Bongoboti-তে আপনাকে স্বাগতম। এই শর্তাবলী Bongoboti ওয়েবসাইট,
+                সেবা এবং অনলাইন স্টোর ব্যবহারের নিয়ম ও নীতিমালা নির্ধারণ করে।
+                আমাদের ওয়েবসাইট ব্যবহার করা, পণ্য অর্ডার করা অথবা আমাদের সেবার
+                সাথে যুক্ত হওয়ার মাধ্যমে আপনি এই শর্তাবলী মেনে নিতে সম্মত
+                হচ্ছেন। যদি আপনি এই শর্তাবলীর কোনো অংশের সাথে একমত না হন, তাহলে
+                অনুগ্রহ করে আমাদের ওয়েবসাইট ব্যবহার করবেন না।
               </p>
             </div>
           </div>
@@ -77,9 +82,9 @@ const TermsAndConditions = () => {
                 ১. কোম্পানির পরিচিতি
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti একটি অনলাইন শাড়ির দোকান, যেখানে ঢাকাই জামদানি, টাঙ্গাইল ও
-                বেনারসি শাড়ি বিক্রি করা হয়। এই ওয়েবসাইটে বিক্রিত সকল শাড়ি
-                অরিজিনাল এবং নির্ভরযোগ্য উৎস থেকে সংগ্রহ করা হয়।
+                Bongoboti একটি অনলাইন শাড়ির দোকান, যেখানে ঢাকাই জামদানি,
+                টাঙ্গাইল ও বেনারসি শাড়ি বিক্রি করা হয়। এই ওয়েবসাইটে বিক্রিত
+                সকল শাড়ি অরিজিনাল এবং নির্ভরযোগ্য উৎস থেকে সংগ্রহ করা হয়।
               </p>
             </article>
 
@@ -88,8 +93,8 @@ const TermsAndConditions = () => {
                 ২. শর্তাবলীর গ্রহণযোগ্যতা
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti.com ব্যবহার করা, যেমন ওয়েবসাইট ব্রাউজ করা, পণ্য কেনা বা
-                অর্ডার করা - এসবের মাধ্যমে আপনি এই শর্তাবলী এবং ভবিষ্যতে করা
+                Bongoboti.com ব্যবহার করা, যেমন ওয়েবসাইট ব্রাউজ করা, পণ্য কেনা
+                বা অর্ডার করা - এসবের মাধ্যমে আপনি এই শর্তাবলী এবং ভবিষ্যতে করা
                 যেকোনো আপডেট বা পরিবর্তন মেনে নিতে সম্মত হন। আমাদের সেবা ব্যবহার
                 চালিয়ে গেলে তা আপডেট হওয়া শর্তাবলীর প্রতি আপনার সম্মতির ইঙ্গিত
                 দেয়।
@@ -142,8 +147,8 @@ const TermsAndConditions = () => {
                 ৫. রিটার্ন ও রিফান্ড নীতি
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti শুধুমাত্র নিম্নলিখিত ক্ষেত্রে রিটার্ন ও রিফান্ড অনুমোদন
-                করে:
+                Bongoboti শুধুমাত্র নিম্নলিখিত ক্ষেত্রে রিটার্ন ও রিফান্ড
+                অনুমোদন করে:
               </p>
               <ul className="mt-3 space-y-3 text-base leading-7 text-gray-700">
                 <li>পণ্য ড্যামেজড, ত্রুটিপূর্ণ বা ভুল পণ্য হলে</li>
@@ -170,8 +175,28 @@ const TermsAndConditions = () => {
                 <li>
                   অর্ডার প্রসেসিং বা শিপমেন্ট শুরু হয়ে গেলে বাতিল করা সম্ভব নয়।
                 </li>
-                <li>অর্ডার বাতিলের জন্য ইমেইল করুন: info@bongoboti.com</li>
-                <li>অথবা কল করুন: +8801XXX-XXXXXX</li>
+                {contact.email ? (
+                  <li>
+                    অর্ডার বাতিলের জন্য ইমেইল করুন:{" "}
+                    <a
+                      href={contact.emailHref}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {contact.email}
+                    </a>
+                  </li>
+                ) : null}
+                {contact.phone ? (
+                  <li>
+                    অথবা কল করুন:{" "}
+                    <a
+                      href={contact.phoneHref}
+                      className="underline-offset-2 hover:underline"
+                    >
+                      {contact.phoneDisplay}
+                    </a>
+                  </li>
+                ) : null}
               </ul>
             </article>
 
@@ -199,9 +224,9 @@ const TermsAndConditions = () => {
                 ৮. মেধাস্বত্ব অধিকার
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti.com-এর সকল কনটেন্ট যেমন: লেখা, লোগো, ছবি, পণ্যের বিবরণ,
-                ডিজাইন - এসব Bongoboti-এর মালিকানাধীন বা লাইসেন্সপ্রাপ্ত এবং
-                কপিরাইট ও ট্রেডমার্ক আইনের মাধ্যমে সুরক্ষিত। অনুমতি ছাড়া এসব
+                Bongoboti.com-এর সকল কনটেন্ট যেমন: লেখা, লোগো, ছবি, পণ্যের
+                বিবরণ, ডিজাইন - এসব Bongoboti-এর মালিকানাধীন বা লাইসেন্সপ্রাপ্ত
+                এবং কপিরাইট ও ট্রেডমার্ক আইনের মাধ্যমে সুরক্ষিত। অনুমতি ছাড়া এসব
                 কনটেন্ট ব্যবহার করা সম্পূর্ণ নিষিদ্ধ।
               </p>
             </article>
@@ -247,8 +272,7 @@ const TermsAndConditions = () => {
                 এই শর্তাবলী সম্পর্কিত কোনো প্রশ্ন বা অনুরোধ থাকলে যোগাযোগ করুন:
               </p>
               <ul className="mt-3 space-y-2 text-base leading-7 text-cyan-900">
-                <li>Email: info@bongoboti.com</li>
-                <li>WhatsApp: +8801XXX-XXXXXX</li>
+                <ContactLines contact={contact} />
               </ul>
             </article>
           </div>

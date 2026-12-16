@@ -41,20 +41,30 @@ import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { copyText, shareOrCopyLink } from "@/Components/utils/shareProduct";
 import CompareToggleButton from "@/Components/Compare/CompareToggleButton";
+import { useContactInfo } from "@/hooks/useContactInfo";
+import type { ContactInfo } from "@/utils/contactInfo";
 
 /**
  * The three reassurances under the buy box. "Cash on delivery" is the detail
  * under secure payment because COD is the only method checkout accepts.
  */
-const trustPoints = [
+const trustPointsFor = (contact: ContactInfo) => [
   { icon: icon1, title: "100% Authentic", detail: "Genuine products" },
   { icon: icon2, title: "Secure Payment", detail: "Cash on delivery" },
-  {
-    icon: icon3,
-    title: "Help Center",
-    detail: "01XXX-XXXXXX",
-    href: "tel:01XXXXXXXXX",
-  },
+  // Phone from admin → Shop Settings; without one, point to the contact page.
+  contact.phone
+    ? {
+        icon: icon3,
+        title: "Help Center",
+        detail: contact.phoneDisplay,
+        href: contact.phoneHref,
+      }
+    : {
+        icon: icon3,
+        title: "Help Center",
+        detail: "Contact us",
+        href: "/contact-us",
+      },
 ];
 
 /** Shared so the tel: card and the two plain ones cannot drift apart. */
@@ -130,6 +140,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
   }: ContextDataType = useContext(LocalDataContext);
 
   const [quantity, setQuantity] = useState<number>(1);
+  const trustPoints = trustPointsFor(useContactInfo());
   const [isAlreadyInWishlist, setIsAlreadyInWishlist] =
     useState<boolean>(false);
   const [isDetailsExpanded, setIsDetailsExpanded] = useState<boolean>(false);

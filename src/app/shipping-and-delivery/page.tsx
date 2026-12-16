@@ -1,6 +1,8 @@
 import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
+import ContactLines from "@/Components/ReusableComponents/ContactLines/ContactLines";
+import { getContactInfo } from "@/services/shopSettings";
 import React from "react";
 
 export const metadata: Metadata = {
@@ -40,7 +42,9 @@ export const metadata: Metadata = {
     canonical: "https://bongoboti.com/shipping-and-delivery",
   },
 };
-const ShippingAndDelivery = () => {
+const ShippingAndDelivery = async () => {
+  // Email, WhatsApp and phone: admin → Shop Settings.
+  const contact = await getContactInfo();
   return (
     <ShopLayout>
       <div className="pb-14">
@@ -60,11 +64,11 @@ const ShippingAndDelivery = () => {
               </p>
               <p className="mt-4 text-base leading-7 text-gray-700 sm:text-lg">
                 Bongoboti থেকে কেনাকাটা করার জন্য ধন্যবাদ। এই শিপিং নীতিতে
-                www.bongoboti.com-এ করা অর্ডার কীভাবে প্রসেস, পাঠানো এবং ডেলিভারি
-                করা হয় তা ব্যাখ্যা করা হয়েছে। আমাদের লক্ষ্য হলো বাংলাদেশের সকল
-                গ্রাহকের জন্য বিশ্বস্ত ও স্বচ্ছ ডেলিভারি সেবা প্রদান করা।
-                Bongoboti-তে অর্ডার করার মাধ্যমে আপনি এই শিপিং নীতির শর্তাবলী
-                মেনে নিতে সম্মত হচ্ছেন।
+                www.bongoboti.com-এ করা অর্ডার কীভাবে প্রসেস, পাঠানো এবং
+                ডেলিভারি করা হয় তা ব্যাখ্যা করা হয়েছে। আমাদের লক্ষ্য হলো
+                বাংলাদেশের সকল গ্রাহকের জন্য বিশ্বস্ত ও স্বচ্ছ ডেলিভারি সেবা
+                প্রদান করা। Bongoboti-তে অর্ডার করার মাধ্যমে আপনি এই শিপিং নীতির
+                শর্তাবলী মেনে নিতে সম্মত হচ্ছেন।
               </p>
             </div>
           </div>
@@ -183,12 +187,12 @@ const ShippingAndDelivery = () => {
                 ৭. বিলম্বিত বা হারানো প্যাকেজ
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti নির্ভরযোগ্য ডেলিভারি পার্টনারদের সাথে কাজ করে, তবে কখনও
-                কখনও বাহ্যিক কারণে বিলম্ব হতে পারে। Bongoboti কুরিয়ারের বিলম্বের
-                জন্য সরাসরি দায়ী নয়, তবে আমরা গ্রাহকদের ডেলিভারি ট্র্যাক ও
-                সমস্যা সমাধানে সহায়তা করব। যদি আপনার অর্ডার দীর্ঘ সময় ধরে
-                বিলম্বিত বা হারিয়ে গেছে বলে মনে হয়, অনুগ্রহ করে আমাদের সাপোর্ট
-                টিমের সাথে যোগাযোগ করুন।
+                Bongoboti নির্ভরযোগ্য ডেলিভারি পার্টনারদের সাথে কাজ করে, তবে
+                কখনও কখনও বাহ্যিক কারণে বিলম্ব হতে পারে। Bongoboti কুরিয়ারের
+                বিলম্বের জন্য সরাসরি দায়ী নয়, তবে আমরা গ্রাহকদের ডেলিভারি
+                ট্র্যাক ও সমস্যা সমাধানে সহায়তা করব। যদি আপনার অর্ডার দীর্ঘ সময়
+                ধরে বিলম্বিত বা হারিয়ে গেছে বলে মনে হয়, অনুগ্রহ করে আমাদের
+                সাপোর্ট টিমের সাথে যোগাযোগ করুন।
               </p>
             </article>
 
@@ -248,8 +252,7 @@ const ShippingAndDelivery = () => {
                 শিপিং বা ডেলিভারি সম্পর্কিত কোনো প্রশ্ন থাকলে যোগাযোগ করুন:
               </p>
               <ul className="mt-3 space-y-2 text-base leading-7 text-emerald-900">
-                <li>Email: info@bongoboti.com</li>
-                <li>WhatsApp: +8801XXX-XXXXXX</li>
+                <ContactLines contact={contact} />
                 <li>Website: https://bongoboti.com</li>
               </ul>
             </article>

@@ -7,10 +7,11 @@ import {
 import {
   isWalletMethod,
   MANUAL_PAYMENT_METHODS,
-  MANUAL_PAYMENT_SUPPORT,
   ManualPaymentMethod,
   ManualPaymentMethodId,
 } from "@/config/payment";
+import { useContactInfo } from "@/hooks/useContactInfo";
+import { whatsappHref } from "@/utils/contactInfo";
 import { useEffect, useState, useTransition } from "react";
 import { FiAlertCircle, FiCheck, FiCopy } from "react-icons/fi";
 import { IoLogoWhatsapp } from "react-icons/io5";
@@ -191,6 +192,8 @@ const AdvancePaymentCard = ({
   totalAmount,
 }: Props) => {
   const [methodId, setMethodId] = useState<ManualPaymentMethodId>("bkash");
+  // Support WhatsApp: admin → Shop Settings.
+  const contact = useContactInfo();
   const [accountNumber, setAccountNumber] = useState("");
   const [transactionId, setTransactionId] = useState("");
   const [amount, setAmount] = useState("");
@@ -243,7 +246,8 @@ const AdvancePaymentCard = ({
     });
   };
 
-  const whatsappMessage = encodeURIComponent(
+  const whatsappLink = whatsappHref(
+    contact,
     orderId
       ? `Hello, I have paid in advance for order ${orderId}. Here is my transaction ID: `
       : "Hello, I have paid in advance for my order. Here is my transaction ID: ",
@@ -469,22 +473,24 @@ const AdvancePaymentCard = ({
               {isPending ? "Submitting..." : "Submit payment details"}
             </button>
 
-            <a
-              href={`https://wa.me/${MANUAL_PAYMENT_SUPPORT.whatsappNumber}?text=${whatsappMessage}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#128C4A] transition hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
-            >
-              <IoLogoWhatsapp className="text-base" aria-hidden="true" />
-              Send on WhatsApp
-            </a>
+            {whatsappLink ? (
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#128C4A] transition hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
+              >
+                <IoLogoWhatsapp className="text-base" aria-hidden="true" />
+                Send on WhatsApp
+              </a>
+            ) : null}
           </div>
         </form>
-      ) : (
-        // No order id means nothing to attach a payment to, so the form would
-        // only collect details we could not act on. WhatsApp still reaches us.
+      ) : // No order id means nothing to attach a payment to, so the form would
+      // only collect details we could not act on. WhatsApp still reaches us.
+      whatsappLink ? (
         <a
-          href={`https://wa.me/${MANUAL_PAYMENT_SUPPORT.whatsappNumber}?text=${whatsappMessage}`}
+          href={whatsappLink}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:w-auto"
@@ -492,7 +498,7 @@ const AdvancePaymentCard = ({
           <IoLogoWhatsapp className="text-base" aria-hidden="true" />
           Send Transaction ID on WhatsApp
         </a>
-      )}
+      ) : null}
     </section>
   );
 };

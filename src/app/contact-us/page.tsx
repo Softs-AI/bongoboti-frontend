@@ -5,6 +5,8 @@ import { Metadata } from "next";
 import { BiPhone } from "react-icons/bi";
 import { BsClock } from "react-icons/bs";
 import { IoLocation } from "react-icons/io5";
+import { getContactInfo } from "@/services/shopSettings";
+import { whatsappHref } from "@/utils/contactInfo";
 
 export const metadata: Metadata = {
   title: "Contact Us | Bongoboti",
@@ -47,7 +49,13 @@ export const metadata: Metadata = {
   },
 };
 
-const ContactUsPage = () => {
+const ContactUsPage = async () => {
+  // Phone, WhatsApp, email and address: admin → Shop Settings.
+  const contact = await getContactInfo();
+  const whatsapp = whatsappHref(contact);
+  const linkClass =
+    "font-medium text-gray-900 hover:text-[#8a1538] hover:underline";
+
   return (
     <ShopLayout>
       <div className="bg-gradient-to-b from-[#fcf3f5] via-white to-[#f5d6de]">
@@ -58,8 +66,8 @@ const ContactUsPage = () => {
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-gray-600 md:text-base">
               Questions about your order, product recommendations, or
-              partnership ideas—our team is here to help you, every step of
-              the way.
+              partnership ideas—our team is here to help you, every step of the
+              way.
             </p>
           </div>
 
@@ -79,9 +87,7 @@ const ContactUsPage = () => {
                 </div>
               </div>
               <p className="mt-3 text-sm text-gray-700">
-                House XX, Road XX,
-                <br />
-                Dhaka, Bangladesh
+                {contact.address || "Dhaka, Bangladesh"}
               </p>
             </div>
 
@@ -98,24 +104,38 @@ const ContactUsPage = () => {
                 </div>
               </div>
               <div className="mt-3 space-y-1 text-sm text-gray-700">
-                <p>
-                  <span className="text-gray-400">Mobile:</span>{" "}
-                  <span className="font-medium text-gray-900">
-                    +8801XXX-XXXXXX
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-400">Hotline:</span>{" "}
-                  <span className="font-medium text-gray-900">
-                    +8801XXX-XXXXXX
-                  </span>
-                </p>
-                <p>
-                  <span className="text-gray-400">Email:</span>{" "}
-                  <span className="font-medium text-gray-900">
-                    info@bongoboti.com
-                  </span>
-                </p>
+                {contact.phone ? (
+                  <p>
+                    <span className="text-gray-400">Phone:</span>{" "}
+                    <a href={contact.phoneHref} className={linkClass}>
+                      {contact.phoneDisplay}
+                    </a>
+                  </p>
+                ) : null}
+                {whatsapp ? (
+                  <p>
+                    <span className="text-gray-400">WhatsApp:</span>{" "}
+                    <a
+                      href={whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={linkClass}
+                    >
+                      {contact.whatsappDisplay}
+                    </a>
+                  </p>
+                ) : null}
+                {contact.email ? (
+                  <p>
+                    <span className="text-gray-400">Email:</span>{" "}
+                    <a
+                      href={contact.emailHref}
+                      className={`${linkClass} break-all`}
+                    >
+                      {contact.email}
+                    </a>
+                  </p>
+                ) : null}
               </div>
             </div>
 
@@ -161,7 +181,10 @@ const ContactUsPage = () => {
               <div className="overflow-hidden rounded-xl">
                 <iframe
                   id="gmap_canvas"
-                  src="https://maps.google.com/maps?width=600&height=400&hl=en&q=House%2052%2C%20road%203a&t=&z=16&ie=UTF8&iwloc=B&output=embed"
+                  title="Bongoboti on Google Maps"
+                  src={`https://maps.google.com/maps?width=600&height=400&hl=en&q=${encodeURIComponent(
+                    contact.address || "Dhaka, Bangladesh",
+                  )}&t=&z=14&ie=UTF8&iwloc=B&output=embed`}
                   scrolling="no"
                   className="h-[260px] w-full rounded-xl md:h-[320px]"
                 />

@@ -3,6 +3,7 @@ import { SingleProductOfOrderOrCheckout } from "@/Types/public-types";
 import { Document, Font, Image, Page, Text, View } from "@react-pdf/renderer";
 import { styles } from "./InvoicePdfStyles";
 import { numberToWords } from "@/utils/numberToWordConvert";
+import type { ContactInfo } from "@/utils/contactInfo";
 
 Font.register({
   family: "Open Sans",
@@ -19,9 +20,12 @@ Font.register({
 
 interface Props {
   orderDetails: SingleOrderDetails;
+  /** From admin → Shop Settings: `contactFrom(shopSettings)`. */
+  contact?: ContactInfo;
 }
 
-const InvoicePdf = ({ orderDetails }: Props) => {
+const InvoicePdf = ({ orderDetails, contact }: Props) => {
+  const facebook = contact?.socials.find((s) => s.network === "facebook")?.href;
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -50,14 +54,18 @@ const InvoicePdf = ({ orderDetails }: Props) => {
               src="/images/logo.png"
               style={styles.companyLogo}
             />
-            <Text style={styles.companyAddress}>
-              House XX, Road XX, Dhaka
-            </Text>
-            <Text style={styles.companyAddress}>Phone : +8801XXX-XXXXXX</Text>
+            {contact?.address ? (
+              <Text style={styles.companyAddress}>{contact.address}</Text>
+            ) : null}
+            {contact?.phone ? (
+              <Text style={styles.companyAddress}>
+                Phone : {contact.phoneDisplay}
+              </Text>
+            ) : null}
             <Text style={styles.companyOtherTexts}>https://bongoboti.com</Text>
-            <Text style={styles.companyOtherTexts}>
-              https://www.facebook.com/bongoboti
-            </Text>
+            {facebook ? (
+              <Text style={styles.companyOtherTexts}>{facebook}</Text>
+            ) : null}
           </View>
         </View>
         <View style={styles.bottomPartContainer}>

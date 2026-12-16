@@ -1,5 +1,7 @@
 import Breadcrumbs from "@/Components/ReusableComponents/Breadcrumbs/Breadcrumbs";
 import { RETURN_POLICY } from "@/config/returnPolicy";
+import { getContactInfo } from "@/services/shopSettings";
+import { whatsappHref } from "@/utils/contactInfo";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
  * able to read the whole policy from the HTML.
  */
 
-const { defectiveReturns, refund, exclusions, contact } = RETURN_POLICY;
+const { defectiveReturns, refund, exclusions } = RETURN_POLICY;
 
 const Section = ({
   id,
@@ -87,7 +89,10 @@ const Section = ({
   </article>
 );
 
-const ReturnAndRefundPage = () => {
+const ReturnAndRefundPage = async () => {
+  // Email and WhatsApp: admin → Shop Settings.
+  const contact = await getContactInfo();
+  const whatsapp = whatsappHref(contact);
   const breadcrumbTrail = [
     { label: "Home", href: "/" },
     { label: "Return & Refund Policy", href: "/return-and-refund" },
@@ -169,8 +174,8 @@ const ReturnAndRefundPage = () => {
                   Change-of-mind returns
                 </p>
                 <p className="mt-1 text-sm leading-6 text-rose-800">
-                  This policy does not currently cover returns simply because you
-                  changed your mind. Colours can look slightly different on
+                  This policy does not currently cover returns simply because
+                  you changed your mind. Colours can look slightly different on
                   different screens, so if you are unsure about a shade or
                   fabric before ordering, contact us first and we will help you
                   choose.
@@ -209,12 +214,13 @@ const ReturnAndRefundPage = () => {
                 in its original packaging and with everything it came with.
               </p>
               <p>
-                Sarees that have been worn, washed or altered, and sarees returned
-                without their original packaging, are not eligible for a refund.
+                Sarees that have been worn, washed or altered, and sarees
+                returned without their original packaging, are not eligible for
+                a refund.
               </p>
               <p className="text-gray-500">
-                পরা, ধোয়া, পরিবর্তিত বা মূল প্যাকেজিং ছাড়া শাড়ি রিফান্ডের জন্য
-                গ্রহণযোগ্য হবে না।
+                পরা, ধোয়া, পরিবর্তিত বা মূল প্যাকেজিং ছাড়া শাড়ি রিফান্ডের
+                জন্য গ্রহণযোগ্য হবে না।
               </p>
             </Section>
 
@@ -236,9 +242,11 @@ const ReturnAndRefundPage = () => {
                   or on WhatsApp at{" "}
                   <a
                     className="font-medium text-primary underline underline-offset-2"
-                    href="https://wa.me/8801XXXXXXXXX"
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {contact.whatsapp}
+                    {contact.whatsappDisplay}
                   </a>
                   , with your order number and photo or video evidence of the
                   problem.
@@ -408,9 +416,11 @@ const ReturnAndRefundPage = () => {
                 or message us on WhatsApp at{" "}
                 <a
                   className="font-medium text-primary underline underline-offset-2"
-                  href="https://wa.me/8801XXXXXXXXX"
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  {contact.whatsapp}
+                  {contact.whatsappDisplay}
                 </a>
                 . Please include your order number.
               </p>

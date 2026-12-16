@@ -4,6 +4,8 @@ import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
 import Link from "next/link";
 import { FiMail, FiMessageCircle } from "react-icons/fi";
+import { getContactInfo } from "@/services/shopSettings";
+import { ContactInfo, whatsappHref } from "@/utils/contactInfo";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions (FAQ) | Bongoboti Sarees",
@@ -74,7 +76,8 @@ interface FaqGroup {
   faqs: Faq[];
 }
 
-const faqGroups: FaqGroup[] = [
+/** The FAQ, with the support contacts from admin → Shop Settings. */
+const buildFaqGroups = (contact: ContactInfo): FaqGroup[] => [
   {
     id: "products",
     title: "Sarees & authenticity",
@@ -242,17 +245,32 @@ const faqGroups: FaqGroup[] = [
       },
       {
         question: "How can I contact Bongoboti support?",
-        answer:
-          "You can contact us at info@bongoboti.com or WhatsApp +8801XXX-XXXXXX for order help, saree guidance, and product-related questions.",
+        answer: supportAnswer(contact),
         links: [{ label: "Contact page", href: "/contact-us" }],
       },
     ],
   },
 ];
 
-const allFaqs = faqGroups.flatMap((group) => group.faqs);
+/** "You can contact us at … or WhatsApp … ", with whatever is set. */
+const supportAnswer = (contact: ContactInfo) => {
+  const ways = [
+    contact.email,
+    contact.whatsapp ? `WhatsApp ${contact.whatsappDisplay}` : "",
+    !contact.whatsapp && contact.phone ? `call ${contact.phoneDisplay}` : "",
+  ].filter(Boolean);
+  const how = ways.length
+    ? `at ${ways.join(" or ")}`
+    : "through our contact page";
+  return `You can contact us ${how} for order help, saree guidance, and product-related questions.`;
+};
 
-const FaqPage = () => {
+const FaqPage = async () => {
+  const contact = await getContactInfo();
+  const whatsapp = whatsappHref(contact);
+  const faqGroups = buildFaqGroups(contact);
+  const allFaqs = faqGroups.flatMap((group) => group.faqs);
+
   // Built from the same array the page renders, so the structured data and the
   // visible answers cannot fall out of step.
   const faqSchema = {
@@ -400,20 +418,26 @@ const FaqPage = () => {
               have your order number ready.
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              <a
-                href="https://wa.me/8801XXXXXXXXX"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#880f2d]"
-              >
-                <FiMessageCircle aria-hidden="true" />
-                WhatsApp +8801XXX-XXXXXX
-              </a>
-              <a
-                href="mailto:info@bongoboti.com"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white"
-              >
-                <FiMail aria-hidden="true" />
-                info@bongoboti.com
-              </a>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#880f2d]"
+                >
+                  <FiMessageCircle aria-hidden="true" />
+                  WhatsApp {contact.whatsappDisplay}
+                </a>
+              ) : null}
+              {contact.email ? (
+                <a
+                  href={contact.emailHref}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white"
+                >
+                  <FiMail aria-hidden="true" />
+                  {contact.email}
+                </a>
+              ) : null}
             </div>
           </section>
         </div>

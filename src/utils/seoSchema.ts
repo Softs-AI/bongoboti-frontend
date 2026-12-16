@@ -1,3 +1,4 @@
+import type { ContactInfo } from "@/utils/contactInfo";
 // ── Organization ──────────────────────────────────────────────────────────────
 // @id makes every page on the site reference the same entity in Google's KG
 export const organizationSchema = {
@@ -29,18 +30,6 @@ export const organizationSchema = {
     "Saree care",
     "Sarees in Bangladesh",
   ],
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+8801XXX-XXXXXX",
-    contactType: "customer service",
-    areaServed: "BD",
-    availableLanguage: ["Bengali", "English"],
-  },
-  sameAs: [
-    "https://www.facebook.com/bongoboti",
-    "https://www.instagram.com/bongoboti/",
-    "https://www.youtube.com/@bongoboti",
-  ],
 };
 
 // ── LocalBusiness ─────────────────────────────────────────────────────────────
@@ -54,14 +43,6 @@ export const localBusinessSchema = {
   url: "https://bongoboti.com",
   logo: "https://bongoboti.com/images/og-image.jpg",
   image: "https://bongoboti.com/images/og-image.jpg",
-  telephone: "+8801XXX-XXXXXX",
-  email: "info@bongoboti.com",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "House XX, Road XX",
-    addressLocality: "Dhaka",
-    addressCountry: "BD",
-  },
   priceRange: "৳৳",
   currenciesAccepted: "BDT",
   paymentAccepted: "Cash, bKash, Nagad, Card",
@@ -72,11 +53,47 @@ export const localBusinessSchema = {
   parentOrganization: {
     "@id": "https://bongoboti.com/#organization",
   },
-  sameAs: [
-    "https://www.facebook.com/bongoboti",
-    "https://www.instagram.com/bongoboti/",
-    "https://www.youtube.com/@bongoboti",
-  ],
+};
+
+/**
+ * The organization and store schemas with the contact details and social
+ * profiles from the shop settings. Anything left empty in the admin is left
+ * out rather than published as a placeholder.
+ */
+export const withContact = (contact: ContactInfo) => {
+  const sameAs = contact.socials.map((social) => social.href);
+  const phone = contact.phone ? { telephone: contact.phone } : {};
+
+  return {
+    organization: {
+      ...organizationSchema,
+      ...(contact.phone
+        ? {
+            contactPoint: {
+              "@type": "ContactPoint",
+              telephone: contact.phone,
+              ...(contact.email ? { email: contact.email } : {}),
+              contactType: "customer service",
+              areaServed: "BD",
+              availableLanguage: ["Bengali", "English"],
+            },
+          }
+        : {}),
+      ...(sameAs.length ? { sameAs } : {}),
+    },
+    localBusiness: {
+      ...localBusinessSchema,
+      ...phone,
+      ...(contact.email ? { email: contact.email } : {}),
+      address: {
+        "@type": "PostalAddress",
+        ...(contact.address ? { streetAddress: contact.address } : {}),
+        addressLocality: "Dhaka",
+        addressCountry: "BD",
+      },
+      ...(sameAs.length ? { sameAs } : {}),
+    },
+  };
 };
 
 // ── WebSite ───────────────────────────────────────────────────────────────────

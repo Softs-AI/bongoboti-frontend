@@ -3,7 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { BiPhone } from "react-icons/bi";
 import { BsInstagram, BsWhatsapp, BsYoutube } from "react-icons/bs";
-import { FaFacebook } from "react-icons/fa";
+import { FaFacebook, FaLinkedin, FaTiktok, FaTwitter } from "react-icons/fa";
+import { getContactInfo } from "@/services/shopSettings";
+import { SocialNetwork, whatsappHref } from "@/utils/contactInfo";
+import type { IconType } from "react-icons";
 import { FiGift } from "react-icons/fi";
 import { HiOutlineArrowRight } from "react-icons/hi";
 import { IoLocation } from "react-icons/io5";
@@ -15,10 +18,6 @@ import {
   TbArrowBackUp,
 } from "react-icons/tb";
 import logo from "../../../dummyImages/logo-white.png";
-
-const PHONE = "+8801XXX-XXXXXX";
-const WHATSAPP = "https://wa.me/+8801XXXXXXXXX";
-const EMAIL = "info@bongoboti.com";
 
 /**
  * The four promises that lead the footer. Every one of these is a claim the
@@ -67,23 +66,14 @@ const helpLinks = [
   // { label: "Sitemap", href: ROUTES.SITEMAP.HOME },
 ];
 
-const socials = [
-  {
-    icon: FaFacebook,
-    href: "https://www.facebook.com/bongoboti",
-    label: "Bongoboti on Facebook",
-  },
-  {
-    icon: BsYoutube,
-    href: "https://www.youtube.com/@bongoboti",
-    label: "Bongoboti on YouTube",
-  },
-  {
-    icon: BsInstagram,
-    href: "https://www.instagram.com/bongoboti/",
-    label: "Bongoboti on Instagram",
-  },
-];
+const SOCIAL_ICONS: Record<SocialNetwork, IconType> = {
+  facebook: FaFacebook,
+  instagram: BsInstagram,
+  youtube: BsYoutube,
+  tiktok: FaTiktok,
+  twitter: FaTwitter,
+  linkedin: FaLinkedin,
+};
 
 /** Gold rule under each column heading. */
 const ColumnHeading = ({ children }: { children: React.ReactNode }) => (
@@ -107,7 +97,17 @@ const FooterLink = ({ href, label }: { href: string; label: string }) => (
   </li>
 );
 
-const Footer = () => {
+/**
+ * Contact details and social links come from admin → Shop Settings; anything
+ * left empty there is simply not shown.
+ */
+const Footer = async () => {
+  const contact = await getContactInfo();
+  const whatsapp = whatsappHref(
+    contact,
+    "Hi Bongoboti! I'd like to order a saree.",
+  );
+
   return (
     <footer className="relative overflow-hidden bg-gradient-to-b from-[#4a0a22] via-[#5a0c28] to-[#6b1030] text-[#e6cdd3]">
       {/* Warm glow behind the brand column, purely decorative. */}
@@ -174,27 +174,32 @@ const Footer = () => {
                 <span className="block text-sm font-bold">
                   Refer &amp; Earn · রেফার করে আয় করুন
                 </span>
-                <span className="block text-xs text-white/85">
+                <span className="text-white/85 block text-xs">
                   Friends get 5% off, you get 5% in points
                 </span>
               </span>
               <HiOutlineArrowRight className="h-4 w-4 shrink-0 transition group-hover:translate-x-1" />
             </Link>
 
-            <div className="mt-6 flex items-center gap-3">
-              {socials.map(({ icon: Icon, href, label }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-[#e6cdd3] ring-1 ring-white/10 transition-all duration-200 hover:bg-tertiary hover:text-[#2c1017] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                </a>
-              ))}
-            </div>
+            {contact.socials.length ? (
+              <div className="mt-6 flex items-center gap-3">
+                {contact.socials.map(({ network, href, label }) => {
+                  const Icon = SOCIAL_ICONS[network];
+                  return (
+                    <a
+                      key={network}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Bongoboti on ${label}`}
+                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.06] text-[#e6cdd3] ring-1 ring-white/10 transition-all duration-200 hover:bg-tertiary hover:text-[#2c1017] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary"
+                    >
+                      <Icon className="h-[18px] w-[18px]" />
+                    </a>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
           {/* Shop */}
@@ -221,41 +226,49 @@ const Footer = () => {
           <div className="lg:col-span-3">
             <ColumnHeading>Get in Touch</ColumnHeading>
             <ul className="mt-4 space-y-3">
-              <li>
-                <a
-                  href={`tel:${PHONE}`}
-                  className="flex items-center gap-3 text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
-                >
-                  <BiPhone className="h-5 w-5 shrink-0 text-tertiary" />
-                  {PHONE}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${EMAIL}`}
-                  className="flex items-center gap-3 break-all text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
-                >
-                  <MdEmail className="h-5 w-5 shrink-0 text-tertiary" />
-                  {EMAIL}
-                </a>
-              </li>
-              <li className="flex items-start gap-3 text-sm leading-relaxed text-[#e8a9bb]">
-                <IoLocation className="mt-0.5 h-5 w-5 shrink-0 text-tertiary" />
-                House XX, Road XX, Dhaka, Bangladesh
-              </li>
+              {contact.phone ? (
+                <li>
+                  <a
+                    href={contact.phoneHref}
+                    className="flex items-center gap-3 text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
+                  >
+                    <BiPhone className="h-5 w-5 shrink-0 text-tertiary" />
+                    {contact.phoneDisplay}
+                  </a>
+                </li>
+              ) : null}
+              {contact.email ? (
+                <li>
+                  <a
+                    href={contact.emailHref}
+                    className="flex items-center gap-3 break-all text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
+                  >
+                    <MdEmail className="h-5 w-5 shrink-0 text-tertiary" />
+                    {contact.email}
+                  </a>
+                </li>
+              ) : null}
+              {contact.address ? (
+                <li className="flex items-start gap-3 text-sm leading-relaxed text-[#e8a9bb]">
+                  <IoLocation className="mt-0.5 h-5 w-5 shrink-0 text-tertiary" />
+                  {contact.address}
+                </li>
+              ) : null}
             </ul>
 
             {/* Ordering over WhatsApp is a real, working action — unlike a
                 newsletter box, which has no endpoint behind it yet. */}
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tertiary px-5 py-3 text-sm font-bold text-[#2c1017] shadow-lg shadow-black/20 transition-all duration-200 hover:bg-[#ffeaa0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary focus-visible:ring-offset-2 focus-visible:ring-offset-[#2c1017] sm:w-auto"
-            >
-              <BsWhatsapp className="h-4 w-4" />
-              Order on WhatsApp
-            </a>
+            {whatsapp ? (
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-tertiary px-5 py-3 text-sm font-bold text-[#2c1017] shadow-lg shadow-black/20 transition-all duration-200 hover:bg-[#ffeaa0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary focus-visible:ring-offset-2 focus-visible:ring-offset-[#2c1017] sm:w-auto"
+              >
+                <BsWhatsapp className="h-4 w-4" />
+                Order on WhatsApp
+              </a>
+            ) : null}
           </div>
         </div>
       </div>

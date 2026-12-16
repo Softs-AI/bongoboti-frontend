@@ -1,6 +1,8 @@
 import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
+import ContactLines from "@/Components/ReusableComponents/ContactLines/ContactLines";
+import { getContactInfo } from "@/services/shopSettings";
 import React from "react";
 export const metadata: Metadata = {
   title: "Privacy Policy | Bongoboti Sarees",
@@ -38,7 +40,9 @@ export const metadata: Metadata = {
     canonical: "https://bongoboti.com/privacy-policy",
   },
 };
-const PrivacyPolicy = () => {
+const PrivacyPolicy = async () => {
+  // Email, WhatsApp and phone: admin → Shop Settings.
+  const contact = await getContactInfo();
   return (
     <ShopLayout>
       <div className="pb-14">
@@ -189,9 +193,9 @@ const PrivacyPolicy = () => {
                 ৬. ব্যক্তিগত তথ্য শেয়ার করা
               </h2>
               <p className="mt-4 text-base leading-7 text-gray-700">
-                Bongoboti আপনার ব্যক্তিগত তথ্য বিক্রি বা ভাড়া দেয় না। তবে প্রয়োজন
-                হলে নিম্নলিখিত বিশ্বস্ত তৃতীয় পক্ষের সাথে তথ্য শেয়ার করা হতে
-                পারে:
+                Bongoboti আপনার ব্যক্তিগত তথ্য বিক্রি বা ভাড়া দেয় না। তবে
+                প্রয়োজন হলে নিম্নলিখিত বিশ্বস্ত তৃতীয় পক্ষের সাথে তথ্য শেয়ার করা
+                হতে পারে:
               </p>
               <ul className="mt-3 space-y-2 text-base leading-7 text-gray-700">
                 <li>পেমেন্ট প্রসেসর</li>
@@ -281,8 +285,7 @@ const PrivacyPolicy = () => {
                 থাকলে যোগাযোগ করুন:
               </p>
               <ul className="mt-3 space-y-2 text-base leading-7 text-blue-900">
-                <li>Email: info@bongoboti.com</li>
-                <li>WhatsApp: +8801XXX-XXXXXX</li>
+                <ContactLines contact={contact} />
                 <li>Website: https://bongoboti.com</li>
               </ul>
             </article>
