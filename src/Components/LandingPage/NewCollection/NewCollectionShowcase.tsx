@@ -221,17 +221,18 @@ const NewCollectionShowcase = ({ items }: Props) => {
           </div>
         </div>
 
-        {/* The list */}
+        {/* The list. Below lg, where it would stack under the carousel, only
+            the saree on show is listed. */}
         <div className="min-w-0">
           <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-[#200f13] lg:text-right">
             Latest arrivals
           </p>
-          <ol className="mt-3 divide-y divide-[#efd9de] border-y border-[#efd9de]">
+          <ol className="mt-3 border-y border-[#efd9de] lg:divide-y lg:divide-[#efd9de]">
             {list.map((item, index) => {
               const distance = Math.abs(offsetOf(index, active, total));
               const isActive = distance === 0;
               return (
-                <li key={item._id}>
+                <li key={item._id} className={isActive ? "" : "hidden lg:block"}>
                   <button
                     type="button"
                     onMouseEnter={() => setActive(index)}
