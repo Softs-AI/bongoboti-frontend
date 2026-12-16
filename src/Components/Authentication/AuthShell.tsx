@@ -1,17 +1,11 @@
 import { ROUTES } from "@/Routes";
-import { Playfair_Display } from "next/font/google";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { FiCheck } from "react-icons/fi";
 
-/** Display serif for the auth pages' headings: the fashion-editorial voice. */
-export const authDisplay = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+const authDisplay = displayFont;
 
 const PERKS = [
   "Authentic handloom sarees",
