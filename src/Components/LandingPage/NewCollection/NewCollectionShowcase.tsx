@@ -4,7 +4,7 @@ import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ROUTES } from "@/Routes";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { HiOutlineArrowRight } from "react-icons/hi";
 import { HiChevronLeft, HiChevronRight } from "react-icons/hi2";
 
@@ -24,6 +24,10 @@ interface Props {
 
 /** How long each card stays in front before the deck shuffles to the next. */
 const AUTOPLAY_MS = 3800;
+/** Horizontal travel (px) before a press becomes a drag rather than a tap. */
+const DRAG_START = 8;
+/** Horizontal travel (px) at release that moves the deck. */
+const SWIPE_MIN = 50;
 
 const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -68,8 +72,9 @@ const cardStyle = (offset: number): React.CSSProperties => {
  * A deck of the latest sarees: the front card is large, its neighbours peek out
  * at an angle on either side, and the deck shuffles to the next saree by itself
  * every few seconds (it pauses while the visitor hovers or focuses it, and
- * stays still for visitors who prefer reduced motion). Arrows, the numbered list
- * and the peeking cards all move the deck too. The cards are the newest
+ * stays still for visitors who prefer reduced motion). Swiping (or dragging with
+ * a mouse) left or right, the arrows, the numbered list and the peeking cards
+ * all move the deck too. The cards are the newest
  * products flagged "New Arrival" in the admin panel, so it stays current
  * without anyone editing the page.
  */
@@ -92,6 +97,54 @@ const NewCollectionShowcase = ({ items }: Props) => {
     (delta: number) => setActive((a) => (a + delta + total) % total),
     [total],
   );
+
+  /* ---- swipe ------------------------------------------------------------
+   * The front card follows the finger while it moves; on release it either
+   * moves the deck (past SWIPE_MIN) or springs back. `touch-action: pan-y`
+   * leaves vertical swipes to the page, so scrolling still works. The pointer
+   * is captured only once a drag has really started, so a plain tap still
+   * reaches the card's link; after a drag the click that follows is dropped. */
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    suppressClick.current = false;
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointer.current;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (!dragging) {
+      // Mostly vertical: a scroll, not a swipe. Let it go.
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > DRAG_START) {
+        pointer.current = null;
+        return;
+      }
+      if (Math.abs(dx) < DRAG_START) return;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setDragging(true);
+      setPaused(true);
+    }
+    setDragX(dx);
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointer.current;
+    pointer.current = null;
+    if (!start || start.id !== e.pointerId || !dragging) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) >= SWIPE_MIN) go(dx < 0 ? 1 : -1);
+    suppressClick.current = true;
+    setDragging(false);
+    setDragX(0);
+    if (e.pointerType !== "mouse") setPaused(false);
+  };
 
   useEffect(() => {
     if (total < 2 || paused || reduceMotion) return;
@@ -130,8 +183,21 @@ const NewCollectionShowcase = ({ items }: Props) => {
         {/* The deck */}
         <div>
           <div
-            className="relative mx-auto aspect-[3/4] w-[min(72vw,300px)] md:w-[340px] lg:w-[360px]"
+            className={`relative mx-auto aspect-[3/4] w-[min(72vw,300px)] touch-pan-y select-none md:w-[340px] lg:w-[360px] ${
+              dragging ? "cursor-grabbing" : "cursor-grab"
+            }`}
             style={{ perspective: "1400px" }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onClickCapture={(e) => {
+              if (!suppressClick.current) return;
+              suppressClick.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDragStart={(e) => e.preventDefault()}
           >
             {list.map((item, index) => {
               const offset = offsetOf(index, active, total);
@@ -140,8 +206,19 @@ const NewCollectionShowcase = ({ items }: Props) => {
               return (
                 <div
                   key={item._id}
-                  className="absolute inset-0 transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  style={cardStyle(offset)}
+                  className={`absolute inset-0 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isFront && dragging
+                      ? "transition-none"
+                      : "transition-[transform,opacity] duration-700"
+                  }`}
+                  style={
+                    isFront && dragX
+                      ? {
+                          ...cardStyle(0),
+                          transform: `translateX(${dragX}px) rotate(${dragX * 0.03}deg)`,
+                        }
+                      : cardStyle(offset)
+                  }
                   aria-hidden={!isFront}
                 >
                   <div className="relative h-full w-full overflow-hidden rounded-2xl bg-[#f3e4e8] shadow-[0_24px_48px_-20px_rgba(107,16,48,0.55)] ring-1 ring-[#6b1030]/10">
@@ -150,12 +227,14 @@ const NewCollectionShowcase = ({ items }: Props) => {
                       alt={isFront ? item.name : ""}
                       fill
                       sizes="(min-width: 1024px) 360px, 300px"
-                      className="object-cover"
+                      className="pointer-events-none object-cover"
+                      draggable={false}
                       priority={index === 0}
                     />
                     {isFront ? (
                       <Link
                         href={ROUTES.PRODUCTS.VIEW(item.slug)}
+                        draggable={false}
                         className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/75 via-black/20 to-transparent p-5 text-white"
                       >
                         <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/80">
