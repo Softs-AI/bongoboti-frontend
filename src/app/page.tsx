@@ -15,6 +15,9 @@ import {
 import { SingleBlogDetails } from "@/services/blogServices";
 import { SingleReview } from "@/app/reviews/page";
 import { withTimeout } from "@/services/serverFetch";
+import { SingleBanner } from "@/services/bannerServices";
+import { getBannerTone } from "@/services/bannerTone";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
@@ -104,11 +107,13 @@ async function HomepageContent() {
     getBestSellers(),
   ]);
   const accessToken = cookieStore.get("GMK")?.value;
+  const content = toViewContent(data.results);
+  if (content) content.banners = await withBannerTones(content.banners);
 
   return (
     <LandingPageOverview
       accessToken={accessToken ? accessToken : ""}
-      homepageContent={toViewContent(data.results)}
+      homepageContent={content}
       reviews={toReviewCards(reviews)}
       blogs={toBlogCards(blogs)}
       newCollection={newCollection}
@@ -129,6 +134,21 @@ async function HomepageContent() {
  * in the page source: `/review/get-all` returns `reviewerEmail`, nothing renders
  * it, and it was going out to every visitor in plain text.
  */
+
+/**
+ * Tags each hero banner with how light the strip under the header is, so the
+ * transparent header can switch to dark type over light artwork. Measured once
+ * per image and remembered (see services/bannerTone.ts).
+ */
+async function withBannerTones(banners: SingleBanner[]) {
+  return Promise.all(
+    banners.map(async (banner) =>
+      banner.bannerType === "main"
+        ? { ...banner, tone: await getBannerTone(generateProductImage(banner.imageUrl)) }
+        : banner,
+    ),
+  );
+}
 
 function toViewContent(results?: HomePageContentResponse["results"]) {
   if (!results) return undefined;

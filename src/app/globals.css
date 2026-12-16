@@ -1209,11 +1209,17 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 /* ---------------------------------------------------------------------------
    Store header (Components/Shared/Header/StoreHeader.tsx)
 
-   Solid white by default. On a page that has a hero marked
-   [data-hero-overlay] it starts transparent with white type over the hero,
-   and goes solid once the header sets data-solid (scrolled, hovered or a menu
-   open). Done in CSS so the first paint is already right: no flash while the
-   client works out whether there is a hero. Browsers without :has() simply
+   Solid white by default. From lg, on a page with a hero marked
+   [data-hero-overlay], it starts transparent over the hero and goes solid once
+   the header sets data-solid (scrolled, hovered or a menu open). Below lg it
+   stays solid: there the banner is too short to carry a bar on top of it.
+
+   Over the hero, a soft gradient fading down from the top (::before) gives the
+   type a calm background without boxing it in: dark under white type, warm
+   cream under dark type when the banner is light there
+   ([data-hero-tone-desktop="light"], measured per banner on the server).
+
+   Done in CSS so the first paint is already right. Browsers without :has()
    keep the solid header.
    ------------------------------------------------------------------------- */
 .store-header {
@@ -1236,20 +1242,63 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   transition: color 0.35s ease;
 }
 
-body:has([data-hero-overlay]) .store-header:not([data-solid]) {
-  background-color: transparent;
-  color: #fff;
-  box-shadow: none;
-}
-body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-logo {
-  filter: brightness(0) invert(1);
-}
-body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-accent {
-  color: #fcd9a4;
-}
-/* Hover tints read on both white and the dark hero. */
-body:has([data-hero-overlay]) .store-header:not([data-solid]) .hover\:bg-black\/5:hover {
-  background-color: rgba(255, 255, 255, 0.12);
+@media (min-width: 1024px) {
+  .store-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 190%;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    background: linear-gradient(
+      to bottom,
+      rgba(18, 7, 10, 0.62) 0%,
+      rgba(18, 7, 10, 0.28) 50%,
+      rgba(18, 7, 10, 0) 100%
+    );
+  }
+
+  body:has([data-hero-overlay]) .store-header:not([data-solid]) {
+    background-color: transparent;
+    color: #fff;
+    box-shadow: none;
+  }
+  body:has([data-hero-overlay]) .store-header:not([data-solid])::before {
+    opacity: 1;
+  }
+  body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-logo {
+    filter: brightness(0) invert(1);
+  }
+  body:has([data-hero-overlay]) .store-header:not([data-solid]) .store-header-accent {
+    color: #fcd9a4;
+  }
+  body:has([data-hero-overlay]) .store-header:not([data-solid]) .hover\:bg-black\/5:hover {
+    background-color: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Light artwork under the header: dark type on a warm cream fade. */
+  body:has([data-hero-tone-desktop="light"]) .store-header:not([data-solid]) {
+    color: #1f1416;
+  }
+  body:has([data-hero-tone-desktop="light"]) .store-header:not([data-solid])::before {
+    background: linear-gradient(
+      to bottom,
+      rgba(255, 249, 244, 0.95) 0%,
+      rgba(255, 249, 244, 0.6) 45%,
+      rgba(255, 249, 244, 0) 100%
+    );
+  }
+  body:has([data-hero-tone-desktop="light"]) .store-header:not([data-solid]) .store-header-logo {
+    filter: none;
+  }
+  body:has([data-hero-tone-desktop="light"]) .store-header:not([data-solid]) .store-header-accent {
+    color: #8a1538;
+  }
+  body:has([data-hero-tone-desktop="light"]) .store-header:not([data-solid]) .hover\:bg-black\/5:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+  }
 }
 
 /* Hero slider dots. */
