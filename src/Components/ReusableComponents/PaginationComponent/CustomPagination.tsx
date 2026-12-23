@@ -1,5 +1,4 @@
-import React, { useState } from "react";
-import { GoArrowLeft, GoArrowRight } from "react-icons/go";
+import React from "react";
 
 interface PaginationProps {
   currentPage: number;
@@ -38,95 +37,89 @@ const getPageNumbers = (current: number, total: number) => {
   return rangeWithDots;
 };
 
+/** The card button's long thin arrow; it draws out when pointed at. */
+const LongArrow = ({ back = false }: { back?: boolean }) => (
+  <svg
+    className={`pager-arrow ${back ? "rotate-180" : ""}`}
+    viewBox="0 0 22 10"
+    width="22"
+    height="10"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.4"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M1 5h20" />
+    <path d="m17 1 4 4-4 4" />
+  </svg>
+);
+
+/**
+ * Pages strung on a zari thread: gold as far as the current page, pale after
+ * it, so the row also shows how far along the list you are.
+ */
 const CustomPagination: React.FC<PaginationProps> = ({
   currentPage,
   totalPages,
   handlePageChange,
 }) => {
-  const maxVisiblePages = 4;
-  const [pageRange, setPageRange] = useState({
-    start: 1,
-    end: Math.min(maxVisiblePages, totalPages),
-  });
-
-  // keep your previous range-nav handlers (optional, retained to preserve UX when using range jumping)
-  const goToNextRange = () => {
-    const newStart = pageRange.end + 1;
-    setPageRange({
-      start: newStart,
-      end: Math.min(pageRange.end + maxVisiblePages, totalPages),
-    });
-  };
-
-  const goToPreviousRange = () => {
-    const newEnd = pageRange.start - 1;
-    setPageRange({
-      start: Math.max(pageRange.start - maxVisiblePages, 1),
-      end: newEnd,
-    });
-  };
-
-  // compute pages using improved algorithm (shows neighbors + first/last with dots)
   const pageNumbers = getPageNumbers(currentPage, totalPages);
 
   return (
-    <div className="mb-4 mt-8 flex items-center justify-center">
-      <nav className="flex items-center">
-        <button
-          aria-label="previousPage"
-          onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-          disabled={currentPage === 1}
-          className={`mr-2 flex h-[38px] w-[38px] items-center justify-center rounded-full text-2xl sm:mr-3 sm:h-[48px] sm:w-[48px] ${
-            currentPage === 1
-              ? "cursor-not-allowed bg-gray-200 text-gray-400"
-              : "bg-primary text-white hover:bg-gray-400"
-          }`}
-        >
-          <GoArrowLeft />
-        </button>
+    <nav aria-label="Pages" className="pager">
+      <button
+        type="button"
+        aria-label="Previous page"
+        onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+        disabled={currentPage <= 1}
+        className="pager-step"
+      >
+        <LongArrow back />
+        <span className="max-sm:hidden">Previous</span>
+      </button>
 
-        <div className="flex items-center gap-1 rounded-full bg-gray-200 px-3 py-2 sm:gap-2 sm:px-4">
-          {/* render generated page numbers (with dots) while preserving original styling */}
-          {pageNumbers.map((p, idx) =>
-            p === "..." ? (
-              <span
-                key={`dots-${idx}`}
-                className="flex h-8 w-8 select-none items-center justify-center text-sm text-gray-600 sm:h-10 sm:w-10"
-              >
-                ...
-              </span>
-            ) : (
-              <button
-                key={p as number}
-                onClick={() => handlePageChange(Number(p))}
-                className={`flex h-8 w-8 items-center justify-center rounded-full bg-gray-300 text-sm font-normal text-gray-800 sm:h-10 sm:w-10 ${
-                  currentPage === p
-                    ? "bg-primary text-white"
-                    : "hover:bg-gray-400"
-                }`}
-              >
-                {p}
-              </button>
-            ),
-          )}
-        </div>
+      <ol className="pager-thread">
+        {pageNumbers.map((p, idx) => {
+          const isGap = p === "...";
+          // A gap is behind us only when the page after it is, too.
+          const passed = isGap
+            ? Number(pageNumbers[idx + 1]) <= currentPage
+            : Number(p) <= currentPage;
+          return (
+            <li key={isGap ? `gap-${idx}` : p} data-passed={passed}>
+              {isGap ? (
+                <span className="pager-gap" aria-hidden>
+                  …
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`Page ${p}`}
+                  aria-current={currentPage === p ? "page" : undefined}
+                  onClick={() => handlePageChange(Number(p))}
+                  className="pager-page"
+                >
+                  {p}
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
 
-        <button
-          aria-label="nextPage"
-          onClick={() =>
-            handlePageChange(Math.min(totalPages, currentPage + 1))
-          }
-          disabled={currentPage === totalPages}
-          className={`ml-2 flex h-[38px] w-[38px] items-center justify-center rounded-full text-2xl sm:ml-3 sm:h-[48px] sm:w-[48px] ${
-            currentPage === totalPages
-              ? "cursor-not-allowed bg-gray-200 text-gray-400"
-              : "bg-primary text-white hover:bg-gray-400"
-          }`}
-        >
-          <GoArrowRight />
-        </button>
-      </nav>
-    </div>
+      <button
+        type="button"
+        aria-label="Next page"
+        onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
+        disabled={currentPage >= totalPages}
+        className="pager-step"
+      >
+        <span className="max-sm:hidden">Next</span>
+        <LongArrow />
+      </button>
+    </nav>
   );
 };
 

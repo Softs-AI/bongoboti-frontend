@@ -260,7 +260,7 @@ const FilterPopover = ({
       </div>
 
       {open ? (
-        <div className="absolute left-0 top-full z-40 mt-2 w-[300px] overflow-hidden rounded-2xl border border-[#f0dfe3] lg:left-auto lg:right-0 bg-white shadow-[0_24px_50px_-20px_rgba(32,15,19,0.4)]">
+        <div className="absolute left-0 top-full z-40 mt-2 w-[300px] overflow-hidden rounded-2xl border border-[#f0dfe3] bg-white shadow-[0_24px_50px_-20px_rgba(32,15,19,0.4)]">
           <div className="flex items-center justify-between px-4 pb-2 pt-4">
             <p className="text-sm font-semibold text-[#200f13]">
               {group.label}

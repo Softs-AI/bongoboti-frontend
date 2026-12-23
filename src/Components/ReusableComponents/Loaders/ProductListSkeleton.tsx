@@ -2,12 +2,15 @@
 import React from "react";
 import Skeleton from "react-loading-skeleton";
 
-const ProductsListSkeleton = () => {
+/** From which width each card of a single row fits: 2, 3, 4, then 5 columns. */
+const ROW_CLASSES = ["", "", "max-md:hidden", "max-lg:hidden", "max-xl:hidden"];
+
+const ProductsListSkeleton = ({ oneRow = false }: { oneRow?: boolean }) => {
   return (
     <div className="grid grid-cols-2 gap-x-1.5 gap-y-3 md:gap-x-2 md:gap-y-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ">
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num: number) => (
+      {Array.from({ length: oneRow ? 5 : 10 }, (_, num) => (
         <div
-          className="animate-pulse overflow-hidden rounded-2xl bg-[#fbf4f5]"
+          className={`animate-pulse overflow-hidden rounded-2xl bg-[#fbf4f5] ${oneRow ? ROW_CLASSES[num] : ""}`}
           key={num}
         >
           <div className="aspect-saree">

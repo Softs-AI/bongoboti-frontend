@@ -3,12 +3,12 @@ import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { discountPercentage } from "@/Components/utils/PriceCalculator";
 import { displayFont } from "@/utils/displayFont";
+import { markOnScreen } from "@/utils/onScreen";
 import { ROUTES } from "@/Routes";
 import { SingleProductOfList } from "@/Types/productTypes";
 import Image from "next/image";
 import Link from "next/link";
-import { FiArrowRight } from "react-icons/fi";
-import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
+import { memo } from "react";
 
 /* The storefront's product tile. Pure presentation: the list that renders it
    owns the wishlist behaviour. Buying happens on the product page, where the
@@ -21,7 +21,7 @@ interface Props {
   /** Label of the running flat offer, shown when it lowers this price. */
   offerLabel?: string;
   isInWishlist?: boolean;
-  onWishlist: () => void;
+  onWishlist: (product: SingleProductOfList) => void;
   /** Load the image eagerly (first row above the fold). */
   priority?: boolean;
 }
@@ -57,10 +57,13 @@ const ProductCard = ({
       href={ROUTES.PRODUCTS.VIEW(product?.slug)}
       className="group block h-full"
     >
-      <div className="seasonal-card relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#fbf4f5]">
+      <div
+        ref={markOnScreen}
+        className="seasonal-card relative flex h-full flex-col overflow-hidden rounded-2xl bg-[#fbf4f5]"
+      >
         {/* image */}
         <div className="relative">
-          <div className="aspect-saree overflow-hidden bg-[#f3e6e9]">
+          <div className="card-photo aspect-saree overflow-hidden bg-[#f3e6e9]">
             <Image
               src={photo || "/images/logo-emblem.png"}
               alt={product.name}
@@ -96,10 +99,13 @@ const ProductCard = ({
             type="button"
             aria-label={isInWishlist ? "In wishlist" : "Add to wishlist"}
             title={isInWishlist ? "In wishlist" : "Add to wishlist"}
-            className="card-heart absolute right-1 top-1 z-[1] flex h-10 w-10 items-center justify-center rounded-full text-2xl text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] transition-transform hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            onClick={(e) => stop(e, onWishlist)}
+            data-saved={isInWishlist}
+            className="card-heart"
+            onClick={(e) => stop(e, () => onWishlist(product))}
           >
-            {isInWishlist ? <AiFillHeart /> : <AiOutlineHeart />}
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+              <path d="M12 20.3C7.2 16.6 3 13.1 3 8.9 3 6.2 5.1 4.2 7.6 4.2c1.8 0 3.4 1 4.4 2.7 1-1.7 2.6-2.7 4.4-2.7C18.9 4.2 21 6.2 21 8.9c0 4.2-4.2 7.7-9 11.4Z" />
+            </svg>
           </button>
 
           {/* The weave, up close: the lower part of the same photo, enlarged. */}
@@ -132,14 +138,19 @@ const ProductCard = ({
             {product?.name}
           </h3>
 
-          <div className="mt-auto flex items-center justify-between gap-1.5 pt-2.5">
+          <div
+            className={`mt-auto flex items-center justify-between gap-1.5 pt-2.5 ${
+              finalPrice !== product.discountPrice ? "price-live" : ""
+            }`}
+            style={buyNowDelayStyle(product._id)}
+          >
             <div className="min-w-0">
               <p className="m-0 whitespace-nowrap text-lg font-bold leading-6 text-[#8a1538] md:text-[22px] md:leading-7">
-                {taka(finalPrice)}
+                <span className="price-now">{taka(finalPrice)}</span>
               </p>
-              <p className="m-0 mt-0.5 flex min-h-[18px] flex-wrap items-center gap-x-1.5 whitespace-nowrap text-[11px] leading-[18px] md:text-[13px]">
+              <p className="m-0 mt-0.5 flex min-h-[18px] flex-wrap items-center gap-x-1.5 whitespace-nowrap text-[11px] leading-[18px] md:text-xs min-[1400px]:text-[13px]">
                 {saved > 0 ? (
-                  <s className="text-gray-500" title="Regular price">
+                  <s className="price-was text-gray-500" title="Regular price">
                     {taka(product.price)}
                   </s>
                 ) : null}
@@ -150,13 +161,23 @@ const ProductCard = ({
                 ) : null}
               </p>
             </div>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#8a1538] text-sm font-semibold text-white transition-colors duration-200 group-hover:bg-[#5f0e27] lg:h-10 lg:w-auto lg:px-4">
+            <span className="view-btn text-sm font-medium">
               <span className="max-lg:sr-only">View</span>
-              <FiArrowRight
-                className="view-arrow text-base"
-                style={buyNowDelayStyle(product._id)}
+              <svg
+                className="view-btn__arrow"
+                viewBox="0 0 16 10"
+                width="16"
+                height="10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden
-              />
+              >
+                <path d="M1 5h14" />
+                <path d="m11 1 4 4-4 4" />
+              </svg>
             </span>
           </div>
         </div>
@@ -165,4 +186,5 @@ const ProductCard = ({
   );
 };
 
-export default ProductCard;
+/* Memoised: a long list grows without redrawing the cards already on it. */
+export default memo(ProductCard);

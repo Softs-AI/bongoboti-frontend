@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { displayFont } from "@/utils/displayFont";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 /**
  * The long, admin-written description under a brand / category listing,
@@ -24,28 +25,33 @@ const ListingDescription = ({ html }: { html: string }) => {
   const clipped = isLong && !expanded;
 
   return (
-    <section className="mt-8 overflow-hidden rounded-2xl border border-[#eddadf] bg-white shadow-sm">
+    <section
+      className="mt-8 overflow-hidden rounded-2xl bg-[#fbf4f5]"
+      style={
+        { "--heading-font": displayFont.style.fontFamily } as CSSProperties
+      }
+    >
       <div className="relative">
         <div
           ref={bodyRef}
-          className="listing-description px-5 py-6 md:px-10 md:py-8"
+          className="listing-description mx-auto px-5 py-8 md:px-10 md:py-12"
           style={clipped ? { maxHeight: COLLAPSED_HEIGHT, overflow: "hidden" } : undefined}
           dangerouslySetInnerHTML={{ __html: html }}
         />
         {clipped ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-white via-white/90 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#fbf4f5] via-[#fbf4f5]/90 to-transparent"
           />
         ) : null}
       </div>
       {isLong ? (
-        <div className="flex justify-center border-t border-[#eddadf] bg-[#faf3f5] px-5 py-3">
+        <div className="flex justify-center px-5 pb-8 pt-2">
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
-            className="rounded-full border border-[#8a1538] px-5 py-1.5 text-sm font-semibold text-[#8a1538] transition hover:bg-[#8a1538] hover:text-white"
+            className="more-link"
           >
             {expanded ? "Show less" : "Read more"}
           </button>

@@ -13,7 +13,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateUserData } from "@/services/invalidateUserData";
 import { useRouter } from "next/navigation";
 import ProductCard from "./ProductCard";
-import { useContext } from "react";
+import { useCallback, useContext, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 
 interface Props {
@@ -88,6 +88,15 @@ const ProductsListViewer = ({
     }
   };
 
+  // One unchanging handler for every card, so memoised cards stay put.
+  const latestHandler = useRef(handleAddToWishlist);
+  useEffect(() => {
+    latestHandler.current = handleAddToWishlist;
+  });
+  const onWishlist = useCallback((product: SingleProductOfList) => {
+    latestHandler.current(product);
+  }, []);
+
   return (
     <div>
       {!loading ? (
@@ -111,7 +120,7 @@ const ProductsListViewer = ({
                     finalPrice={finalPrice}
                     offerLabel={flatDiscount?.label || "Offer"}
                     isInWishlist={isProductInWishlist}
-                    onWishlist={() => handleAddToWishlist(product)}
+                    onWishlist={onWishlist}
                   />
                 );
               })}

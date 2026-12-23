@@ -113,15 +113,16 @@ p {
 }
 .listing-description h1,
 .listing-description h2 {
-  @apply mb-3 mt-8 font-semibold text-gray-900;
+  @apply mb-3 mt-8 font-semibold;
+  color: #5f0e27 !important;
+  font-family: var(--heading-font) !important;
   font-size: 1.35rem !important;
   line-height: 1.35 !important;
 }
 .listing-description > h1:first-child,
 .listing-description > h2:first-child {
-  @apply mt-0 pb-3;
-  font-size: 1.6rem !important;
-  border-bottom: 2px solid #eddadf;
+  @apply mt-0;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem) !important;
 }
 .listing-description h3,
 .listing-description h4 {
@@ -379,6 +380,178 @@ p {
 }
 
 /* ---------------------------------------------------------------------------
+ * Pagination: page numbers strung on a zari thread.
+ * ------------------------------------------------------------------------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 40px 0 24px;
+}
+.pager-step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a1232;
+}
+.pager-step:disabled {
+  color: #b9a9ae;
+  cursor: not-allowed;
+}
+.pager-arrow {
+  flex: none;
+  overflow: visible;
+}
+.pager-arrow path {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pager-thread {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager-thread li {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+/* The thread reaching each page from the one before it. */
+.pager-thread li + li::before {
+  content: "";
+  width: 32px;
+  height: 1.5px;
+  background: #ecd9de;
+}
+.pager-thread li + li[data-passed="true"]::before {
+  background: #d9b26a;
+}
+.pager-page,
+.pager-gap {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #5f5458;
+}
+.pager-page {
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1.5px #ecd9de;
+  transition:
+    color 0.2s,
+    box-shadow 0.2s;
+}
+li[data-passed="true"] > .pager-page {
+  color: #7a1232;
+  box-shadow: inset 0 0 0 1.5px #d9b26a;
+}
+.pager-page[aria-current="page"],
+li[data-passed="true"] > .pager-page[aria-current="page"] {
+  width: 50px;
+  height: 50px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #f3d9a4;
+  background: linear-gradient(135deg, #5f0e27, #7f173a);
+}
+.pager-step:focus-visible,
+.pager-page:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .pager-page:not([aria-current]):hover {
+    color: #7a1232;
+    box-shadow: inset 0 0 0 1.5px #7a1232;
+  }
+  .pager-step:enabled:hover .pager-arrow path:first-child {
+    transform: scaleX(1.3);
+  }
+  .pager-step:enabled:hover .pager-arrow path:last-child {
+    transform: translateX(6px);
+  }
+}
+@media (max-width: 639px) {
+  .pager {
+    gap: 8px;
+  }
+  .pager-step {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .pager-thread li + li::before {
+    width: clamp(0px, 3vw - 8px, 12px);
+  }
+  .pager-page,
+  .pager-gap {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .pager-page[aria-current="page"],
+  li[data-passed="true"] > .pager-page[aria-current="page"] {
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
+  }
+  .pager-gap {
+    width: 18px;
+  }
+}
+/* Seven stops still fit a 320px phone. */
+@media (max-width: 389px) {
+  .pager {
+    gap: 4px;
+  }
+  .pager-step {
+    width: 32px;
+  }
+  .pager-page {
+    width: 31px;
+    height: 31px;
+    font-size: 13px;
+  }
+  .pager-page[aria-current="page"],
+  li[data-passed="true"] > .pager-page[aria-current="page"] {
+    width: 36px;
+    height: 36px;
+  }
+  .pager-gap {
+    width: 14px;
+  }
+}
+
+/* The end of an endless list: loads by itself, or by hand if that fails. */
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a1232;
+  box-shadow: inset 0 0 0 1px #d9b26a;
+}
+.more-link:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
  * Running flat offer, in the offer bar's burgundy and zari gold.
  * .flat-offer-badge: small label (lists, product page, cart).
  * A light travels along the gold lettering.
@@ -483,6 +656,235 @@ p {
     font-size: 13px;
   }
 }
+/* ---------------------------------------------------------------------------
+ * Card price row: one 3.6s beat, told in order. The old price is struck out,
+ * the offer price catches the light, then the View button's arrow draws
+ * itself longer.
+ * The price only moves while an offer runs.
+ * ------------------------------------------------------------------------- */
+.price-was {
+  position: relative;
+  text-decoration: none;
+}
+.price-was::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.5px) -1px auto;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+.price-now {
+  display: inline-block;
+  transform-origin: left center;
+}
+/* Made like the offer label: deep burgundy, a zari hairline, gold lettering.
+   The ground is silk, so its light drifts slowly. Phones get the arrow only. */
+.view-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #f3d9a4;
+  background: linear-gradient(115deg, #5f0e27 30%, #8a1b41 50%, #5f0e27 70%) 0 0 / 300% 100%;
+  box-shadow: inset 0 0 0 1px #d9b26a;
+}
+.view-btn__arrow {
+  flex: none;
+  overflow: visible;
+}
+.view-btn__arrow path {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  .view-btn {
+    width: auto;
+    padding: 0 16px 0 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .price-live .price-was::after {
+    animation: priceStrike 3.6s ease-out var(--buy-now-delay, 0s) infinite;
+  }
+  .price-live .price-now {
+    animation: pricePop 3.6s ease-out var(--buy-now-delay, 0s) infinite;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .price-live .price-now {
+      color: transparent;
+      background: linear-gradient(105deg, #8a1538 0 42%, #e0a63a 50%, #8a1538 58% 100%) 100% 0 / 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation:
+        pricePop 3.6s ease-out var(--buy-now-delay, 0s) infinite,
+        priceGlint 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+    }
+  }
+  .view-btn {
+    animation: silkDrift 7.2s ease-in-out var(--buy-now-delay, 0s) infinite alternate;
+  }
+  .view-btn__arrow path:first-child {
+    animation: arrowShaft 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+  }
+  .view-btn__arrow path:last-child {
+    animation: arrowHead 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+  }
+}
+@keyframes priceStrike {
+  0% {
+    transform: scaleX(0);
+  }
+  14%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes pricePop {
+  0%,
+  10%,
+  34%,
+  100% {
+    transform: none;
+  }
+  19% {
+    transform: scale(1.08);
+  }
+}
+@keyframes priceGlint {
+  0%,
+  10% {
+    background-position: 100% 0;
+  }
+  38%,
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes silkDrift {
+  to {
+    background-position: 100% 0;
+  }
+}
+/* 4px longer: the shaft stretches from its tail while the head moves along. */
+@keyframes arrowShaft {
+  0%,
+  34%,
+  76%,
+  100% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(-0.28px) scaleX(1.28);
+  }
+}
+@keyframes arrowHead {
+  0%,
+  34%,
+  76%,
+  100% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(4px);
+  }
+}
+/* Cards out of view hold still; dozens moving at once made scrolling heavy.
+   See markOnScreen. */
+.seasonal-card:not([data-on-screen])
+  :is(.zari-text, .price-now, .view-btn, .view-btn__arrow path),
+.seasonal-card:not([data-on-screen]) .price-was::after {
+  animation: none !important;
+}
+/* Pointed at, the arrow stays drawn out. */
+@media (hover: hover) {
+  .group:hover .view-btn__arrow path:first-child {
+    animation: none;
+    transform: translateX(-0.28px) scaleX(1.28);
+  }
+  .group:hover .view-btn__arrow path:last-child {
+    animation: none;
+    transform: translateX(4px);
+  }
+}
+
+/* Wishlist heart, in a corner cut out of the photo. The cut is the button
+   itself in the page's white; two hollow curves round it into the photo. */
+.card-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0 0 5px 5px;
+  border-radius: 0 0 0 20px;
+  background: #fff;
+}
+.card-heart::before,
+.card-heart::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.5px, #fff 16px);
+  pointer-events: none;
+}
+.card-heart::before {
+  top: 0;
+  right: 100%;
+}
+.card-heart::after {
+  top: 100%;
+  right: 0;
+}
+/* Keeps the photo's edge from showing as a hairline around the cut corner. */
+.card-photo {
+  border-top-right-radius: 32px;
+}
+@media (max-width: 767px) {
+  .card-heart {
+    width: 44px;
+    height: 44px;
+    padding: 0 0 4px 4px;
+    border-bottom-left-radius: 18px;
+  }
+}
+.card-heart svg {
+  width: 22px;
+  height: 22px;
+  fill: transparent;
+  stroke: #7a1232;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition:
+    fill 0.25s,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-heart[data-saved="true"] svg {
+  fill: #8a1538;
+  stroke: #8a1538;
+}
+@media (hover: hover) {
+  .card-heart:hover svg {
+    transform: scale(1.14);
+  }
+  .card-heart:not([data-saved="true"]):hover svg {
+    fill: #f3dfe4;
+  }
+}
+.card-heart:active svg {
+  transform: scale(0.84);
+}
+.card-heart:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: -5px;
+}
 /* The seasonal badge needs the right corner, so the heart changes sides. */
 .card-season-badge {
   display: none;
@@ -492,7 +894,12 @@ html[data-seasonal-theme] .card-season-badge {
 }
 html[data-seasonal-theme] .card-heart {
   right: auto;
-  left: 4px;
+  left: 0;
+  transform: scaleX(-1);
+}
+html[data-seasonal-theme] .card-photo {
+  border-top-left-radius: 32px;
+  border-top-right-radius: 0;
 }
 
 /* Discount as a jamdani flower in zari. The seasonal themes restyle it through
