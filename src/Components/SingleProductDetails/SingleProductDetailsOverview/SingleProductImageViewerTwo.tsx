@@ -69,7 +69,7 @@ const SingleProductImageViewerTwo = ({
 
   return (
     <div className="grid w-full grid-cols-12 gap-2 md:gap-0">
-      <div className="relative col-span-10 flex aspect-square w-full items-center justify-center rounded-2xl bg-[#F4F4F4] sm:col-span-12 md:col-span-12">
+      <div className="relative col-span-10 flex aspect-saree w-full items-center justify-center rounded-2xl bg-[#F4F4F4] sm:col-span-12 md:col-span-12">
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
@@ -86,7 +86,7 @@ const SingleProductImageViewerTwo = ({
               // Where the add-to-cart flight starts from — see handleAddToCart.
               data-product-main-image=""
               sizes="(max-width: 640px) 92vw, (max-width: 1024px) 40vw, 33vw"
-              className="object-contain transition-transform duration-300 ease-out group-hover:scale-110"
+              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </span>
         </button>
@@ -103,11 +103,8 @@ const SingleProductImageViewerTwo = ({
 
         {percentOff > 0 ? (
           <span className="seasonal-badge-wrap pointer-events-none absolute right-2.5 top-2.5 z-10 md:right-3 md:top-3">
-            <span className="seasonal-badge relative flex items-baseline gap-0.5 rounded bg-[#6b1030] px-2 py-1 font-semibold leading-none text-white">
-              <span className="text-sm md:text-base">{percentOff}%</span>
-              <span className="text-[10px] md:text-xs">
-                off
-              </span>
+            <span className="seasonal-badge zari-seal relative">
+              {percentOff}%<small>off</small>
             </span>
           </span>
         ) : null}
@@ -124,10 +121,10 @@ const SingleProductImageViewerTwo = ({
             aria-current={selectedImage === image}
           >
             <Image
-              height={100}
+              height={150}
               width={100}
               src={generateProductImage(image)}
-              className="h-[60px] w-[60px] rounded-lg object-cover 2xl:h-[80px] 2xl:w-[80px]"
+              className="aspect-saree h-auto w-[50px] rounded-lg object-cover 2xl:w-[64px]"
               alt={`${productDetails?.name} thumbnail ${index + 1}`}
               sizes="80px"
               style={{

@@ -333,10 +333,55 @@ p {
 }
 
 /* ---------------------------------------------------------------------------
+ * Listing page title band: slanted folds, each cut from a listed saree's photo.
+ * ------------------------------------------------------------------------- */
+.listing-folds,
+.listing-banner {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 56%;
+}
+.listing-banner {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+.listing-folds {
+  display: flex;
+  justify-content: flex-end;
+  /* Runs past the right edge so the slant never leaves a bare corner. */
+  right: -28px;
+}
+.listing-fold {
+  position: relative;
+  flex: 0 1 132px;
+  overflow: hidden;
+  transform: skewX(-12deg);
+  border-left: 2px solid #d9b26a;
+}
+.listing-fold img {
+  object-fit: cover;
+  object-position: 50% 82%;
+  /* Undo the slant, and zoom in until only cloth is left. */
+  transform: skewX(12deg) scale(2.1);
+  transform-origin: 50% 75%;
+}
+@media (max-width: 767px) {
+  .listing-folds,
+  .listing-banner {
+    width: 44%;
+  }
+  .listing-folds {
+    right: -16px;
+  }
+  .listing-fold:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Running flat offer, in the offer bar's burgundy and zari gold.
  * .flat-offer-badge: small label (lists, product page, cart).
- * .offer-paar: the band woven across the foot of a product card's photo.
- * In both, a light travels along the gold lettering.
+ * A light travels along the gold lettering.
  * ------------------------------------------------------------------------- */
 /* Zero specificity, so a utility like `absolute` can still place the badge. */
 :where(.flat-offer-badge) {
@@ -376,32 +421,109 @@ p {
   }
 }
 
-.offer-paar {
+/* ---------------------------------------------------------------------------
+ * Product card: a round close-up of the fabric straddles the photo's lower
+ * edge. It shows the product photo itself, enlarged around --lens-x/--lens-y.
+ * ------------------------------------------------------------------------- */
+.fabric-lens {
+  --lens-x: 0.52;
+  --lens-y: 0.82;
+  --lens-zoom: 4.2;
   position: absolute;
-  inset: auto 0 0 0;
+  z-index: 2;
+  right: 14px;
+  bottom: -24px;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fbf4f5;
+}
+/* The photo is 2:3, so its height is 1.5 times its width. */
+.fabric-lens img {
+  position: absolute;
+  width: calc(var(--lens-zoom) * 100%);
+  max-width: none;
+  height: calc(var(--lens-zoom) * 150%);
+  object-fit: cover;
+  left: calc((1 - var(--lens-zoom)) * var(--lens-x) * 100%);
+  top: calc((1 - var(--lens-zoom) * 1.5) * var(--lens-y) * 100%);
+}
+@media (max-width: 767px) {
+  .fabric-lens {
+    right: 10px;
+    bottom: -20px;
+    width: 66px;
+    height: 66px;
+    box-shadow: 0 0 0 3px #fbf4f5;
+  }
+}
+/* The offer label shares its row with the close-up: keep it whole on phones. */
+@media (max-width: 767px) {
+  .card-offer .flat-offer-badge {
+    padding-inline: 0.45em;
+  }
+}
+@media (max-width: 389px) {
+  .seasonal-card .card-offer {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 359px) {
+  .fabric-lens {
+    width: 46px;
+    height: 46px;
+    bottom: -14px;
+  }
+  .seasonal-card .card-offer {
+    padding-right: 2.9rem;
+  }
+  .seasonal-card .buy-now-btn {
+    font-size: 13px;
+  }
+}
+/* The seasonal badge needs the right corner, so the heart changes sides. */
+.card-season-badge {
+  display: none;
+}
+html[data-seasonal-theme] .card-season-badge {
+  display: block;
+}
+html[data-seasonal-theme] .card-heart {
+  right: auto;
+  left: 4px;
+}
+
+/* Discount as a jamdani flower in zari. The seasonal themes restyle it through
+   .seasonal-badge, which outranks this. */
+.zari-seal {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.6em;
-  height: 32px;
-  padding: 0 10px;
-  background: #5f0e27;
+  width: 54px;
+  height: 54px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff3dc;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23d9b26a'%3E%3Ccircle cx='48.5' cy='28.0' r='6.4'/%3E%3Ccircle cx='45.8' cy='38.3' r='6.4'/%3E%3Ccircle cx='38.3' cy='45.8' r='6.4'/%3E%3Ccircle cx='28.0' cy='48.5' r='6.4'/%3E%3Ccircle cx='17.8' cy='45.8' r='6.4'/%3E%3Ccircle cx='10.2' cy='38.3' r='6.4'/%3E%3Ccircle cx='7.5' cy='28.0' r='6.4'/%3E%3Ccircle cx='10.2' cy='17.8' r='6.4'/%3E%3Ccircle cx='17.7' cy='10.2' r='6.4'/%3E%3Ccircle cx='28.0' cy='7.5' r='6.4'/%3E%3Ccircle cx='38.3' cy='10.2' r='6.4'/%3E%3Ccircle cx='45.8' cy='17.7' r='6.4'/%3E%3C/g%3E%3Cg fill='%236b1030'%3E%3Ccircle cx='48.5' cy='28.0' r='5.1'/%3E%3Ccircle cx='45.8' cy='38.3' r='5.1'/%3E%3Ccircle cx='38.3' cy='45.8' r='5.1'/%3E%3Ccircle cx='28.0' cy='48.5' r='5.1'/%3E%3Ccircle cx='17.8' cy='45.8' r='5.1'/%3E%3Ccircle cx='10.2' cy='38.3' r='5.1'/%3E%3Ccircle cx='7.5' cy='28.0' r='5.1'/%3E%3Ccircle cx='10.2' cy='17.8' r='5.1'/%3E%3Ccircle cx='17.7' cy='10.2' r='5.1'/%3E%3Ccircle cx='28.0' cy='7.5' r='5.1'/%3E%3Ccircle cx='38.3' cy='10.2' r='5.1'/%3E%3Ccircle cx='45.8' cy='17.7' r='5.1'/%3E%3Ccircle cx='28' cy='28' r='21'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='19.2' fill='none' stroke='%23d9b26a' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='22' fill='none' stroke='%23d9b26a' stroke-width='1.6' stroke-dasharray='.1 5.66' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
-.offer-paar::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 100% 0;
-  height: 8px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 8 6 1l6 7z' fill='%235f0e27'/%3E%3Cpath d='M0 7.6 6 1l6 6.6' fill='none' stroke='%23d9b26a' stroke-width='1.1'/%3E%3C/svg%3E") center bottom / 12px 8px repeat-x;
+.zari-seal small {
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #f3d9a4;
 }
-/* Buta: the small woven diamond either side of the offer's name. */
-.offer-paar__buta {
-  width: 5px;
-  height: 5px;
-  flex: none;
-  transform: rotate(45deg);
-  background: #d9b26a;
+@media (max-width: 767px) {
+  .zari-seal {
+    width: 48px;
+    height: 48px;
+    font-size: 12.5px;
+  }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .zari-text {
     animation: none;
@@ -1281,29 +1403,60 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 
 /* ---------------------------------------------------------------------------
    "Buy now" and its cart companion. On one shared 3.6s beat a gold light
-   crosses the button, its zari edge lights up and it lifts slightly, then the
-   cart icon answers. Only transform/opacity move, so a full grid stays smooth.
-   Still while pressed or disabled, and under reduced motion.
+   crosses the button and its zari edge lights up, then the cart icon answers.
+   The button itself never scales: that blurs its label. Only transform/opacity
+   move, so a full grid stays smooth. Still while disabled and under reduced
+   motion.
    ------------------------------------------------------------------------- */
-.buy-now-btn {
+.buy-now-btn,
+.cart-beat-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(180deg, #941a40, #6b1030);
-  transition: filter 0.2s ease;
-  animation: buyNowBeat 3.6s ease-in-out infinite;
-  animation-delay: var(--buy-now-delay, 0s);
+  border: 0;
+  border-radius: 0;
+  /* Corners scooped out like a woven label. */
+  -webkit-mask: radial-gradient(circle 6px at 0 0, #0000 97%, #000) 0 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 0, #0000 97%, #000) 100% 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 0 100%, #0000 97%, #000) 0 100% / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 100%, #0000 97%, #000) 100% 100% / 60% 60% no-repeat;
+  mask: radial-gradient(circle 6px at 0 0, #0000 97%, #000) 0 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 0, #0000 97%, #000) 100% 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 0 100%, #0000 97%, #000) 0 100% / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 100%, #0000 97%, #000) 100% 100% / 60% 60% no-repeat;
 }
-.buy-now-btn::before {
+.buy-now-btn {
+  color: #fff;
+  white-space: nowrap;
+  /* The buta ground fades out behind the label, so the letters stay clean. */
+  background:
+    linear-gradient(90deg, #8a153800, #8a1538 24% 76%, #8a153800),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg fill='%23d9b26a' fill-opacity='.2'%3E%3Cpath d='M4 1.5 5.3 4 4 6.5 2.7 4zM1.5 4 4 2.7 6.5 4 4 5.3z'/%3E%3Cpath d='M12 9.5l1.3 2.5-1.3 2.5-1.3-2.5zM9.5 12l2.5-1.3 2.5 1.3-2.5 1.3z'/%3E%3C/g%3E%3C/svg%3E") center / 16px 16px,
+    #8a1538;
+  transition: filter 0.2s ease;
+}
+.cart-beat-btn {
+  color: #6b1030;
+  background: #fbf1dd;
+  transition: background-color 0.2s ease;
+}
+/* The zari thread running just inside the edge. */
+.buy-now-btn::before,
+.cart-beat-btn::before {
   content: "";
   position: absolute;
   inset: 0;
-  border: 2px solid #ecc67c;
-  border-radius: inherit;
-  opacity: 0.35;
+  border: 9px solid transparent;
   pointer-events: none;
+}
+.buy-now-btn::before {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.1 2.5h7.8a8.5 8.5 0 0 0 5.6 5.6v7.8a8.5 8.5 0 0 0-5.6 5.6H8.1a8.5 8.5 0 0 0-5.6-5.6V8.1a8.5 8.5 0 0 0 5.6-5.6z' fill='none' stroke='%23f0cd86' stroke-width='1.2'/%3E%3C/svg%3E") 9 stretch;
+  opacity: 0.6;
   animation: buyNowEdge 3.6s ease-in-out infinite;
   animation-delay: var(--buy-now-delay, 0s);
+}
+.cart-beat-btn::before {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.1 2.5h7.8a8.5 8.5 0 0 0 5.6 5.6v7.8a8.5 8.5 0 0 0-5.6 5.6H8.1a8.5 8.5 0 0 0-5.6-5.6V8.1a8.5 8.5 0 0 0 5.6-5.6z' fill='none' stroke='%23c39443' stroke-width='1.2'/%3E%3C/svg%3E") 9 stretch;
 }
 .buy-now-btn::after {
   content: "";
@@ -1313,7 +1466,7 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   background: linear-gradient(
     115deg,
     transparent 28%,
-    rgba(243, 217, 164, 0.65) 50%,
+    rgba(243, 217, 164, 0.3) 50%,
     transparent 72%
   );
   transform: translateX(-120%);
@@ -1324,46 +1477,50 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   animation: cartAnswer 3.6s ease-in-out infinite;
   animation-delay: var(--buy-now-delay, 0s);
 }
+/* "View Details" on a product card: the arrow points the way on the same beat. */
+.view-arrow {
+  flex: none;
+  animation: viewArrow 3.6s ease-in-out infinite;
+  animation-delay: var(--buy-now-delay, 0s);
+}
+/* Drawn inside: the shaped corners would clip an outline around the edge. */
 .buy-now-btn:focus-visible,
 .cart-beat-btn:focus-visible {
-  outline: 2px solid #7a1232;
-  outline-offset: 2px;
+  outline: 2px solid currentColor;
+  outline-offset: -7px;
 }
 @media (hover: hover) {
-  .buy-now-btn:hover:not(:disabled) {
+  .buy-now-btn:hover:not(:disabled),
+  .group:hover .buy-now-btn:not(:disabled) {
     filter: brightness(1.12);
   }
-}
-.buy-now-btn:active {
-  animation: none;
+  .cart-beat-btn:hover:not(:disabled) {
+    background: #f3dfb6;
+  }
 }
 .buy-now-btn:disabled {
   background: #e5e7eb;
-  color: #6b7280;
-  animation: none;
+  color: #4b5563;
 }
 .buy-now-btn:disabled::before,
 .buy-now-btn:disabled::after {
   display: none;
 }
+.cart-beat-btn:disabled {
+  color: #9ca3af;
+  background: #f3f4f6;
+}
+.cart-beat-btn:disabled::before {
+  opacity: 0.35;
+}
 .cart-beat-btn:disabled svg {
   animation: none;
-}
-@keyframes buyNowBeat {
-  0%,
-  30%,
-  100% {
-    transform: none;
-  }
-  15% {
-    transform: scale(1.035);
-  }
 }
 @keyframes buyNowEdge {
   0%,
   45%,
   100% {
-    opacity: 0.35;
+    opacity: 0.6;
   }
   15% {
     opacity: 1;
@@ -1376,6 +1533,17 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   32%,
   100% {
     transform: translateX(120%);
+  }
+}
+@keyframes viewArrow {
+  0%,
+  28%,
+  62%,
+  100% {
+    transform: none;
+  }
+  44% {
+    transform: translateX(4px);
   }
 }
 @keyframes cartAnswer {
@@ -1393,10 +1561,10 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .buy-now-btn,
   .buy-now-btn::before,
   .buy-now-btn::after,
-  .cart-beat-btn svg {
+  .cart-beat-btn svg,
+  .view-arrow {
     animation: none;
   }
 }

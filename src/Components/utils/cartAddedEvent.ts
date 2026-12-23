@@ -21,6 +21,7 @@ export interface CartAddedDetail {
    * without the product card in that case rather than not opening. */
   name?: string;
   imageUrl?: string;
+  /** Unit price before the running flat offer; the prompt applies the offer. */
   price?: number;
   quantity?: number;
 }

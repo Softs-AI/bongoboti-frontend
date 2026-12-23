@@ -504,13 +504,13 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
                           href={ROUTES.PRODUCTS.VIEW(product.slug)}
                           className="group"
                         >
-                          <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl bg-[#f9f2f4]">
+                          <div className="relative mb-3 aspect-saree w-full overflow-hidden rounded-2xl bg-[#f9f2f4]">
                             <Image
                               src={generateProductImage(product.mainImageUrl)}
                               alt={product.name}
                               fill
                               sizes="220px"
-                              className="object-contain p-3 transition duration-300 group-hover:scale-105"
+                              className="object-cover transition duration-300 group-hover:scale-105"
                             />
                             <div className="absolute left-2 top-2 flex flex-col gap-1">
                               {product._id === bestPriceId ? (
@@ -560,7 +560,7 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
                         .filter((slug) => !missing.includes(slug))
                         .map((slug) => (
                           <th key={slug} className={`${columnClass} py-4`}>
-                            <div className="aspect-square w-full animate-pulse rounded-2xl bg-gray-100" />
+                            <div className="aspect-saree w-full animate-pulse rounded-2xl bg-gray-100" />
                             <div className="mt-3 h-3 w-1/2 animate-pulse rounded bg-gray-100" />
                             <div className="mt-2 h-4 w-full animate-pulse rounded bg-gray-100" />
                           </th>
@@ -571,7 +571,7 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
                       <button
                         type="button"
                         onClick={() => setShowAddModal(true)}
-                        className="group flex aspect-square w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#e7cad1] p-4 text-center text-[#8a1538] transition hover:border-[#8a1538] hover:bg-[#fbeff2]"
+                        className="group flex aspect-saree w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#e7cad1] p-4 text-center text-[#8a1538] transition hover:border-[#8a1538] hover:bg-[#fbeff2]"
                       >
                         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#fbeff2] text-2xl transition group-hover:scale-110 group-hover:bg-white">
                           <FiPlus />

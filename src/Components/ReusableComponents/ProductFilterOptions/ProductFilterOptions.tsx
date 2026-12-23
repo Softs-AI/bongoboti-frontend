@@ -7,7 +7,7 @@ import {
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { FiCheck, FiChevronDown, FiSearch, FiSliders, FiX } from "react-icons/fi";
+import { FiCheck, FiChevronDown, FiSearch, FiX } from "react-icons/fi";
 
 interface Props {
   pageType: string;
@@ -135,52 +135,25 @@ const ProductFilterOptions = ({
   }
 
   return (
-    <div className="w-full">
-      <div className="flex flex-wrap items-center gap-2 border-y border-[#ecdfe2] py-3">
-        <span className="mr-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-gray-500">
-          <FiSliders className="h-3.5 w-3.5" aria-hidden />
-          Filter by
-        </span>
-
-        {groups.map((group) => (
-          <FilterPopover
-            key={group.key}
-            group={group}
-            selected={values[group.key]}
-            selectedLabel={labelFor(group.key, values[group.key])}
-            onToggle={(value) => toggle(group.key, value)}
-          />
-        ))}
-
-        {active.length ? (
-          <button
-            type="button"
-            onClick={clearAll}
-            className="ml-auto text-xs font-semibold uppercase tracking-[0.16em] text-gray-500 underline-offset-4 transition hover:text-primary hover:underline"
-          >
-            Clear all
-          </button>
-        ) : null}
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      {groups.map((group) => (
+        <FilterPopover
+          key={group.key}
+          group={group}
+          selected={values[group.key]}
+          selectedLabel={labelFor(group.key, values[group.key])}
+          onToggle={(value) => toggle(group.key, value)}
+        />
+      ))}
 
       {active.length ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {active.map(({ group, value }) => (
-            <button
-              key={group.key}
-              type="button"
-              onClick={() => setFilter(group.key, "")}
-              aria-label={`Remove ${group.label}: ${labelFor(group.key, value)}`}
-              className="group inline-flex items-center gap-2 rounded-full bg-[#f6ecee] py-1.5 pl-3.5 pr-2 text-xs text-[#6b1030] transition hover:bg-[#efdde2]"
-            >
-              <span className="text-[#6b1030]/60">{group.label}:</span>
-              <span className="font-semibold">{labelFor(group.key, value)}</span>
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/70 transition group-hover:bg-white">
-                <FiX className="h-3 w-3" />
-              </span>
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={clearAll}
+          className="h-10 px-2 text-sm font-medium text-[#8a1538] underline-offset-4 hover:underline"
+        >
+          Clear all
+        </button>
       ) : null}
     </div>
   );
@@ -193,8 +166,8 @@ export default ProductFilterOptions;
 const chipClass = (on: boolean) =>
   `inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[13px] transition ${
     on
-      ? "border-[#200f13] bg-[#200f13] font-medium text-white"
-      : "border-gray-200 bg-white text-gray-700 hover:border-gray-900"
+      ? "border-[#8a1538] bg-[#8a1538] font-medium text-white"
+      : "border-[#ecd9de] bg-white text-gray-700 hover:border-[#8a1538]"
   }`;
 
 /** One filter pill and its drop-down panel (bar variant). */
@@ -245,33 +218,51 @@ const FilterPopover = ({
 
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
-        aria-haspopup="true"
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className={`flex h-10 items-center gap-2 rounded-full border px-4 text-[13px] transition ${
+      <div
+        className={`flex h-10 items-center rounded-full text-sm transition-colors ${
           selected
-            ? "border-[#200f13] bg-[#200f13] text-white"
+            ? "bg-[#8a1538] text-white"
             : open
-              ? "border-gray-900 bg-white text-gray-900"
-              : "border-gray-200 bg-white text-gray-700 hover:border-gray-900"
+              ? "bg-[#f3dfe4] text-[#6b1030]"
+              : "bg-[#fbf4f5] text-[#200f13] hover:bg-[#f3dfe4]"
         }`}
       >
-        <span className="font-medium">{group.label}</span>
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={open}
+          aria-label={selected ? `${group.label}: ${selectedLabel}` : undefined}
+          onClick={() => setOpen((o) => !o)}
+          className={`flex h-full items-center gap-1.5 rounded-full pl-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] ${
+            selected ? "pr-1.5" : "pr-3"
+          }`}
+        >
+          <span className="max-w-[160px] truncate">
+            {selected ? selectedLabel : group.label}
+          </span>
+          {selected ? null : (
+            <FiChevronDown
+              aria-hidden
+              className={`h-4 w-4 text-[#8a1538] transition-transform ${open ? "rotate-180" : ""}`}
+            />
+          )}
+        </button>
         {selected ? (
-          <span className="max-w-[140px] truncate text-white/75">· {selectedLabel}</span>
+          <button
+            type="button"
+            onClick={() => pick(selected)}
+            aria-label={`Remove ${group.label}: ${selectedLabel}`}
+            className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
+            <FiX className="h-4 w-4" aria-hidden />
+          </button>
         ) : null}
-        <FiChevronDown
-          aria-hidden
-          className={`h-4 w-4 opacity-70 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
+      </div>
 
       {open ? (
-        <div className="absolute left-0 top-full z-40 mt-2 w-[300px] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_24px_50px_-20px_rgba(32,15,19,0.4)]">
+        <div className="absolute left-0 top-full z-40 mt-2 w-[300px] overflow-hidden rounded-2xl border border-[#f0dfe3] lg:left-auto lg:right-0 bg-white shadow-[0_24px_50px_-20px_rgba(32,15,19,0.4)]">
           <div className="flex items-center justify-between px-4 pb-2 pt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-400">
+            <p className="text-sm font-semibold text-[#200f13]">
               {group.label}
             </p>
             {selected ? (
@@ -288,7 +279,7 @@ const FilterPopover = ({
           {isLong ? (
             <>
               <div className="px-4 pb-2">
-                <div className="flex h-10 items-center gap-2 rounded-xl bg-[#f7f1ef] px-3">
+                <div className="flex h-10 items-center gap-2 rounded-xl bg-[#fbf4f5] px-3">
                   <FiSearch className="h-4 w-4 text-gray-400" aria-hidden />
                   <input
                     autoFocus

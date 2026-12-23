@@ -174,7 +174,7 @@ const WishlistCard = ({
   return (
     <li className="group !mb-0 flex flex-col">
       <div className="relative overflow-hidden rounded-2xl bg-[#f6ecee]">
-        <Link href={href} className="relative block aspect-[3/4]">
+        <Link href={href} className="relative block aspect-saree">
           <Image
             src={generateProductImage(product?.mainImageUrl)}
             alt={product?.name}

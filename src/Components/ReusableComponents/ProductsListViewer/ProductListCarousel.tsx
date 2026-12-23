@@ -208,9 +208,9 @@ const ProductsListCarousel = ({ productList, loading, accessToken }: Props) => {
                             ref={(el) => (productImgRefs.current[idx] = el)}
                             src={generateProductImage(product.mainImageUrl)}
                             alt={product.name}
-                            width={100}
-                            height={100}
-                            className="h-44 w-full transform rounded-t-lg transition-all duration-700 ease-in-out hover:scale-110 md:h-56"
+                            width={400}
+                            height={600}
+                            className="aspect-saree h-auto w-full transform rounded-t-lg object-cover transition-all duration-700 ease-in-out hover:scale-110"
                           />
 
                           <div className="seasonal-badge-wrap absolute right-0 top-0">
@@ -299,7 +299,7 @@ const ProductsListCarousel = ({ productList, loading, accessToken }: Props) => {
                             Add to Cart
                           </button>
                           <button
-                            className="buy-now-btn mt-4 flex w-full items-center justify-center gap-1.5 rounded-br-md py-2 text-xs font-semibold text-white"
+                            className="buy-now-btn mt-4 flex w-full items-center justify-center gap-1.5 rounded-br-md py-2 text-sm font-bold text-white"
                             style={buyNowDelayStyle(product._id)}
                             onClick={(e) => {
                               e.stopPropagation();

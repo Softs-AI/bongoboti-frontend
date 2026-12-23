@@ -7,7 +7,6 @@ import { BASE_URL } from "@/environment/environment";
 import { ROUTES } from "@/Routes";
 import { SingleBrand } from "@/services/bannerBrandCategoryServices";
 import { ProductListType, SingleProductOfList } from "@/Types/productTypes";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   useCallback,
@@ -25,8 +24,8 @@ import ProductFilterOptions from "../ReusableComponents/ProductFilterOptions/Pro
 import { EmptyProductCollection } from "../ReusableComponents/ProductsListViewer/EmptyProductCollection";
 import ProductsListViewer from "../ReusableComponents/ProductsListViewer/ProductsListViewer";
 import ListingDescription from "./ListingDescription";
+import ListingHeader from "./ListingHeader";
 import { Option } from "../utils/filterOptionData";
-import { generateProductImage } from "../utils/GenerateProductImage";
 interface Props {
   accessToken: string;
   data: ProductListType;
@@ -301,11 +300,26 @@ const ProductsPage = ({
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
 
-  const allType = {
-    value: "",
-    label: "All",
-    image: " ",
-  };
+  /** The products page names itself after its filters: "Eid Silk Sarees". */
+  const filterWords = [occasion, fabric].filter(Boolean).join(" ");
+  const pageHeading =
+    heading ||
+    (pageType !== "products"
+      ? originName || ""
+      : filterWords
+        ? `${filterWords} Sarees`
+        : category
+          ? categoriesList?.find((c) => c.value === category)?.label ||
+            humanizeSlug(category)
+          : brand
+            ? `${brandsList?.find((b) => b.value === brand)?.label || humanizeSlug(brand)} Sarees`
+            : productType
+              ? humanizeSlug(productType)
+              : "All Sarees");
+  const total = Number(data?.count) || 0;
+  const headerPhotos = Array.from(
+    new Set((data?.results ?? []).map((p) => p.mainImageUrl).filter(Boolean)),
+  ).slice(0, 6);
 
   const breadcrumbItems: BreadcrumbItem[] = useMemo(() => {
     const items: BreadcrumbItem[] = [{ label: "Home", href: ROUTES.HOME }];
@@ -368,14 +382,20 @@ const ProductsPage = ({
 
   return (
     <div>
-      <div className="flex flex-col gap-4">
-        <div className="hidden md:block">
-          <Breadcrumbs items={breadcrumbItems} className="my-2" />
-        </div>
-        {heading ? (
-          <h1 className="m-0 text-xl font-semibold text-gray-900 md:text-2xl">
-            {heading}
-          </h1>
+      <div className="flex flex-col gap-4 md:pt-2">
+        {/* The main products page is one step from home; no trail needed. */}
+        {pageType !== "products" ? (
+          <div className="hidden md:block">
+            <Breadcrumbs items={breadcrumbItems} className="mt-2" />
+          </div>
+        ) : null}
+        {pageHeading ? (
+          <ListingHeader
+            title={pageHeading}
+            total={total}
+            photos={headerPhotos}
+            banner={banner}
+          />
         ) : null}
         <div className="hidden md:block">
           <ProductFilterOptions
@@ -386,41 +406,34 @@ const ProductsPage = ({
         </div>
 
         <div className="w-full">
-          {banner ? (
-            <Image
-              src={generateProductImage(banner)}
-              alt={`${pageType === "brand" ? brandName : pageType === "category" ? categoryName : "product banner"}`}
-              height={100}
-              width={100}
-              className="mb-2 max-h-[200px] w-full"
-            />
-          ) : (
-            ""
-          )}
-          <div className="mb-1 flex w-full items-center justify-between gap-6 md:hidden">
+          <div className="mb-3 flex w-full items-center gap-2 md:hidden">
             <button
               onClick={() => setOpenFilterSlider(true)}
-              className="flex items-center gap-1 whitespace-nowrap rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#8a1538] px-4 text-sm font-semibold text-white transition-colors max-[359px]:px-3 hover:bg-[#6b1030] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a1538] focus-visible:ring-offset-2"
             >
               <IoIosFunnel size={18} />
               Filters
             </button>
-            <div className="flex w-full items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
               <CustomDropdown
-                options={brandsList?.length ? [allType, ...brandsList] : []}
+                options={brandsList?.length
+                    ? [{ value: "", label: "All brands" }, ...brandsList]
+                    : []}
                 selectedValue={brand ? brand : ""}
                 onSelect={handleChangeBrand}
                 width="130px"
-                placeholder="select brand"
+                placeholder="Brand"
               />
               <CustomDropdown
                 options={
-                  categoriesList?.length ? [allType, ...categoriesList] : []
+                  categoriesList?.length
+                    ? [{ value: "", label: "All categories" }, ...categoriesList]
+                    : []
                 }
                 selectedValue={category ? category : ""}
                 onSelect={handleChangeCategory}
                 width="130px"
-                placeholder="select category"
+                placeholder="Category"
               />
             </div>
           </div>
