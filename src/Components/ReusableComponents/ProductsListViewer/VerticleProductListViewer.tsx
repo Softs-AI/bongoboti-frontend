@@ -1,6 +1,5 @@
 "use client";
 import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
-import { FiZap } from "react-icons/fi";
 import OfferPrice from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
@@ -213,7 +212,7 @@ const VerticalProductListViewer = ({
                     href={ROUTES.PRODUCTS.VIEW(product?.slug)}
                     className="group block"
                   >
-                    <div className="seasonal-card seasonal-card-sm relative flex w-full gap-3 rounded-2xl border border-[#eddadf] bg-white p-2 transition hover:border-[#da8da0] hover:shadow-[0_10px_24px_-14px_rgba(107, 16, 48,0.45)]">
+                    <div className="seasonal-card seasonal-card-sm relative flex w-full gap-3 rounded-2xl border border-[#eddadf] bg-white p-2 transition hover:border-[#da8da0] hover:shadow-[0_10px_24px_-14px_rgba(107,16,48,0.45)]">
                       <div className="relative aspect-square w-[34%] max-w-[120px] shrink-0 overflow-hidden rounded-xl bg-[#faf5f6]">
                         <Image
                           src={generateProductImage(product?.mainImageUrl)}
@@ -245,7 +244,7 @@ const VerticalProductListViewer = ({
                           />
                           <button
                             type="button"
-                            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-red-50 hover:text-red-500"
+                            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-[#faf3f5] hover:text-[#8a1538]"
                             onClick={(e) => {
                               e.stopPropagation();
                               e.preventDefault();
@@ -254,7 +253,7 @@ const VerticalProductListViewer = ({
                             aria-label="addToWishlistButton"
                           >
                             {isProductInWishlist ? (
-                              <AiFillHeart className="text-lg text-red-500" />
+                              <AiFillHeart className="text-lg text-[#8a1538]" />
                             ) : (
                               <AiOutlineHeart className="text-lg" />
                             )}
@@ -264,7 +263,8 @@ const VerticalProductListViewer = ({
                           <button
                             type="button"
                             title="Add to cart"
-                            className="flex h-8 w-9 shrink-0 items-center justify-center rounded-lg border border-[#da8da0] text-[#6b1030] transition hover:border-[#8a1538] hover:bg-[#faf3f5] disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300"
+                            style={buyNowDelayStyle(product._id)}
+                            className="cart-beat-btn flex h-8 w-9 shrink-0 items-center justify-center rounded-md border border-[#d9b26a] bg-[#fdf6e8] text-[#6b1030] transition-colors hover:bg-[#f8ead0] disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300"
                             onClick={(e) => {
                               e.stopPropagation();
                               e.preventDefault();
@@ -280,7 +280,7 @@ const VerticalProductListViewer = ({
                           </button>
                           <button
                             type="button"
-                            className="buy-now-btn flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed"
+                            className="buy-now-btn flex h-8 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-semibold text-white active:scale-[0.98] disabled:cursor-not-allowed"
                             style={buyNowDelayStyle(product._id)}
                             aria-label="buyNowButton"
                             disabled={!canBuy}
@@ -292,7 +292,6 @@ const VerticalProductListViewer = ({
                               setShowModal(true);
                             }}
                           >
-                            <FiZap className="h-3.5 w-3.5 shrink-0" aria-hidden />
                             {!canBuy ? "Sold out" : product.isPreOrder ? "Pre-Order" : "Buy Now"}
                           </button>
                         </div>

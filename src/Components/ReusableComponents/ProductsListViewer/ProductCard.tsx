@@ -1,9 +1,9 @@
 "use client";
 import { buyNowDelayStyle } from "@/Components/utils/buyNowButton";
-import { FiZap } from "react-icons/fi";
-import OfferPrice, { OfferTag } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
+import OfferPrice from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { discountPercentage } from "@/Components/utils/PriceCalculator";
+import { displayFont } from "@/utils/displayFont";
 import { ROUTES } from "@/Routes";
 import { SingleProductOfList } from "@/Types/productTypes";
 import Image from "next/image";
@@ -52,9 +52,9 @@ const ProductCard = ({
 
   return (
     <Link href={ROUTES.PRODUCTS.VIEW(product?.slug)} className="group block h-full">
-      <div className="seasonal-card relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#eddadf] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#da8da0] hover:shadow-[0_12px_28px_-14px_rgba(107, 16, 48,0.45)]">
+      <div className="seasonal-card relative flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-[0_1px_2px_rgba(70,20,35,0.07),0_10px_24px_-16px_rgba(70,20,35,0.3)] transition-shadow duration-300 hover:shadow-[0_2px_4px_rgba(70,20,35,0.08),0_22px_38px_-18px_rgba(70,20,35,0.5)]">
         {/* image */}
-        <div className="relative aspect-square overflow-hidden bg-[#faf5f6]">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#f5ebe6]">
           <Image
             ref={imageRef}
             src={
@@ -64,7 +64,7 @@ const ProductCard = ({
             }
             alt={product.name}
             width={400}
-            height={400}
+            height={500}
             priority={priority}
             loading={priority ? undefined : "lazy"}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
@@ -76,7 +76,7 @@ const ProductCard = ({
           {/* Top-right: the seasonal theme decorates this badge in place. */}
           {percentOff > 0 ? (
             <span className="seasonal-badge-wrap absolute right-2 top-2 z-[1]">
-              <span className="seasonal-badge relative block rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm md:text-xs">
+              <span className="seasonal-badge relative block rounded bg-[#6b1030] px-1.5 py-0.5 text-[11px] font-semibold text-white md:text-xs">
                 -{percentOff}%
               </span>
             </span>
@@ -91,16 +91,25 @@ const ProductCard = ({
               Pre-order
             </span>
           ) : null}
+
+          {finalPrice !== product.discountPrice ? (
+            <div className="offer-paar">
+              <span className="offer-paar__buta" aria-hidden />
+              <span
+                className={`${displayFont.className} zari-text truncate text-sm font-semibold md:text-[15px]`}
+              >
+                {offerLabel}
+              </span>
+              <span className="offer-paar__buta" aria-hidden />
+            </div>
+          ) : null}
         </div>
 
         {/* body */}
-        <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-2.5 md:px-3 md:pb-3">
-          {finalPrice !== product.discountPrice ? (
-            <div className="mb-1 flex">
-              <OfferTag label={offerLabel} size="sm" className="max-w-full truncate" />
-            </div>
-          ) : null}
-          <h3 className="line-clamp-2 min-h-[2.5rem] text-[13px] font-medium leading-5 text-gray-800 transition group-hover:text-[#6b1030] md:text-sm">
+        <div className="flex flex-1 flex-col px-2.5 pb-2.5 pt-3 md:px-3.5 md:pb-3.5">
+          <h3
+            className={`${displayFont.className} line-clamp-2 min-h-[2.75rem] text-[15px] font-semibold leading-[1.375rem] text-[#200f13] transition-colors group-hover:text-[#8a1538] md:text-base md:leading-[1.375rem]`}
+          >
             {product?.name}
           </h3>
 
@@ -108,18 +117,18 @@ const ProductCard = ({
             <OfferPrice
               price={product.price}
               discountPrice={product.discountPrice}
-              className="text-base font-bold text-gray-900 md:text-lg"
+              className="text-lg font-bold text-[#7a1232] md:text-xl"
               strikeClassName="ml-1 text-xs font-normal text-gray-400 line-through"
             />
             <button
               type="button"
               aria-label={isInWishlist ? "In wishlist" : "Add to wishlist"}
               title={isInWishlist ? "In wishlist" : "Add to wishlist"}
-              className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-red-50 hover:text-red-500"
+              className="-mr-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-500 transition hover:bg-[#faf3f5] hover:text-[#8a1538]"
               onClick={(e) => stop(e, onWishlist)}
             >
               {isInWishlist ? (
-                <AiFillHeart className="text-xl text-red-500" />
+                <AiFillHeart className="text-xl text-[#8a1538]" />
               ) : (
                 <AiOutlineHeart className="text-xl" />
               )}
@@ -131,7 +140,8 @@ const ProductCard = ({
               type="button"
               aria-label="addToCartButton"
               title="Add to cart"
-              className="flex h-9 w-10 shrink-0 items-center justify-center rounded-lg border border-[#da8da0] text-[#6b1030] transition hover:border-[#8a1538] hover:bg-[#faf3f5] disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300 disabled:hover:bg-white"
+              style={buyNowDelayStyle(product._id)}
+              className="cart-beat-btn flex h-10 w-11 shrink-0 items-center justify-center rounded-md border border-[#d9b26a] bg-[#fdf6e8] text-[#6b1030] transition-colors hover:bg-[#f8ead0] disabled:bg-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300 disabled:hover:bg-white"
               onClick={(e) => stop(e, onAddToCart)}
               disabled={!canBuy}
             >
@@ -140,12 +150,11 @@ const ProductCard = ({
             <button
               type="button"
               aria-label="buyNowButton"
-              className="buy-now-btn flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed md:text-sm"
+              className="buy-now-btn flex h-10 flex-1 items-center justify-center rounded-md text-[13px] font-semibold text-white disabled:cursor-not-allowed md:text-sm"
               style={buyNowDelayStyle(product._id)}
               onClick={(e) => stop(e, onBuyNow)}
               disabled={!canBuy}
             >
-              <FiZap className="h-3.5 w-3.5 shrink-0" aria-hidden />
               {!canBuy ? "Sold out" : product.isPreOrder ? "Pre-Order" : "Buy Now"}
             </button>
           </div>

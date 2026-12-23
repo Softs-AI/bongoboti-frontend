@@ -738,9 +738,9 @@ export default ProductDetailsWithCartAndOtherIcons;
 /** Outlined companion to Buy now. */
 const cartBtn =
   "flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-[#200f13] bg-white px-4 text-sm font-semibold text-[#200f13] transition hover:bg-[#200f13] hover:text-white active:scale-[0.98] disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-white disabled:text-gray-400";
-/** The animated call to action; the shine, glow and icon wiggle live in globals.css (.buy-now-btn). */
+/** The main call to action; its colour and hover light live in globals.css (.buy-now-btn). */
 const buyNowBtn =
-  "buy-now-btn flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold uppercase tracking-[0.12em] text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed";
+  "buy-now-btn flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-white active:scale-[0.98] disabled:cursor-not-allowed";
 const chipClass =
   "inline-flex items-center gap-1.5 rounded-full border border-[#ecdfe2] bg-white px-3 py-1.5 text-xs";
 const chipLinkClass =

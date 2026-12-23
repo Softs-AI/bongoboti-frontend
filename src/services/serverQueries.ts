@@ -10,6 +10,7 @@ import { RelatedProductListType } from "@/Types/productTypes";
 import { UserHeaderResponse } from "@/Types/userTypes";
 import { SingleWishlistItem, WishlistResult } from "@/Types/wishlistTypes";
 import { cookies } from "next/headers";
+import type { GetActiveOffersResponse } from "@/services/activeOfferServices";
 import { SingleBanner } from "@/services/bannerServices";
 import { SingleBlogDetails } from "@/services/blogServices";
 import { cache } from "react";
@@ -101,6 +102,14 @@ export const getNavbarOffersServer = cache(async (): Promise<NavbarOffer[]> => {
   );
   return data?.results ?? [];
 });
+
+/**
+ * Offers running now, so the first HTML already carries offer prices. Kept for
+ * a minute only; the browser re-checks on load (see useActiveOffers).
+ */
+export const getActiveOffersServer = cache(() =>
+  fetchJson<GetActiveOffersResponse>("/settings/active-offers", 60),
+);
 
 export const getHomePageReviewsServer = cache(
   async (): Promise<SingleReview[]> => {

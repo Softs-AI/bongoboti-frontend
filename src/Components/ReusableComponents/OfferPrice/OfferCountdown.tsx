@@ -3,9 +3,9 @@ import { useCountdown } from "@/hooks/useCountdown";
 import { useOfferTimeline } from "@/hooks/useActiveOffers";
 import { OfferTimelineEntry } from "@/utils/offerPricing";
 import { useEffect, useState } from "react";
-import { BsLightningChargeFill } from "react-icons/bs";
+import { displayFont } from "@/utils/displayFont";
 import Link from "next/link";
-import { FiArrowRight, FiClock, FiX } from "react-icons/fi";
+import { FiClock, FiX } from "react-icons/fi";
 
 const TYPE_PRIORITY: OfferTimelineEntry["type"][] = [
   "flatDiscount",
@@ -35,12 +35,12 @@ const pickEntry = (
 
 const taka = (amount = 0) => `৳${amount}`;
 
-/** "11.11 Mega Sale · 10% OFF on everything" and the like. */
+/** "11.11 Mega Sale" + "10% off everything" and the like. */
 const describeOffer = (entry: OfferTimelineEntry) => {
   const off =
     entry.discountType === "PERCENT"
-      ? `${entry.value}% OFF`
-      : `${taka(entry.value)} OFF`;
+      ? `${entry.value}% off`
+      : `${taka(entry.value)} off`;
   const overMin = entry.minCartAmount
     ? `orders over ${taka(entry.minCartAmount)}`
     : "every order";
@@ -49,12 +49,12 @@ const describeOffer = (entry: OfferTimelineEntry) => {
       title: entry.label || "Flash Sale",
       detail:
         entry.discountType === "PERCENT"
-          ? `${off} on everything`
-          : `${off} on every item`,
+          ? `${off} everything`
+          : `${off} every item`,
     };
   }
   if (entry.type === "cartDiscount") {
-    return { title: entry.label || "Extra Discount", detail: `${off} on ${overMin}` };
+    return { title: entry.label || "Extra Discount", detail: `${off} ${overMin}` };
   }
   return { title: entry.label || "Free Delivery", detail: `Free delivery on ${overMin}` };
 };
@@ -74,18 +74,14 @@ const formatMoment = (iso: string) =>
 const pad = (value: number) => String(value).padStart(2, "0");
 
 /** One "05h" unit. The number re-mounts on change to play its tick. */
-const TimeBox = ({ value, unit, live }: { value: number; unit: string; live: boolean }) => (
-  <span className="inline-flex items-baseline gap-[2px]">
-    <span
-      className={`inline-flex h-6 min-w-[1.6rem] items-center justify-center overflow-hidden rounded-md px-1 text-[13px] font-extrabold tabular-nums shadow-sm md:h-7 md:min-w-[2rem] md:text-sm ${
-        live ? "bg-white text-red-700" : "bg-white/10 text-white ring-1 ring-inset ring-white/15"
-      }`}
-    >
+const TimeUnit = ({ value, unit }: { value: number; unit: string }) => (
+  <span className="inline-flex items-baseline">
+    <span className="inline-block min-w-[2ch] text-right text-sm font-semibold tabular-nums text-white md:text-[15px]">
       <span key={value} className="countdown-digit">
         {pad(value)}
       </span>
     </span>
-    <span className={`text-[10px] font-semibold ${live ? "text-white/85" : "text-white/60"}`}>{unit}</span>
+    <span className="ml-px text-xs text-[#e9cdb0]">{unit}</span>
   </span>
 );
 
@@ -128,63 +124,46 @@ export const OfferCountdownBar = () => {
     <div
       role="region"
       aria-label={`${title} countdown`}
-      className={`relative overflow-hidden text-white ${
-        isLive
-          ? "offer-bar-live bg-gradient-to-r from-red-700 via-red-600 to-rose-600"
-          : "bg-[#2c1118]"
-      }`}
+      className={`offer-bar relative text-white ${isLive ? "bg-[#5f0e27]" : "bg-[#2c1118]"}`}
     >
-      <div className="container relative mx-auto flex flex-col items-center justify-center gap-1.5 px-8 py-2 md:flex-row md:flex-nowrap md:gap-x-5 md:px-9">
-        <p className="flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap text-xs md:text-sm">
+      <div className="mx-auto flex max-w-screen-xl flex-col items-center justify-center gap-x-7 px-11 pb-[11px] pt-1.5 md:flex-row md:items-baseline md:pt-1">
+        <p className="flex min-w-0 max-w-full items-baseline gap-2 whitespace-nowrap md:gap-2.5">
           <span
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
-              isLive ? "bg-white/20 text-white ring-1 ring-inset ring-white/30" : "bg-white/10 text-[#e6c4cc]"
-            }`}
+            className={`${displayFont.className} truncate text-[15px] font-semibold md:text-[17px]`}
           >
-            {isLive ? (
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-300 opacity-90" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-yellow-300" />
-              </span>
-            ) : (
-              <BsLightningChargeFill aria-hidden />
-            )}
-            {isLive ? "Live" : "Soon"}
+            {title}
           </span>
-          <span className="truncate">
-            <span className="font-extrabold">{title}</span>
-            <span className={isLive ? "font-semibold text-yellow-200" : "text-[#e6c4cc]"}> · {detail}</span>
-          </span>
+          <span className="shrink-0 text-[13px] text-[#f3d9a4] md:text-sm">{detail}</span>
         </p>
 
-        <div className="flex shrink-0 flex-nowrap items-center gap-x-2.5 whitespace-nowrap md:gap-x-5">
-        <div className="flex items-center gap-2" title={`${isLive ? "Ends" : "Starts"} ${formatMoment(target)}`}>
-          {finalHours ? (
-            <span className="animate-pulse rounded-full bg-yellow-300 px-2 py-0.5 max-[380px]:hidden text-[10px] font-extrabold uppercase tracking-wide text-red-800">
-              <span className="md:hidden">Hurry</span>
-              <span className="max-md:hidden">Final hours</span>
-            </span>
-          ) : (
-            <span className={`text-[11px] font-semibold uppercase tracking-wide max-[380px]:hidden ${isLive ? "text-white/85" : "text-white/60"}`}>
-              {isLive ? "Ends in" : "Starts in"}
-            </span>
-          )}
-          <div className="flex items-center gap-1" aria-live="off">
-            {days > 0 && <TimeBox value={days} unit="d" live={isLive} />}
-            <TimeBox value={hours} unit="h" live={isLive} />
-            <TimeBox value={minutes} unit="m" live={isLive} />
-            <TimeBox value={seconds} unit="s" live={isLive} />
-          </div>
-        </div>
-
-        {isLive ? (
-          <Link
-            href="/offers"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-yellow-300 px-2.5 py-1 text-xs md:px-3 font-extrabold text-red-800 shadow-sm transition hover:bg-yellow-200 md:text-[13px]"
+        <div className="flex shrink-0 items-baseline gap-x-4 whitespace-nowrap md:gap-x-7">
+          <div
+            className="flex items-baseline gap-2"
+            title={`${isLive ? "Ends" : "Starts"} ${formatMoment(target)}`}
           >
-            Shop now <FiArrowRight aria-hidden />
-          </Link>
-        ) : null}
+            <span
+              className={`text-[13px] max-[359px]:hidden ${finalHours ? "font-semibold text-[#f3d9a4]" : "text-white/80"}`}
+            >
+              {finalHours ? "Final hours" : isLive ? "Ends in" : "Starts in"}
+            </span>
+            <span className="flex items-baseline gap-1.5" role="timer" aria-live="off">
+              {days > 0 && <TimeUnit value={days} unit="d" />}
+              <TimeUnit value={hours} unit="h" />
+              <TimeUnit value={minutes} unit="m" />
+              <TimeUnit value={seconds} unit="s" />
+            </span>
+          </div>
+
+          {isLive ? (
+            <Link
+              href="/offers"
+              className="group py-1.5 text-[13px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4] md:text-sm"
+            >
+              <span className="border-b border-[#d9b26a] pb-0.5 transition-colors group-hover:border-white">
+                Shop now
+              </span>
+            </Link>
+          ) : null}
         </div>
       </div>
 
@@ -199,9 +178,9 @@ export const OfferCountdownBar = () => {
           }
           setIsDismissed(true);
         }}
-        className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-white/70 transition hover:bg-white/15 hover:text-white"
+        className="absolute right-1 top-[calc(50%-3px)] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-white/75 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4] md:right-3"
       >
-        <FiX />
+        <FiX aria-hidden />
       </button>
     </div>
   );
@@ -230,10 +209,10 @@ export const FlatOfferCountdownChip = ({ short = false }: { short?: boolean }) =
   return (
     <div
       className={`inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2.5 py-1 text-xs ${
-        isLive ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"
+        isLive ? "bg-[#f8ead0] text-[#6b1030]" : "bg-amber-50 text-amber-800"
       }`}
     >
-      <FiClock className={isLive ? "animate-pulse" : ""} aria-hidden />
+      <FiClock aria-hidden />
       <span className="font-semibold">
         {short
           ? isLive
@@ -243,7 +222,8 @@ export const FlatOfferCountdownChip = ({ short = false }: { short?: boolean }) =
             ? `${title} ends in`
             : `${title} starts in`}
       </span>
-      <span className="font-bold tabular-nums">
+      {/* The seconds move on between the server render and hydration. */}
+      <span className="font-bold tabular-nums" suppressHydrationWarning>
         {time}
       </span>
       {!isLive && !short && <span className="opacity-80">· {detail}</span>}

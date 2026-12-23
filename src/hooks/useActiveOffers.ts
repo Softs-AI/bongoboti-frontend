@@ -1,23 +1,43 @@
 "use client";
-import { getActiveOffersApi } from "@/services/activeOfferServices";
+import {
+  getActiveOffersApi,
+  GetActiveOffersResponse,
+} from "@/services/activeOfferServices";
 import {
   computeOfferTotals,
   getFlatOfferUnitDiscount,
   NO_ACTIVE_OFFERS,
 } from "@/utils/offerPricing";
 import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext } from "react";
+
+/** Offers the server rendered this page with; provided by Providers. */
+export const ActiveOffersSeedContext =
+  createContext<GetActiveOffersResponse | null>(null);
+
+/**
+ * The one shared offers request. It starts from the server's copy, so the
+ * browser's first render shows the same prices as the HTML. Dating that copy 0
+ * marks it stale: it is re-checked as soon as the page loads.
+ */
+const useOffersQuery = () => {
+  const seed = useContext(ActiveOffersSeedContext);
+  const { api, getKey } = getActiveOffersApi();
+  return useQuery(getKey(), api, {
+    initialData: seed ?? undefined,
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000,
+    refetchInterval: 5 * 60 * 1000,
+    refetchOnWindowFocus: true,
+  });
+};
 
 /**
  * Offers running now. Every caller shares one cached request, refreshed
  * every few minutes so an offer that starts or ends mid-visit shows up.
  */
 export const useActiveOffers = () => {
-  const { api, getKey } = getActiveOffersApi();
-  const { data } = useQuery(getKey(), api, {
-    staleTime: 60 * 1000,
-    refetchInterval: 5 * 60 * 1000,
-    refetchOnWindowFocus: true,
-  });
+  const { data } = useOffersQuery();
   return data?.result ?? NO_ACTIVE_OFFERS;
 };
 
@@ -27,12 +47,7 @@ export const useActiveOffers = () => {
  * `refetch` is for when a countdown reaches zero, so prices update at once.
  */
 export const useOfferTimeline = () => {
-  const { api, getKey } = getActiveOffersApi();
-  const { data, dataUpdatedAt, refetch } = useQuery(getKey(), api, {
-    staleTime: 60 * 1000,
-    refetchInterval: 5 * 60 * 1000,
-    refetchOnWindowFocus: true,
-  });
+  const { data, dataUpdatedAt, refetch } = useOffersQuery();
   const clockOffsetMs =
     data?.serverTime && dataUpdatedAt
       ? new Date(data.serverTime).getTime() - dataUpdatedAt

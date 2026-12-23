@@ -7,7 +7,11 @@ import LocalDataProvider from "@/Context/LocalDataProvider";
 import { IS_PRODUCTION } from "@/environment/environment";
 import Providers from "@/hooks/Providers";
 import { GetShopSettingsResponse } from "@/Types/public-types";
-import { getLayoutData, getUserScopedData } from "@/services/serverQueries";
+import {
+  getActiveOffersServer,
+  getLayoutData,
+  getUserScopedData,
+} from "@/services/serverQueries";
 import { getShopSettings } from "@/services/shopSettings";
 import GetCustomerTrackUTMSource from "@/utils/CustomerPlatformSourceTrack";
 import { contactFrom } from "@/utils/contactInfo";
@@ -120,11 +124,17 @@ export default async function RootLayout({
   // categories, brands, navbar offers, occasion and fabric filters) which are cached and shared
   // between visitors, and — for a signed-in visitor — their own header summary,
   // wishlist and cart, which are read with their cookie and never cached.
-  const [siteSettings, layoutData, userData]: [
+  const [siteSettings, layoutData, userData, activeOffers]: [
     GetShopSettingsResponse,
     Awaited<ReturnType<typeof getLayoutData>>,
     Awaited<ReturnType<typeof getUserScopedData>>,
-  ] = await Promise.all([getShopSettings(), getLayoutData(), getUserScopedData()]);
+    Awaited<ReturnType<typeof getActiveOffersServer>>,
+  ] = await Promise.all([
+    getShopSettings(),
+    getLayoutData(),
+    getUserScopedData(),
+    getActiveOffersServer(),
+  ]);
 
   const schemas = withContact(contactFrom(siteSettings?.result));
 
@@ -227,7 +237,7 @@ export default async function RootLayout({
           </noscript>
         )}
 
-        <Providers>
+        <Providers activeOffers={activeOffers}>
           <LocalDataProvider
             shopSettings={siteSettings.result}
             layoutData={layoutData}
