@@ -10,35 +10,6 @@ import { getList, getSarees } from "./getSarees";
 import OccasionPicker, { OccasionChoice } from "./OccasionPicker";
 import OrderJourney from "./OrderJourney";
 
-/** Titles for the attributes known today; any other is "Shop by <name>". */
-const TITLES: Record<string, string> = {
-  occasion: "What is the occasion?",
-  fabric: "Know your fabric",
-};
-const titleOf = ({ slug, name }: StoreAttribute) =>
-  TITLES[slug] ?? `Shop by ${name.toLowerCase()}`;
-
-/** The occasion that has a section of its own. */
-const BRIDAL = "wedding";
-
-/** Its photo stands beside the steps after ordering. */
-const JOURNEY_SAREE = "olive-gold-kanjivaram-saree-with-purple-border";
-
-/** The sarees whose photos show a fabric best. A fabric without one of these
- * uses its first saree. */
-const FABRIC_SAREES = [
-  "yellow-holud-banarasi-saree",
-  "blue-check-handloom-cotton-saree",
-  "peach-gold-katan-saree-with-red-border",
-  "red-sheer-muslin-saree",
-  "rust-orange-half-silk-saree-with-golden-anchal",
-  "white-black-star-georgette-saree",
-  "cream-leaf-print-linen-saree",
-  "mustard-khadi-cotton-saree-with-red-border",
-  "mint-zari-tissue-saree",
-  "pink-yellow-tie-dye-chiffon-saree",
-];
-
 const withSarees = (attribute: StoreAttribute) =>
   Promise.all(
     attribute.values.map(async (value) => ({
@@ -74,9 +45,9 @@ const pickerChoices = (loaded: Loaded): OccasionChoice[] => {
 
 /**
  * The homepage's showcases below "Top Selling", built from the attributes the
- * admin shows on the home page, in the admin's order. Fabrics are a wall of
- * photos; every other attribute gets a picker, and wedding sarees a row of
- * their own before it.
+ * admin shows on the home page, in the admin's order. The first one's first
+ * value gets a row of its own and the rest a picker; the second is a wall of
+ * photos; any further one gets a picker.
  */
 const HomeShowcases = async () => {
   const attributes = attributesFor(
@@ -90,18 +61,15 @@ const HomeShowcases = async () => {
     <>
       {attributes.map((attribute, index) => {
         const values = loaded[index];
-        const title = titleOf(attribute);
+        const title = `Shop by ${attribute.name.toLowerCase()}`;
 
-        if (attribute.slug === "fabric") {
+        if (index === 1) {
           return (
             <FabricSwatches
               key={attribute._id}
               title={title}
               fabrics={values.flatMap(({ value, href, sarees }) => {
-                const saree =
-                  sarees.find((s) => FABRIC_SAREES.includes(s.slug)) ??
-                  sarees[0];
-                const photo = value.imageUrl || saree?.mainImageUrl;
+                const photo = value.imageUrl || sarees[0]?.mainImageUrl;
                 return photo
                   ? {
                       _id: value._id,
@@ -116,32 +84,27 @@ const HomeShowcases = async () => {
           );
         }
 
-        const bridal = values.find(
-          ({ value, sarees }) => value.slug === BRIDAL && sarees.length >= 4,
-        );
+        const featured =
+          index === 0 && values[0]?.sarees.length >= 4 ? values[0] : undefined;
         return (
           <Fragment key={attribute._id}>
-            {bridal ? (
+            {featured ? (
               <BridalEdit
-                title="For the bride"
-                linkLabel="See wedding sarees"
-                sarees={bridal.sarees}
-                text={bridal.value.brief}
-                href={bridal.href}
+                title={featured.value.name}
+                linkLabel={`See ${featured.value.name} sarees`}
+                sarees={featured.sarees}
+                text={featured.value.brief}
+                href={featured.href}
               />
             ) : null}
             <OccasionPicker
               title={title}
-              occasions={pickerChoices(values.filter((v) => v !== bridal))}
+              occasions={pickerChoices(values.filter((v) => v !== featured))}
             />
           </Fragment>
         );
       })}
-      <OrderJourney
-        photo={
-          (all.find((s) => s.slug === JOURNEY_SAREE) ?? all[0])?.mainImageUrl
-        }
-      />
+      <OrderJourney photo={all[0]?.mainImageUrl} />
     </>
   );
 };

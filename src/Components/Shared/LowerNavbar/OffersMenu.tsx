@@ -10,7 +10,6 @@ import {
   MenuList,
   MenuPromo,
   rise,
-  categoryPhoto,
 } from "./menuParts";
 
 /** The navbar's "Offers" panel, shown while the admin has offers in the menu. */
@@ -55,7 +54,7 @@ const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="The new collection"
         text="Fresh handloom sarees, straight from the loom."
-        photo={categoryPhoto(categories, "katan")}
+        photo={categories?.filter((c) => c.imageUrl)[2]?.imageUrl}
         main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Browse categories", href: ROUTES.CATEGORIES }}
         onNavigate={onNavigate}

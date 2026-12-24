@@ -7,21 +7,7 @@ import SectionHeader from "./SectionHeader";
 import { SareePrice, ShowcaseSaree } from "./shared";
 
 /**
- * How much closer to draw a photo, and from which point, so that every bride
- * in the row is about the same size with her face at the same height. A photo
- * that is not listed is shown whole.
- */
-const FRAMING: Record<string, { scale: number; origin: string }> = {
-  "red-bridal-banarasi-saree-with-silver-zari": {
-    scale: 1.7,
-    origin: "48% 0%",
-  },
-  "peach-gold-katan-saree-with-red-border": { scale: 1.3, origin: "55% 100%" },
-  "red-orange-kanjivaram-style-silk-saree": { scale: 1.25, origin: "52% 100%" },
-};
-
-/**
- * One featured value, e.g. "For the bride": four tall portraits in one even
+ * One featured value: four tall portraits in one even
  * row. The admin decides which sarees these are.
  */
 const BridalEdit = ({
@@ -53,8 +39,6 @@ const BridalEdit = ({
 
       <ul className="m-0 mt-5 grid list-none grid-cols-2 gap-x-3 gap-y-7 p-0 sm:gap-x-5 lg:mt-8 lg:grid-cols-4 lg:gap-x-6 xl:gap-x-8">
         {sarees.slice(0, 4).map((saree) => {
-          const framing = FRAMING[saree.slug];
-          const scale = framing?.scale ?? 1;
           return (
             <li key={saree._id} className="m-0">
               <Link
@@ -67,15 +51,7 @@ const BridalEdit = ({
                       src={generateProductImage(saree.mainImageUrl)}
                       alt=""
                       fill
-                      sizes={`(min-width: 1024px) ${Math.round(
-                        23 * scale,
-                      )}vw, ${Math.round(48 * scale)}vw`}
-                      style={
-                        framing && {
-                          transform: `scale(${scale})`,
-                          transformOrigin: framing.origin,
-                        }
-                      }
+                      sizes="(min-width: 1024px) 23vw, 48vw"
                       className="object-cover"
                     />
                   </span>

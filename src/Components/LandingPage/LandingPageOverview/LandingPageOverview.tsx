@@ -147,7 +147,7 @@ const LandingPageOverview = ({
       <NewCollectionShowcase items={newCollection} />
       <FilmBanner
         film="saree-hero-*-v1"
-        alt="A bride in a white and red laal par silk saree with gold jewellery"
+        alt="A bride in a white and red saree with gold jewellery"
         title="Every weave, up close"
         link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
         frameClass="sm:aspect-video lg:aspect-[8/3]"

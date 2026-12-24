@@ -10,7 +10,6 @@ import {
   MenuHeading,
   MenuList,
   MenuPromo,
-  categoryPhoto,
   rise,
   valueFolds,
 } from "./menuParts";
@@ -65,7 +64,7 @@ const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
 
       <MenuPromo
         title="The new collection"
-        photo={categoryPhoto(categories, "tissue")}
+        photo={categories?.filter((c) => c.imageUrl)[3]?.imageUrl}
         text="Fresh handloom sarees, straight from the loom."
         main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Combo deals", href: "/combo" }}
