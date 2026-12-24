@@ -183,7 +183,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
         {/* The deck */}
         <div>
           <div
-            className={`relative mx-auto aspect-[3/4] w-[min(72vw,300px)] touch-pan-y select-none md:w-[340px] lg:w-[360px] ${
+            className={`relative mx-auto aspect-saree w-[min(72vw,300px)] touch-pan-y select-none md:w-[340px] lg:w-[360px] ${
               dragging ? "cursor-grabbing" : "cursor-grab"
             }`}
             style={{ perspective: "1400px" }}

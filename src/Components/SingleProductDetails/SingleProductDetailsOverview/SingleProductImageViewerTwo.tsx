@@ -10,7 +10,6 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { FiMaximize2 } from "react-icons/fi";
 import ProductImageLightbox from "./ProductImageLightbox";
-import { OfferTag } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 
 interface Props {
   productDetails: SingleProductDetailsType;
@@ -31,8 +30,7 @@ const SingleProductImageViewerTwo = ({
   // Includes any running flat offer, like the percentage on product cards.
   const baseDiscountPrice =
     selectedVariant?.discountPrice ?? productDetails.discountPrice;
-  const { finalPrice: discountPrice, offerLabel } =
-    useOfferPrice(baseDiscountPrice);
+  const { finalPrice: discountPrice } = useOfferPrice(baseDiscountPrice);
   const isAvailable =
     selectedVariant?.isAvailable ?? productDetails.isAvailable;
   const isPreOrder = Boolean(
@@ -71,7 +69,7 @@ const SingleProductImageViewerTwo = ({
 
   return (
     <div className="grid w-full grid-cols-12 gap-2 md:gap-0">
-      <div className="relative col-span-10 flex aspect-square w-full items-center justify-center rounded-2xl bg-[#F4F4F4] sm:col-span-12 md:col-span-12">
+      <div className="relative col-span-10 flex aspect-saree w-full items-center justify-center rounded-2xl bg-[#F4F4F4] sm:col-span-12 md:col-span-12">
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
@@ -88,7 +86,7 @@ const SingleProductImageViewerTwo = ({
               // Where the add-to-cart flight starts from — see handleAddToCart.
               data-product-main-image=""
               sizes="(max-width: 640px) 92vw, (max-width: 1024px) 40vw, 33vw"
-              className="object-contain transition-transform duration-300 ease-out group-hover:scale-110"
+              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
             />
           </span>
         </button>
@@ -103,23 +101,10 @@ const SingleProductImageViewerTwo = ({
           <FiMaximize2 />
         </button>
 
-        {offerLabel ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex max-w-[60%] md:left-3 md:top-3">
-            <OfferTag
-              label={offerLabel}
-              size="md"
-              className="max-w-full truncate shadow-sm"
-            />
-          </span>
-        ) : null}
-
         {percentOff > 0 ? (
           <span className="seasonal-badge-wrap pointer-events-none absolute right-2.5 top-2.5 z-10 md:right-3 md:top-3">
-            <span className="seasonal-badge relative flex items-baseline gap-0.5 rounded-full bg-gradient-to-br from-red-500 to-rose-600 px-2.5 py-1 font-bold leading-none text-white shadow-[0_4px_12px_rgba(225,29,72,0.35)] ring-2 ring-white">
-              <span className="text-sm md:text-base">{percentOff}%</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wide opacity-90 md:text-[11px]">
-                off
-              </span>
+            <span className="seasonal-badge zari-seal relative">
+              {percentOff}%<small>off</small>
             </span>
           </span>
         ) : null}
@@ -136,10 +121,10 @@ const SingleProductImageViewerTwo = ({
             aria-current={selectedImage === image}
           >
             <Image
-              height={100}
+              height={150}
               width={100}
               src={generateProductImage(image)}
-              className="h-[60px] w-[60px] rounded-lg object-cover 2xl:h-[80px] 2xl:w-[80px]"
+              className="aspect-saree h-auto w-[50px] rounded-lg object-cover 2xl:w-[64px]"
               alt={`${productDetails?.name} thumbnail ${index + 1}`}
               sizes="80px"
               style={{

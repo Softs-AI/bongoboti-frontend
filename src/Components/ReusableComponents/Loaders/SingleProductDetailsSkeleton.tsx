@@ -29,7 +29,7 @@ const SingleProductDetailsSkeleton = () => (
             {/* gallery */}
             <div className="col-span-12 sm:col-span-5">
               <div className="grid w-full grid-cols-12 gap-2 md:gap-0">
-                <Bone className="col-span-10 aspect-square w-full !rounded-2xl sm:col-span-12" />
+                <Bone className="col-span-10 aspect-saree w-full !rounded-2xl sm:col-span-12" />
                 <div className="col-span-2 flex max-h-[320px] flex-col gap-2 overflow-hidden sm:col-span-12 md:mt-4 md:flex-row md:gap-4">
                   {Array.from({ length: 5 }).map((_, i) => (
                     <Bone key={i} className="h-[60px] w-[60px] shrink-0 !rounded-lg 2xl:h-[80px] 2xl:w-[80px]" />

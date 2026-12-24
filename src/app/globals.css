@@ -7,6 +7,7 @@
  * ------------------------------------------------------------------------- */
 body {
   font-weight: 400;
+  background-color: #fff;
 }
 
 ul {
@@ -112,15 +113,16 @@ p {
 }
 .listing-description h1,
 .listing-description h2 {
-  @apply mb-3 mt-8 font-semibold text-gray-900;
+  @apply mb-3 mt-8 font-semibold;
+  color: #5f0e27 !important;
+  font-family: var(--heading-font) !important;
   font-size: 1.35rem !important;
   line-height: 1.35 !important;
 }
 .listing-description > h1:first-child,
 .listing-description > h2:first-child {
-  @apply mt-0 pb-3;
-  font-size: 1.6rem !important;
-  border-bottom: 2px solid #eddadf;
+  @apply mt-0;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem) !important;
 }
 .listing-description h3,
 .listing-description h4 {
@@ -332,9 +334,227 @@ p {
 }
 
 /* ---------------------------------------------------------------------------
- * Flat-offer badge ("⚡ 11.11") on product cards and product pages. A shine
- * sweeps across, then the badge gives a small pop, every few seconds; the
- * bolt flickers. All motion stops for visitors who prefer reduced motion.
+ * Listing page title band: slanted folds, each cut from a listed saree's photo.
+ * ------------------------------------------------------------------------- */
+.listing-folds,
+.listing-banner {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 56%;
+}
+.listing-banner {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
+}
+.listing-folds {
+  display: flex;
+  justify-content: flex-end;
+  /* Runs past the right edge so the slant never leaves a bare corner. */
+  right: -28px;
+}
+.listing-fold {
+  position: relative;
+  flex: 0 1 132px;
+  overflow: hidden;
+  transform: skewX(-12deg);
+  border-left: 2px solid #d9b26a;
+}
+.listing-fold img {
+  object-fit: cover;
+  object-position: 50% 82%;
+  /* Undo the slant, and zoom in until only cloth is left. */
+  transform: skewX(12deg) scale(2.1);
+  transform-origin: 50% 75%;
+}
+@media (max-width: 767px) {
+  .listing-folds,
+  .listing-banner {
+    width: 44%;
+  }
+  .listing-folds {
+    right: -16px;
+  }
+  .listing-fold:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Pagination: page numbers strung on a zari thread.
+ * ------------------------------------------------------------------------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 40px 0 24px;
+}
+.pager-step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 6px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a1232;
+}
+.pager-step:disabled {
+  color: #b9a9ae;
+  cursor: not-allowed;
+}
+.pager-arrow {
+  flex: none;
+  overflow: visible;
+}
+.pager-arrow path {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pager-thread {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pager-thread li {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+/* The thread reaching each page from the one before it. */
+.pager-thread li + li::before {
+  content: "";
+  width: 32px;
+  height: 1.5px;
+  background: #ecd9de;
+}
+.pager-thread li + li[data-passed="true"]::before {
+  background: #d9b26a;
+}
+.pager-page,
+.pager-gap {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: #5f5458;
+}
+.pager-page {
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1.5px #ecd9de;
+  transition:
+    color 0.2s,
+    box-shadow 0.2s;
+}
+li[data-passed="true"] > .pager-page {
+  color: #7a1232;
+  box-shadow: inset 0 0 0 1.5px #d9b26a;
+}
+.pager-page[aria-current="page"],
+li[data-passed="true"] > .pager-page[aria-current="page"] {
+  width: 50px;
+  height: 50px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #f3d9a4;
+  background: linear-gradient(135deg, #5f0e27, #7f173a);
+}
+.pager-step:focus-visible,
+.pager-page:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .pager-page:not([aria-current]):hover {
+    color: #7a1232;
+    box-shadow: inset 0 0 0 1.5px #7a1232;
+  }
+  .pager-step:enabled:hover .pager-arrow path:first-child {
+    transform: scaleX(1.3);
+  }
+  .pager-step:enabled:hover .pager-arrow path:last-child {
+    transform: translateX(6px);
+  }
+}
+@media (max-width: 639px) {
+  .pager {
+    gap: 8px;
+  }
+  .pager-step {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+  .pager-thread li + li::before {
+    width: clamp(0px, 3vw - 8px, 12px);
+  }
+  .pager-page,
+  .pager-gap {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+  .pager-page[aria-current="page"],
+  li[data-passed="true"] > .pager-page[aria-current="page"] {
+    width: 42px;
+    height: 42px;
+    font-size: 15px;
+  }
+  .pager-gap {
+    width: 18px;
+  }
+}
+/* Seven stops still fit a 320px phone. */
+@media (max-width: 389px) {
+  .pager {
+    gap: 4px;
+  }
+  .pager-step {
+    width: 32px;
+  }
+  .pager-page {
+    width: 31px;
+    height: 31px;
+    font-size: 13px;
+  }
+  .pager-page[aria-current="page"],
+  li[data-passed="true"] > .pager-page[aria-current="page"] {
+    width: 36px;
+    height: 36px;
+  }
+  .pager-gap {
+    width: 14px;
+  }
+}
+
+/* The end of an endless list: loads by itself, or by hand if that fails. */
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a1232;
+  box-shadow: inset 0 0 0 1px #d9b26a;
+}
+.more-link:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------------------
+ * Running flat offer, in the offer bar's burgundy and zari gold.
+ * .flat-offer-badge: small label (lists, product page, cart).
+ * A light travels along the gold lettering.
  * ------------------------------------------------------------------------- */
 /* Zero specificity, so a utility like `absolute` can still place the badge. */
 :where(.flat-offer-badge) {
@@ -342,90 +562,377 @@ p {
 }
 
 .flat-offer-badge {
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25em;
-  overflow: hidden;
+  display: inline-block;
   white-space: nowrap;
-  border-radius: 9999px;
-  padding: 0.32em 0.7em 0.32em 0.5em;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  color: #fff;
-  text-shadow: 0 1px 1px rgba(127, 29, 29, 0.35);
-  background: linear-gradient(135deg, #e11d48 0%, #f43f5e 45%, #f97316 100%);
-  box-shadow:
-    0 3px 10px -3px rgba(225, 29, 72, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  animation: flatOfferPop 3.6s ease-in-out infinite;
+  border-radius: 3px;
+  padding: 0.4em 0.75em;
+  font-weight: 600;
+  line-height: 1.1;
+  background: #5f0e27;
+  box-shadow: inset 0 0 0 1px #d9b26a;
 }
 
-.flat-offer-badge::after {
+.zari-text {
+  color: #f3d9a4;
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .zari-text {
+    color: transparent;
+    background: linear-gradient(100deg, #eccb8c 0 40%, #fffaf0 50%, #eccb8c 60% 100%) 100% 0 / 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: zariGlint 4.5s ease-in-out infinite;
+  }
+}
+@keyframes zariGlint {
+  0%,
+  45% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Product card: a round close-up of the fabric straddles the photo's lower
+ * edge. It shows the product photo itself, enlarged around --lens-x/--lens-y.
+ * ------------------------------------------------------------------------- */
+.fabric-lens {
+  --lens-x: 0.52;
+  --lens-y: 0.82;
+  --lens-zoom: 4.2;
+  position: absolute;
+  z-index: 2;
+  right: 14px;
+  bottom: -24px;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #fbf4f5;
+}
+/* The photo is 2:3, so its height is 1.5 times its width. */
+.fabric-lens img {
+  position: absolute;
+  width: calc(var(--lens-zoom) * 100%);
+  max-width: none;
+  height: calc(var(--lens-zoom) * 150%);
+  object-fit: cover;
+  left: calc((1 - var(--lens-zoom)) * var(--lens-x) * 100%);
+  top: calc((1 - var(--lens-zoom) * 1.5) * var(--lens-y) * 100%);
+}
+@media (max-width: 767px) {
+  .fabric-lens {
+    right: 10px;
+    bottom: -20px;
+    width: 66px;
+    height: 66px;
+    box-shadow: 0 0 0 3px #fbf4f5;
+  }
+}
+/* The offer label shares its row with the close-up: keep it whole on phones. */
+@media (max-width: 767px) {
+  .card-offer .flat-offer-badge {
+    padding-inline: 0.45em;
+  }
+}
+@media (max-width: 389px) {
+  .seasonal-card .card-offer {
+    font-size: 10px;
+    letter-spacing: -0.01em;
+  }
+}
+@media (max-width: 359px) {
+  .fabric-lens {
+    width: 46px;
+    height: 46px;
+    bottom: -14px;
+  }
+  .seasonal-card .card-offer {
+    padding-right: 2.9rem;
+  }
+  .seasonal-card .buy-now-btn {
+    font-size: 13px;
+  }
+}
+/* ---------------------------------------------------------------------------
+ * Card price row: one 3.6s beat, told in order. The old price is struck out,
+ * the offer price catches the light, then the View button's arrow draws
+ * itself longer.
+ * The price only moves while an offer runs.
+ * ------------------------------------------------------------------------- */
+.price-was {
+  position: relative;
+  text-decoration: none;
+}
+.price-was::after {
   content: "";
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  inset: calc(50% - 0.5px) -1px auto;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+}
+.price-now {
+  display: inline-block;
+  transform-origin: left center;
+}
+/* Made like the offer label: deep burgundy, a zari hairline, gold lettering.
+   The ground is silk, so its light drifts slowly. Phones get the arrow only. */
+.view-btn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #f3d9a4;
+  background: linear-gradient(115deg, #5f0e27 30%, #8a1b41 50%, #5f0e27 70%) 0 0 / 300% 100%;
+  box-shadow: inset 0 0 0 1px #d9b26a;
+}
+.view-btn__arrow {
+  flex: none;
+  overflow: visible;
+}
+.view-btn__arrow path {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  .view-btn {
+    width: auto;
+    padding: 0 16px 0 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .price-live .price-was::after {
+    animation: priceStrike 3.6s ease-out var(--buy-now-delay, 0s) infinite;
+  }
+  .price-live .price-now {
+    animation: pricePop 3.6s ease-out var(--buy-now-delay, 0s) infinite;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .price-live .price-now {
+      color: transparent;
+      background: linear-gradient(105deg, #8a1538 0 42%, #e0a63a 50%, #8a1538 58% 100%) 100% 0 / 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      animation:
+        pricePop 3.6s ease-out var(--buy-now-delay, 0s) infinite,
+        priceGlint 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+    }
+  }
+  .view-btn {
+    animation: silkDrift 7.2s ease-in-out var(--buy-now-delay, 0s) infinite alternate;
+  }
+  .view-btn__arrow path:first-child {
+    animation: arrowShaft 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+  }
+  .view-btn__arrow path:last-child {
+    animation: arrowHead 3.6s ease-in-out var(--buy-now-delay, 0s) infinite;
+  }
+}
+@keyframes priceStrike {
+  0% {
+    transform: scaleX(0);
+  }
+  14%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes pricePop {
+  0%,
+  10%,
+  34%,
+  100% {
+    transform: none;
+  }
+  19% {
+    transform: scale(1.08);
+  }
+}
+@keyframes priceGlint {
+  0%,
+  10% {
+    background-position: 100% 0;
+  }
+  38%,
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes silkDrift {
+  to {
+    background-position: 100% 0;
+  }
+}
+/* 4px longer: the shaft stretches from its tail while the head moves along. */
+@keyframes arrowShaft {
+  0%,
+  34%,
+  76%,
+  100% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(-0.28px) scaleX(1.28);
+  }
+}
+@keyframes arrowHead {
+  0%,
+  34%,
+  76%,
+  100% {
+    transform: none;
+  }
+  54% {
+    transform: translateX(4px);
+  }
+}
+/* Cards out of view hold still; dozens moving at once made scrolling heavy.
+   See markOnScreen. */
+.seasonal-card:not([data-on-screen])
+  :is(.zari-text, .price-now, .view-btn, .view-btn__arrow path),
+.seasonal-card:not([data-on-screen]) .price-was::after {
+  animation: none !important;
+}
+/* Pointed at, the arrow stays drawn out. */
+@media (hover: hover) {
+  .group:hover .view-btn__arrow path:first-child {
+    animation: none;
+    transform: translateX(-0.28px) scaleX(1.28);
+  }
+  .group:hover .view-btn__arrow path:last-child {
+    animation: none;
+    transform: translateX(4px);
+  }
+}
+
+/* Wishlist heart, in a corner cut out of the photo. The cut is the button
+   itself in the page's white; two hollow curves round it into the photo. */
+.card-heart {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0 0 5px 5px;
+  border-radius: 0 0 0 20px;
+  background: #fff;
+}
+.card-heart::before,
+.card-heart::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: radial-gradient(circle at 0 100%, transparent 15.5px, #fff 16px);
   pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.7) 50%,
-    transparent 70%
-  );
-  transform: translateX(-130%);
-  animation: flatOfferShine 3.6s ease-in-out infinite;
 }
-
-.flat-offer-badge__bolt {
-  color: #fde047;
-  filter: drop-shadow(0 0 2px rgba(253, 224, 71, 0.9));
-  animation: flatOfferBolt 1.4s ease-in-out infinite;
+.card-heart::before {
+  top: 0;
+  right: 100%;
 }
-
-@keyframes flatOfferShine {
-  0%,
-  50% {
-    transform: translateX(-130%);
-  }
-  80%,
-  100% {
-    transform: translateX(130%);
+.card-heart::after {
+  top: 100%;
+  right: 0;
+}
+/* Keeps the photo's edge from showing as a hairline around the cut corner. */
+.card-photo {
+  border-top-right-radius: 32px;
+}
+@media (max-width: 767px) {
+  .card-heart {
+    width: 44px;
+    height: 44px;
+    padding: 0 0 4px 4px;
+    border-bottom-left-radius: 18px;
   }
 }
-
-@keyframes flatOfferPop {
-  0%,
-  78%,
-  100% {
-    transform: scale(1) rotate(0deg);
+.card-heart svg {
+  width: 22px;
+  height: 22px;
+  fill: transparent;
+  stroke: #7a1232;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition:
+    fill 0.25s,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-heart[data-saved="true"] svg {
+  fill: #8a1538;
+  stroke: #8a1538;
+}
+@media (hover: hover) {
+  .card-heart:hover svg {
+    transform: scale(1.14);
   }
-  83% {
-    transform: scale(1.1) rotate(-4deg);
-  }
-  88% {
-    transform: scale(1.04) rotate(3deg);
-  }
-  93% {
-    transform: scale(1) rotate(0deg);
+  .card-heart:not([data-saved="true"]):hover svg {
+    fill: #f3dfe4;
   }
 }
+.card-heart:active svg {
+  transform: scale(0.84);
+}
+.card-heart:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: -5px;
+}
+/* The seasonal badge needs the right corner, so the heart changes sides. */
+.card-season-badge {
+  display: none;
+}
+html[data-seasonal-theme] .card-season-badge {
+  display: block;
+}
+html[data-seasonal-theme] .card-heart {
+  right: auto;
+  left: 0;
+  transform: scaleX(-1);
+}
+html[data-seasonal-theme] .card-photo {
+  border-top-left-radius: 32px;
+  border-top-right-radius: 0;
+}
 
-@keyframes flatOfferBolt {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
+/* Discount as a jamdani flower in zari. The seasonal themes restyle it through
+   .seasonal-badge, which outranks this. */
+.zari-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff3dc;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='%23d9b26a'%3E%3Ccircle cx='48.5' cy='28.0' r='6.4'/%3E%3Ccircle cx='45.8' cy='38.3' r='6.4'/%3E%3Ccircle cx='38.3' cy='45.8' r='6.4'/%3E%3Ccircle cx='28.0' cy='48.5' r='6.4'/%3E%3Ccircle cx='17.8' cy='45.8' r='6.4'/%3E%3Ccircle cx='10.2' cy='38.3' r='6.4'/%3E%3Ccircle cx='7.5' cy='28.0' r='6.4'/%3E%3Ccircle cx='10.2' cy='17.8' r='6.4'/%3E%3Ccircle cx='17.7' cy='10.2' r='6.4'/%3E%3Ccircle cx='28.0' cy='7.5' r='6.4'/%3E%3Ccircle cx='38.3' cy='10.2' r='6.4'/%3E%3Ccircle cx='45.8' cy='17.7' r='6.4'/%3E%3C/g%3E%3Cg fill='%236b1030'%3E%3Ccircle cx='48.5' cy='28.0' r='5.1'/%3E%3Ccircle cx='45.8' cy='38.3' r='5.1'/%3E%3Ccircle cx='38.3' cy='45.8' r='5.1'/%3E%3Ccircle cx='28.0' cy='48.5' r='5.1'/%3E%3Ccircle cx='17.8' cy='45.8' r='5.1'/%3E%3Ccircle cx='10.2' cy='38.3' r='5.1'/%3E%3Ccircle cx='7.5' cy='28.0' r='5.1'/%3E%3Ccircle cx='10.2' cy='17.8' r='5.1'/%3E%3Ccircle cx='17.7' cy='10.2' r='5.1'/%3E%3Ccircle cx='28.0' cy='7.5' r='5.1'/%3E%3Ccircle cx='38.3' cy='10.2' r='5.1'/%3E%3Ccircle cx='45.8' cy='17.7' r='5.1'/%3E%3Ccircle cx='28' cy='28' r='21'/%3E%3C/g%3E%3Ccircle cx='28' cy='28' r='19.2' fill='none' stroke='%23d9b26a' stroke-width='1'/%3E%3Ccircle cx='28' cy='28' r='22' fill='none' stroke='%23d9b26a' stroke-width='1.6' stroke-dasharray='.1 5.66' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.zari-seal small {
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 500;
+  color: #f3d9a4;
+}
+@media (max-width: 767px) {
+  .zari-seal {
+    width: 48px;
+    height: 48px;
+    font-size: 12.5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flat-offer-badge,
-  .flat-offer-badge::after,
-  .flat-offer-badge__bolt {
+  .zari-text {
     animation: none;
   }
 }
@@ -492,35 +999,16 @@ p {
   }
 }
 
-/* Live offer bar: a slow light sweep so it catches the eye. */
-.offer-bar-live::before {
+/* Offer bar: finished along the bottom like a saree's paar, a row of woven
+   temple motifs standing on a zari thread. */
+.offer-bar::after {
   content: "";
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 70%
-  );
-  transform: translateX(-100%);
-  animation: offerBarSweep 3.5s ease-in-out infinite;
+  inset: auto 0 0 0;
+  height: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 6h12v1H0zM1.5 5 6 0l4.5 5z' fill='%23d9b26a'/%3E%3C/svg%3E")
+    center bottom / 12px 7px repeat-x;
   pointer-events: none;
-}
-@keyframes offerBarSweep {
-  0%,
-  35% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .offer-bar-live::before {
-    animation: none;
-    display: none;
-  }
 }
 
 .countdown-digit {
@@ -531,7 +1019,7 @@ p {
 @keyframes countdownTick {
   from {
     opacity: 0;
-    transform: translateY(-45%);
+    transform: translateY(-20%);
   }
   to {
     opacity: 1;
@@ -1321,17 +1809,61 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Animated "Buy now" (product page). A light sweeps across every few seconds,
-   the glow breathes and the bolt gives a small wiggle. Still when disabled,
-   and for visitors who ask for reduced motion.
+   "Buy now" and its cart companion. On one shared 3.6s beat a gold light
+   crosses the button and its zari edge lights up, then the cart icon answers.
+   The button itself never scales: that blurs its label. Only transform/opacity
+   move, so a full grid stays smooth. Still while disabled and under reduced
+   motion.
    ------------------------------------------------------------------------- */
-.buy-now-btn {
+.buy-now-btn,
+.cart-beat-btn {
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(110deg, #5e0d29 0%, #8a1538 45%, #b8326a 100%);
-  animation: buyNowGlow 2.8s ease-in-out infinite;
+  border: 0;
+  border-radius: 0;
+  /* Corners scooped out like a woven label. */
+  -webkit-mask: radial-gradient(circle 6px at 0 0, #0000 97%, #000) 0 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 0, #0000 97%, #000) 100% 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 0 100%, #0000 97%, #000) 0 100% / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 100%, #0000 97%, #000) 100% 100% / 60% 60% no-repeat;
+  mask: radial-gradient(circle 6px at 0 0, #0000 97%, #000) 0 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 0, #0000 97%, #000) 100% 0 / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 0 100%, #0000 97%, #000) 0 100% / 60% 60% no-repeat,
+    radial-gradient(circle 6px at 100% 100%, #0000 97%, #000) 100% 100% / 60% 60% no-repeat;
+}
+.buy-now-btn {
+  color: #fff;
+  white-space: nowrap;
+  /* The buta ground fades out behind the label, so the letters stay clean. */
+  background:
+    linear-gradient(90deg, #8a153800, #8a1538 24% 76%, #8a153800),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cg fill='%23d9b26a' fill-opacity='.2'%3E%3Cpath d='M4 1.5 5.3 4 4 6.5 2.7 4zM1.5 4 4 2.7 6.5 4 4 5.3z'/%3E%3Cpath d='M12 9.5l1.3 2.5-1.3 2.5-1.3-2.5zM9.5 12l2.5-1.3 2.5 1.3-2.5 1.3z'/%3E%3C/g%3E%3C/svg%3E") center / 16px 16px,
+    #8a1538;
+  transition: filter 0.2s ease;
+}
+.cart-beat-btn {
+  color: #6b1030;
+  background: #fbf1dd;
+  transition: background-color 0.2s ease;
+}
+/* The zari thread running just inside the edge. */
+.buy-now-btn::before,
+.cart-beat-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 9px solid transparent;
+  pointer-events: none;
+}
+.buy-now-btn::before {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.1 2.5h7.8a8.5 8.5 0 0 0 5.6 5.6v7.8a8.5 8.5 0 0 0-5.6 5.6H8.1a8.5 8.5 0 0 0-5.6-5.6V8.1a8.5 8.5 0 0 0 5.6-5.6z' fill='none' stroke='%23f0cd86' stroke-width='1.2'/%3E%3C/svg%3E") 9 stretch;
+  opacity: 0.6;
+  animation: buyNowEdge 3.6s ease-in-out infinite;
   animation-delay: var(--buy-now-delay, 0s);
+}
+.cart-beat-btn::before {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M8.1 2.5h7.8a8.5 8.5 0 0 0 5.6 5.6v7.8a8.5 8.5 0 0 0-5.6 5.6H8.1a8.5 8.5 0 0 0-5.6-5.6V8.1a8.5 8.5 0 0 0 5.6-5.6z' fill='none' stroke='%23c39443' stroke-width='1.2'/%3E%3C/svg%3E") 9 stretch;
 }
 .buy-now-btn::after {
   content: "";
@@ -1340,67 +1872,106 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   z-index: -1;
   background: linear-gradient(
     115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.42) 50%,
-    transparent 70%
+    transparent 28%,
+    rgba(243, 217, 164, 0.3) 50%,
+    transparent 72%
   );
   transform: translateX(-120%);
-  animation: buyNowShine 2.8s ease-in-out infinite;
+  animation: buyNowShine 3.6s ease-in-out infinite;
   animation-delay: var(--buy-now-delay, 0s);
 }
-.buy-now-btn svg {
-  animation: buyNowZap 2.8s ease-in-out infinite;
+.cart-beat-btn svg {
+  animation: cartAnswer 3.6s ease-in-out infinite;
   animation-delay: var(--buy-now-delay, 0s);
+}
+/* "View Details" on a product card: the arrow points the way on the same beat. */
+.view-arrow {
+  flex: none;
+  animation: viewArrow 3.6s ease-in-out infinite;
+  animation-delay: var(--buy-now-delay, 0s);
+}
+/* Drawn inside: the shaped corners would clip an outline around the edge. */
+.buy-now-btn:focus-visible,
+.cart-beat-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -7px;
+}
+@media (hover: hover) {
+  .buy-now-btn:hover:not(:disabled),
+  .group:hover .buy-now-btn:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  .cart-beat-btn:hover:not(:disabled) {
+    background: #f3dfb6;
+  }
 }
 .buy-now-btn:disabled {
   background: #e5e7eb;
-  color: #9ca3af;
-  animation: none;
-  box-shadow: none;
+  color: #4b5563;
 }
+.buy-now-btn:disabled::before,
 .buy-now-btn:disabled::after {
   display: none;
 }
-.buy-now-btn:disabled svg {
+.cart-beat-btn:disabled {
+  color: #9ca3af;
+  background: #f3f4f6;
+}
+.cart-beat-btn:disabled::before {
+  opacity: 0.35;
+}
+.cart-beat-btn:disabled svg {
   animation: none;
 }
-@keyframes buyNowShine {
+@keyframes buyNowEdge {
   0%,
-  55% {
+  45%,
+  100% {
+    opacity: 0.6;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+@keyframes buyNowShine {
+  0% {
     transform: translateX(-120%);
   }
+  32%,
   100% {
     transform: translateX(120%);
   }
 }
-@keyframes buyNowGlow {
+@keyframes viewArrow {
   0%,
-  100% {
-    box-shadow: 0 10px 24px -14px rgba(138, 21, 56, 0.85);
-  }
-  50% {
-    box-shadow:
-      0 12px 28px -10px rgba(138, 21, 56, 0.95),
-      0 0 0 5px rgba(138, 21, 56, 0.12);
-  }
-}
-@keyframes buyNowZap {
-  0%,
+  28%,
   62%,
   100% {
     transform: none;
   }
-  70% {
-    transform: rotate(-14deg) scale(1.2);
+  44% {
+    transform: translateX(4px);
   }
-  80% {
-    transform: rotate(12deg) scale(1.2);
+}
+@keyframes cartAnswer {
+  0%,
+  34%,
+  58%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateX(3px) rotate(-10deg);
+  }
+  48% {
+    transform: translateX(-2px) rotate(8deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .buy-now-btn,
+  .buy-now-btn::before,
   .buy-now-btn::after,
-  .buy-now-btn svg {
+  .cart-beat-btn svg,
+  .view-arrow {
     animation: none;
   }
 }

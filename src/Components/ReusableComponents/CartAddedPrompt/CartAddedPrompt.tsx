@@ -6,6 +6,7 @@ import {
 } from "@/Components/utils/cartAddedEvent";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
+import { useOfferPrice } from "@/hooks/useActiveOffers";
 import { ROUTES } from "@/Routes";
 import { getCartApi } from "@/services/cartServices";
 import { addToCheckoutApi } from "@/services/checkoutServices";
@@ -84,6 +85,8 @@ const CartAddedPrompt = ({ accessToken }: Props) => {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [item, setItem] = useState<CartAddedDetail | null>(null);
   const [dontShowAgain, setDontShowAgain] = useState(false);
+  // Call sites send the price before the running offer; show what is charged.
+  const { finalPrice, unitOff } = useOfferPrice(item?.price ?? 0);
 
   useEffect(() => {
     const onAdded = (event: Event) => {
@@ -228,7 +231,12 @@ const CartAddedPrompt = ({ accessToken }: Props) => {
                       </p>
                       {item.price ? (
                         <p className="mt-0.5 text-sm font-bold text-primary">
-                          ৳ {item.price.toLocaleString("en-US")}
+                          ৳ {finalPrice.toLocaleString("en-US")}
+                          {unitOff > 0 ? (
+                            <s className="ml-1.5 text-xs font-normal text-gray-500">
+                              ৳{Number(item.price).toLocaleString("en-US")}
+                            </s>
+                          ) : null}
                           {item.quantity && item.quantity > 1 ? (
                             <span className="ml-1 font-normal text-gray-500">
                               × {item.quantity}

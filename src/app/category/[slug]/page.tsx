@@ -410,7 +410,10 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
         }
         heading={`${category.name} Price in Bangladesh`}
         description={category.description}
-        banner={category.banner}
+        // The category photo is often saved as its banner too; that is no banner.
+        banner={
+          category.banner !== category.imageUrl ? category.banner : undefined
+        }
       />
 
       {/* ── Server-rendered internal links + FAQ ── */}

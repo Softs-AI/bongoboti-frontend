@@ -7,6 +7,10 @@ module.exports = {
         primary: "#8a1538",
         tertiary: "#f3b6c6",
       },
+      // Shape of every product photo (1200 × 1800), the same one the admin crops to.
+      aspectRatio: {
+        saree: "2 / 3",
+      },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-conic":

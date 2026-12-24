@@ -1,7 +1,6 @@
 "use client";
 import { useOfferPrice } from "@/hooks/useActiveOffers";
 import { FlatOfferCountdownChip } from "./OfferCountdown";
-import { BsLightningChargeFill } from "react-icons/bs";
 
 const TAG_SIZES = {
   sm: "text-[10px]",
@@ -10,8 +9,8 @@ const TAG_SIZES = {
 };
 
 /**
- * Animated badge naming the running flat offer, e.g. "⚡ 11.11". Styles and
- * motion live in globals.css (.flat-offer-badge).
+ * Badge naming the running flat offer, e.g. "11.11". Styled in globals.css
+ * (.flat-offer-badge).
  */
 export const OfferTag = ({
   label,
@@ -24,8 +23,7 @@ export const OfferTag = ({
 }) =>
   label ? (
     <span className={`flat-offer-badge ${TAG_SIZES[size]} ${className}`}>
-      <BsLightningChargeFill className="flat-offer-badge__bolt" aria-hidden />
-      {label}
+      <span className="zari-text">{label}</span>
     </span>
   ) : null;
 

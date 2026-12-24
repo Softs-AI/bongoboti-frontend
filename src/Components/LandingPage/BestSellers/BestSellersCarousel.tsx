@@ -148,7 +148,7 @@ const BestSellersCarousel = ({ items }: Props) => {
                   href={ROUTES.PRODUCTS.VIEW(item.slug)}
                   className="relative block overflow-hidden rounded-2xl border border-[#efd9de] bg-white shadow-[0_14px_34px_-18px_rgba(107,16,48,0.5)]"
                 >
-                  <div className="relative aspect-[3/4] bg-[#f6ecee]">
+                  <div className="relative aspect-saree bg-[#f6ecee]">
                     <Image
                       src={generateProductImage(item.mainImageUrl)}
                       alt={item.name}

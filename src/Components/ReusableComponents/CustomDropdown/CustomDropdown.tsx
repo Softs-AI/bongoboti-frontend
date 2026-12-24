@@ -67,29 +67,29 @@ const CustomDropdown: React.FC<DropdownProps> = ({
   };
 
   return (
-    <div className="relative w-full" ref={dropdownRef}>
+    <div className="relative w-full min-w-0" ref={dropdownRef}>
       <button
-        className="flex w-full items-center justify-between rounded-lg border border-gray-200 bg-[#f6e2e771] px-4 py-2 focus:border-[#8a1538] focus:outline-none focus:ring"
+        className="flex h-10 w-full items-center justify-between gap-1 rounded-full bg-[#fbf4f5] px-3.5 text-[#200f13] max-[359px]:px-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a1538]"
         onClick={toggleDropdown}
       >
-        <span className="truncate text-sm font-normal">
-          {selectedLabel || placeholder}
+        <span className="truncate text-sm font-medium max-[359px]:text-xs">
+          {(selectedValue && selectedLabel) || placeholder}
         </span>
         {isOpen ? (
           <AiFillCaretUp
-            className="h-4 w-4 text-gray-400"
+            className="h-4 w-4 shrink-0 text-gray-400 max-[359px]:h-3 max-[359px]:w-3"
             onClick={toggleDropdown}
           />
         ) : (
           <AiFillCaretDown
-            className="h-4 w-4 text-gray-400"
+            className="h-4 w-4 shrink-0 text-gray-400 max-[359px]:h-3 max-[359px]:w-3"
             onClick={toggleDropdown}
           />
         )}
       </button>
       {isOpen && (
         <div
-          className="absolute z-10 mt-2 max-h-[400px] overflow-y-auto rounded-lg border-2 border-gray-300 bg-white shadow-lg"
+          className="absolute right-0 z-10 mt-2 max-h-[400px] overflow-y-auto rounded-lg border-2 border-gray-300 bg-white shadow-lg"
           style={{ width }}
         >
           <input
