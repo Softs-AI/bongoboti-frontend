@@ -1,13 +1,10 @@
 "use client";
 import ProductsListSkeleton from "@/Components/ReusableComponents/Loaders/ProductListSkeleton";
-import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { gtmDataLayerDataPass } from "@/lib/gtm";
 import { ROUTES } from "@/Routes";
 import dynamic from "next/dynamic";
-import { useRouter } from "next/navigation";
 import { Suspense, useContext, useEffect } from "react";
-import MainCategories from "../FeaturedCategories/MainCategories";
 import ShopByOccasion from "../ShopByOccasion/ShopByOccasion";
 import ShopByFabric from "../ShopByFabric/ShopByFabric";
 import BestSellersCarousel, {
@@ -115,7 +112,6 @@ const LandingPageOverview = ({
   newCollection,
   bestSellers,
 }: Props) => {
-  const router = useRouter();
   const { userHeaderDetails }: ContextDataType = useContext(LocalDataContext);
 
   useEffect(() => {
@@ -163,16 +159,6 @@ const LandingPageOverview = ({
       />
       <BestSellersCarousel items={bestSellers} />
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
-        <div className="mt-2 md:mt-4">
-          <TitleViewer
-            titleOne="Top"
-            titleTwo="Categories"
-            seeAllButton={false}
-            handleClick={() => router.push(ROUTES.PRODUCTS.HOME)}
-          />
-          <MainCategories categories={homepageContent?.productTypes} />
-        </div>
-
         {/* <div className="mt-1 hidden md:mt-4 md:block">
           <ProductTypes />
         </div> */}

@@ -4,6 +4,7 @@ import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useMemo, useRef } from "react";
@@ -61,13 +62,14 @@ const ShopByOccasion = () => {
           </ArrowButton>
         </div>
       </div>
-      <p className="-mt-2 mb-4 text-sm text-gray-500 md:-mt-5 md:mb-6 md:text-base">
-        Wedding, Eid, Puja or every day: start with the occasion and see the sarees that suit it.
+      <p className="-mt-2 mb-4 text-sm text-[#6b5a5f] md:-mt-5 md:mb-6 md:text-base">
+        Wedding, Eid, Puja or every day: start with the occasion and see the
+        sarees that suit it.
       </p>
 
       <ul
         ref={scroller}
-        className="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth p-0 pb-3 pt-1 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
+        className="m-0 flex snap-x snap-mandatory list-none gap-3 overflow-x-auto scroll-smooth p-0 pb-3 pt-1 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
         {isOccasionsLoading
           ? Array.from({ length: 6 }).map((_, i) => (
@@ -82,10 +84,8 @@ const ShopByOccasion = () => {
                 className="m-0 w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[22%] lg:w-[17%]"
               >
                 <Link
-                  href={ROUTES.PRODUCTS.OCCASION(
-                    encodeURIComponent(type.name),
-                  )}
-                  className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-[#f5e4e8] shadow-[0_6px_20px_-8px_rgba(107, 16, 48,0.35)] ring-1 ring-[#e8cbd2] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(107, 16, 48,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1030]"
+                  href={ROUTES.PRODUCTS.OCCASION(encodeURIComponent(type.name))}
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[linear-gradient(160deg,#8a1538,#4d0a1f)] transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1030]"
                 >
                   {type.imageUrl ? (
                     <Image
@@ -97,22 +97,26 @@ const ShopByOccasion = () => {
                     />
                   ) : null}
 
-                  {/* Legibility scrim, darker at the bottom where the text sits. */}
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#200f13]/85 via-[#200f13]/20 to-transparent"
-                  />
+                  {/* Keeps the text readable on a photo. */}
+                  {type.imageUrl ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[linear-gradient(to_top,rgba(43,8,20,0.92),rgba(43,8,20,0.55)_40%,transparent_75%)]"
+                    />
+                  ) : null}
 
                   <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3 md:p-4">
-                    <span className="text-base font-bold leading-tight text-white drop-shadow md:text-lg">
+                    <span
+                      className={`${displayFont.className} text-xl font-medium leading-tight text-white md:text-2xl`}
+                    >
                       {type.name}
                     </span>
                     {type.brief ? (
-                      <span className="line-clamp-2 text-[11px] leading-snug text-white/80 md:text-xs">
+                      <span className="line-clamp-3 text-[13px] leading-snug text-[#f1d9de] md:text-sm">
                         {type.brief}
                       </span>
                     ) : null}
-                    <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-[#6b1030] transition group-hover:bg-[#6b1030] group-hover:text-white md:text-xs">
+                    <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-[#f3d9a4] px-3 py-1 text-xs font-semibold text-[#5f0e27] transition group-hover:bg-white md:text-[13px]">
                       Shop now
                       <FiArrowRight className="transition-transform group-hover:translate-x-0.5" />
                     </span>

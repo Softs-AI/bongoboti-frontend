@@ -6,6 +6,7 @@ import {
   titleAnimationClass,
   titleColorStyle,
 } from "@/Components/utils/offerStyles";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import SeeAllOfferButton from "./SeeAllOfferButton";
@@ -68,10 +69,10 @@ const SpecialOfferBannerAndTimer = ({
     specialOffer?.titleColor,
     specialOffer?.titleAnimation,
   );
-  // The banner-less layout paints its heading with a stock gradient. Drop it
-  // once the admin has picked a colour, or the "shine" animation that brings
-  // its own gradient, so the two do not fight over the same property.
-  const usesDefaultGradient =
+  // The banner-less layout's heading is burgundy, like the page's other titles,
+  // unless the admin has picked a colour or the "shine" animation, which brings
+  // its own gradient.
+  const usesDefaultColor =
     !titleStyle && specialOffer?.titleAnimation !== "shine";
 
   const alignmentClass = contentAlignmentClass(specialOffer?.contentAlignment);
@@ -107,7 +108,7 @@ const SpecialOfferBannerAndTimer = ({
               className={`absolute inset-0 flex flex-col justify-center px-6 sm:px-10 ${alignmentClass}`}
             >
               <h2
-                className={`text-2xl font-bold text-white sm:text-3xl md:text-4xl ${titleClass}`}
+                className={`${displayFont.className} text-[28px] font-medium leading-tight text-white sm:text-4xl md:text-5xl ${titleClass}`}
                 style={titleStyle}
               >
                 {specialOffer?.title || "Special Offer"}
@@ -176,10 +177,8 @@ const SpecialOfferBannerAndTimer = ({
         <div className="mb-4 flex items-center justify-between gap-4">
           <div className={`flex min-w-0 flex-1 flex-col ${alignmentClass}`}>
             <h2
-              className={`text-2xl font-bold sm:text-3xl ${
-                usesDefaultGradient
-                  ? "bg-gradient-to-r from-pink-500 via-red-500 to-orange-500 bg-clip-text text-transparent"
-                  : ""
+              className={`${displayFont.className} text-[25px] font-medium leading-tight tracking-[-0.01em] md:text-[32px] lg:text-[40px] ${
+                usesDefaultColor ? "text-[#5f0e27]" : ""
               } ${titleClass}`}
               style={titleStyle}
             >
@@ -188,7 +187,7 @@ const SpecialOfferBannerAndTimer = ({
             {/* Was `max-w-md`, which broke even a short blurb onto three lines
                 while the rest of the row sat empty. A wider cap still keeps a
                 readable line length once an admin writes a long description. */}
-            <p className="mt-2 max-w-3xl text-sm text-gray-400 sm:text-base">
+            <p className="mt-2 max-w-3xl text-sm text-[#6b5a5f] sm:text-base">
               {specialOffer?.description ??
                 "Grab your favorite products before the deal ends!"}
             </p>

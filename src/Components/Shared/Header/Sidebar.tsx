@@ -90,6 +90,7 @@ export default Sidebar;
 
 const QUICK_LINKS = [
   { label: "Shop all", href: ROUTES.PRODUCTS.HOME },
+  { label: "All categories", href: ROUTES.CATEGORIES },
   { label: "Offers", href: "/offers", accent: true },
   { label: "Combo deals", href: "/combo" },
   { label: "Dhakai Jamdani", href: "/origin/dhakai" },
@@ -287,7 +288,7 @@ const SidebarComponent = ({ handleClose }: { handleClose: () => void }) => {
       <div className="flex items-center gap-3 pt-2">
         <button
           onClick={() => applyFilters()}
-          className="bg-primary flex-1 rounded-md px-4 py-2 text-sm font-medium text-white hover:opacity-95"
+          className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-95"
         >
           Apply Filters
         </button>

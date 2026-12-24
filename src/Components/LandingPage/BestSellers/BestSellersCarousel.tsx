@@ -1,6 +1,10 @@
+"use client";
+
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { useActiveOffers } from "@/hooks/useActiveOffers";
 import { ROUTES } from "@/Routes";
 import { displayFont } from "@/utils/displayFont";
+import { getFlatOfferUnitDiscount } from "@/utils/offerPricing";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./BestSellersCarousel.module.css";
@@ -37,6 +41,7 @@ const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;
  * `getBestSellers` in `app/page.tsx`).
  */
 const BestSellersCarousel = ({ items }: Props) => {
+  const { flatDiscount } = useActiveOffers();
   const all = (items ?? []).filter((item) => item?.slug && item?.mainImageUrl);
   if (all.length < 3) return null;
 
@@ -75,6 +80,10 @@ const BestSellersCarousel = ({ items }: Props) => {
       >
         {list.map((item, index) => {
           const large = index === 0;
+          // The price with the running offer, as on the product cards.
+          const price =
+            item.discountPrice -
+            getFlatOfferUnitDiscount(item.discountPrice, flatDiscount);
           return (
             <li
               key={item._id}
@@ -127,11 +136,11 @@ const BestSellersCarousel = ({ items }: Props) => {
                     }`}
                   >
                     <span className="font-semibold text-[#f3d9a4]">
-                      {taka(item.discountPrice)}
+                      {taka(price)}
                     </span>
                     {item.isAvailable === false ? (
                       <span className="ml-2.5">Sold out</span>
-                    ) : item.discountPrice < item.price ? (
+                    ) : price < item.price ? (
                       <s className="ml-2.5 text-white/80">{taka(item.price)}</s>
                     ) : null}
                   </span>

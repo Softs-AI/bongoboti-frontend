@@ -14,8 +14,7 @@ import { useContext } from "react";
  * layout alongside the occasions, so this adds no request of its own.
  */
 const ShopByFabric = () => {
-  const { fabrics: allFabrics }: ContextDataType =
-    useContext(LocalDataContext);
+  const { fabrics: allFabrics }: ContextDataType = useContext(LocalDataContext);
   const fabrics = (allFabrics ?? []).filter((fabric) => fabric?.name?.trim());
 
   if (!fabrics.length) return null;
@@ -28,7 +27,7 @@ const ShopByFabric = () => {
           <li key={fabric._id} className="m-0">
             <Link
               href={ROUTES.PRODUCTS.FABRIC(encodeURIComponent(fabric.name))}
-              className="inline-block rounded-full border border-[#e7cad1] bg-white px-5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-[#8a1538] hover:bg-[#fbeff2] hover:text-[#6b1030] md:px-7 md:py-2.5 md:text-base"
+              className="inline-block rounded-full border border-[#e7cad1] bg-white px-5 py-2 text-sm font-medium text-[#2b1016] transition hover:border-[#8a1538] hover:bg-[#fbeff2] hover:text-[#6b1030] md:px-7 md:py-2.5 md:text-base"
             >
               {fabric.name.replace(/\s+/g, " ").trim()}
             </Link>

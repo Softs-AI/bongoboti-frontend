@@ -41,6 +41,12 @@ interface Props {
 }
 
 /**
+ * The menu link the pointer still rests on after a click. Kept outside the
+ * component because every page mounts a header of its own.
+ */
+let clickedLink: MenuKey | null = null;
+
+/**
  * The site's one navigation bar.
  *
  * Sticky at the top of every page. From lg the logo sits in the middle with
@@ -190,11 +196,21 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     return () => observer.disconnect();
   }, [menu, pathname, searchOpen, moveThread]);
 
+  /** Not for the link just clicked: its menu would cover the page it led to. */
+  const hoverMenu = (key: MenuKey) => {
+    if (key === clickedLink) return;
+    clickedLink = null;
+    openMenu(key);
+  };
+
   const triggerProps = (key: MenuKey) => ({
     type: "button" as const,
     "aria-haspopup": true,
     "aria-expanded": menu === key,
-    onMouseEnter: () => openMenu(key),
+    onMouseEnter: () => hoverMenu(key),
+    onMouseLeave: () => {
+      clickedLink = null;
+    },
     onClick: () => toggleMenu(key),
   });
 
@@ -253,11 +269,16 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
               />
               <NavTrigger
                 label="Categories"
+                href={ROUTES.CATEGORIES}
                 open={menu === "categories"}
                 active={/^\/(categories|category|main-category)(\/|$)/.test(
                   pathname ?? "",
                 )}
                 {...triggerProps("categories")}
+                onClick={() => {
+                  clickedLink = "categories";
+                  closeAll();
+                }}
               />
 
               {/* Weaves and Combo fold into "More" below xl, where they don't fit. */}
@@ -474,31 +495,53 @@ const NavLink = ({
   </Link>
 );
 
+/** Opens its menu when pointed at. With `href`, a click goes to that page. */
 const NavTrigger = ({
   label,
   open,
   active,
+  href,
+  type,
   ...rest
 }: {
   label: string;
   open: boolean;
   active?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    {...rest}
-    data-nav-item
-    data-current={active || undefined}
-    className={`flex items-center gap-1.5 whitespace-nowrap ${navTextClass}`}
-  >
-    {label}
-    <FiChevronDown
-      aria-hidden
-      className={`text-[13px] opacity-50 transition-transform duration-300 ${
-        open ? "rotate-180" : ""
-      }`}
-    />
-  </button>
-);
+  href?: string;
+  type: "button";
+  "aria-haspopup": boolean;
+  "aria-expanded": boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
+  onClick: () => void;
+}) => {
+  const shared = {
+    ...rest,
+    "data-nav-item": true,
+    "data-current": active || undefined,
+    className: `flex items-center gap-1.5 whitespace-nowrap ${navTextClass}`,
+  };
+  const content = (
+    <>
+      {label}
+      <FiChevronDown
+        aria-hidden
+        className={`text-[13px] opacity-50 transition-transform duration-300 ${
+          open ? "rotate-180" : ""
+        }`}
+      />
+    </>
+  );
+  return href ? (
+    <Link href={href} {...shared}>
+      {content}
+    </Link>
+  ) : (
+    <button type={type} {...shared}>
+      {content}
+    </button>
+  );
+};
 
 /** The word under an action's icon; from lg, where there is room for it. */
 const ActionName = ({ children }: { children: React.ReactNode }) => (

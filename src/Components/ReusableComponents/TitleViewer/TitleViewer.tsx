@@ -1,3 +1,4 @@
+import { displayFont } from "@/utils/displayFont";
 import { HiOutlineArrowRight } from "react-icons/hi";
 
 interface Props {
@@ -25,16 +26,18 @@ const TitleViewer = ({
         {/* Both halves are optional in practice — most call sites pass only one,
             so each is rendered conditionally and the gap comes from the flex
             container rather than a space between them. */}
-        <Heading className="flex flex-wrap items-baseline gap-x-2 text-lg font-bold leading-tight tracking-tight text-[#200f13] md:text-2xl lg:text-3xl">
+        <Heading
+          className={`${displayFont.className} m-0 flex flex-wrap items-baseline gap-x-[0.25em] text-[25px] font-medium leading-tight tracking-[-0.01em] text-[#5f0e27] md:text-[32px] lg:text-[40px]`}
+        >
           {titleOne ? <span>{titleOne}</span> : null}
-          {titleTwo ? <span className="text-[#6b1030]">{titleTwo}</span> : null}
+          {titleTwo ? <span>{titleTwo}</span> : null}
         </Heading>
 
         {/* Accent rule. Sized to itself rather than to the text, so a one-word
             and a four-word title still line up down a page of sections. */}
         <span
           aria-hidden="true"
-          className="mt-2 block h-[3px] w-12 rounded-full bg-gradient-to-r from-[#6b1030] via-primary to-tertiary md:mt-3 md:w-16"
+          className="mt-2 block h-[2px] w-16 bg-gradient-to-r from-[#c9973f] to-[#f3d9a4] md:mt-3 md:w-24"
         />
       </div>
 

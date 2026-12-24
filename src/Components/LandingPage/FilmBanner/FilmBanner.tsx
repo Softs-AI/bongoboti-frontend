@@ -1,9 +1,17 @@
 "use client";
 
-import { displayFont } from "@/utils/displayFont";
+import { Cormorant_Garamond } from "next/font/google";
 import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import styles from "./FilmBanner.module.css";
+
+/** Flowing italic for the titles on film, close to the logo's lettering. */
+const filmFont = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: "500",
+  style: "italic",
+  display: "swap",
+});
 
 interface Props {
   /**
@@ -156,7 +164,7 @@ const FilmBanner = ({
       {/* On phones the title stays clear of the floating cart bag. */}
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-28 text-center sm:pb-12 lg:pb-14">
         <h2
-          className={`${displayFont.className} m-0 text-[clamp(34px,9.6vw,64px)] font-medium leading-[1.1] tracking-[-0.01em] text-white [text-wrap:balance] lg:text-[clamp(64px,6.6vw,112px)]`}
+          className={`${filmFont.className} m-0 text-[clamp(42px,12vw,80px)] leading-none tracking-[-0.015em] text-white [text-wrap:balance] [text-shadow:0_2px_24px_rgba(43,8,20,0.45)] lg:text-[clamp(80px,8.4vw,150px)]`}
         >
           {title.split(" ").map((word, i) => (
             <span key={i}>

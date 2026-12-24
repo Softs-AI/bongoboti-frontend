@@ -15,10 +15,10 @@ const SeeAllOfferButton = ({
   className?: string;
 }) => (
   <Link
-    className={`whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-white hover:underline ${className}`}
+    className={`whitespace-nowrap rounded-full bg-[#5f0e27] px-5 py-2.5 text-sm font-semibold text-[#f3d9a4] transition-colors hover:bg-[#8a1538] hover:text-white ${className}`}
     href={`/offers/${slug}`}
   >
-    See All
+    See all
   </Link>
 );
 

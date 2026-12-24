@@ -1,4 +1,5 @@
 import { ROUTES } from "@/Routes";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { BiPhone } from "react-icons/bi";
@@ -47,11 +48,11 @@ const shopLinks = [
   { label: "Dhakai Jamdani", href: "/origin/dhakai" },
   { label: "Tangail", href: "/origin/tangail" },
   { label: "Benarasi", href: "/origin/benarasi" },
-  { label: "All Products", href: ROUTES.PRODUCTS.HOME },
+  { label: "All Sarees", href: ROUTES.PRODUCTS.HOME },
   { label: "Brands", href: ROUTES.BRANDS.HOME },
   { label: "Categories", href: ROUTES.CATEGORIES },
   { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
-  { label: "Blogs", href: ROUTES.BLOGS.HOME },
+  { label: "Journal", href: ROUTES.BLOGS.HOME },
 ];
 
 const helpLinks = [
@@ -77,9 +78,11 @@ const SOCIAL_ICONS: Record<SocialNetwork, IconType> = {
 
 /** Gold rule under each column heading. */
 const ColumnHeading = ({ children }: { children: React.ReactNode }) => (
-  <h3 className="relative pb-3 text-sm font-bold uppercase tracking-[0.14em] text-tertiary">
+  <h3
+    className={`${displayFont.className} relative pb-3 text-xl font-medium text-[#f3d9a4]`}
+  >
     {children}
-    <span className="absolute bottom-0 left-0 h-[2px] w-10 rounded-full bg-tertiary/70" />
+    <span className="absolute bottom-0 left-0 h-[2px] w-10 bg-[#d9b26a]" />
   </h3>
 );
 
@@ -87,7 +90,7 @@ const FooterLink = ({ href, label }: { href: string; label: string }) => (
   <li>
     <Link
       href={href}
-      className="group inline-flex items-center gap-1.5 rounded text-sm text-[#e8a9bb] transition-colors duration-200 hover:text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary focus-visible:ring-offset-2 focus-visible:ring-offset-[#2c1017]"
+      className="group inline-flex items-center gap-1.5 rounded text-sm text-[#f1cfd8] transition-colors duration-200 hover:text-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tertiary focus-visible:ring-offset-2 focus-visible:ring-offset-[#2c1017]"
     >
       <HiOutlineArrowRight className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100" />
       <span className="-translate-x-4 transition-transform duration-200 group-hover:translate-x-0">
@@ -122,11 +125,11 @@ const Footer = async () => {
 
       <div className="relative mx-auto w-full max-w-[1400px] px-4 md:px-10 lg:px-16">
         {/* Trust strip */}
-        <ul className="grid grid-cols-2 gap-3 border-b border-white/10 py-8 md:grid-cols-4 md:gap-4 md:py-10">
+        <ul className="m-0 grid list-none grid-cols-2 gap-3 border-b border-white/10 py-8 md:grid-cols-4 md:gap-4 md:py-10">
           {trustBadges.map(({ icon: Icon, title, detail }) => (
             <li
               key={title}
-              className="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10 transition-colors duration-200 hover:bg-white/[0.07] md:p-4"
+              className="m-0 flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10 transition-colors duration-200 hover:bg-white/[0.07] md:p-4"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-tertiary/20 text-tertiary">
                 <Icon className="h-6 w-6" />
@@ -135,7 +138,7 @@ const Footer = async () => {
                 <span className="block text-xs font-bold text-white md:text-sm">
                   {title}
                 </span>
-                <span className="block truncate text-[11px] text-[#e8a9bb] md:text-xs">
+                <span className="block text-xs text-[#f1cfd8] md:text-[13px]">
                   {detail}
                 </span>
               </span>
@@ -156,7 +159,7 @@ const Footer = async () => {
                 className="h-[70px] w-auto"
               />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#e8a9bb]">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#f1cfd8]">
               Authentic Dhakai Jamdani, Tangail and Benarasi sarees for
               weddings, festivals and every day. Handpicked fabrics, honest
               details, delivered across Bangladesh.
@@ -174,7 +177,7 @@ const Footer = async () => {
                 <span className="block text-sm font-bold">
                   Refer &amp; Earn · রেফার করে আয় করুন
                 </span>
-                <span className="text-white/85 block text-xs">
+                <span className="block text-[13px] text-white">
                   Friends get 5% off, you get 5% in points
                 </span>
               </span>
@@ -205,7 +208,7 @@ const Footer = async () => {
           {/* Shop */}
           <nav className="lg:col-span-2" aria-label="Shop">
             <ColumnHeading>Shop</ColumnHeading>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="m-0 mt-4 list-none space-y-2.5">
               {shopLinks.map((l) => (
                 <FooterLink key={l.label} {...l} />
               ))}
@@ -214,8 +217,8 @@ const Footer = async () => {
 
           {/* Help */}
           <nav className="lg:col-span-3" aria-label="Customer service">
-            <ColumnHeading>Customer Care</ColumnHeading>
-            <ul className="mt-4 space-y-2.5">
+            <ColumnHeading>Customer care</ColumnHeading>
+            <ul className="m-0 mt-4 list-none space-y-2.5">
               {helpLinks.map((l) => (
                 <FooterLink key={l.label} {...l} />
               ))}
@@ -224,13 +227,13 @@ const Footer = async () => {
 
           {/* Contact */}
           <div className="lg:col-span-3">
-            <ColumnHeading>Get in Touch</ColumnHeading>
-            <ul className="mt-4 space-y-3">
+            <ColumnHeading>Get in touch</ColumnHeading>
+            <ul className="m-0 mt-4 list-none space-y-3">
               {contact.phone ? (
                 <li>
                   <a
                     href={contact.phoneHref}
-                    className="flex items-center gap-3 text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
+                    className="flex items-center gap-3 text-sm text-[#f1cfd8] transition-colors hover:text-tertiary"
                   >
                     <BiPhone className="h-5 w-5 shrink-0 text-tertiary" />
                     {contact.phoneDisplay}
@@ -241,7 +244,7 @@ const Footer = async () => {
                 <li>
                   <a
                     href={contact.emailHref}
-                    className="flex items-center gap-3 break-all text-sm text-[#e8a9bb] transition-colors hover:text-tertiary"
+                    className="flex items-center gap-3 break-all text-sm text-[#f1cfd8] transition-colors hover:text-tertiary"
                   >
                     <MdEmail className="h-5 w-5 shrink-0 text-tertiary" />
                     {contact.email}
@@ -249,7 +252,7 @@ const Footer = async () => {
                 </li>
               ) : null}
               {contact.address ? (
-                <li className="flex items-start gap-3 text-sm leading-relaxed text-[#e8a9bb]">
+                <li className="flex items-start gap-3 text-sm leading-relaxed text-[#f1cfd8]">
                   <IoLocation className="mt-0.5 h-5 w-5 shrink-0 text-tertiary" />
                   {contact.address}
                 </li>
@@ -276,7 +279,7 @@ const Footer = async () => {
       {/* Bottom bar — pb clears the fixed mobile nav in Navbar.tsx */}
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-3 px-4 py-5 pb-24 text-center md:flex-row md:px-10 md:pb-5 md:text-left lg:px-16">
-          <p className="text-xs text-[#e8a9bb]">
+          <p className="text-xs text-[#f1cfd8]">
             © {new Date().getFullYear()} Bongoboti. All rights reserved.
           </p>
 
@@ -285,7 +288,7 @@ const Footer = async () => {
             Cash on Delivery available
           </span>
 
-          <p className="text-xs text-[#e8a9bb]">
+          <p className="text-xs text-[#f1cfd8]">
             Developed by{" "}
             <Link
               href="https://www.softs.ai/"

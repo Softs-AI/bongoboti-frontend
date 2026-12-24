@@ -1,3 +1,4 @@
+import { displayFont } from "@/utils/displayFont";
 import Link from "next/link";
 import { FaCheckCircle, FaClock, FaGift, FaShippingFast } from "react-icons/fa";
 
@@ -30,18 +31,16 @@ const serviceHighlights = [
 const HomePageBottomSection = () => {
   return (
     <>
-      <section className="mt-16 w-full px-2 pb-16 text-gray-700 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
+      <section className="mt-16 w-full px-2 pb-16 text-[#4a3d41] sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         {/* ───── Hero heading ───── */}
         <div className="mb-10 text-center">
-          <h1 className="text-2xl font-bold leading-tight text-gray-900 md:text-3xl lg:text-4xl">
-            Welcome to{" "}
-            <Link href="/" className={linkClass}>
-              Bongoboti
-            </Link>{" "}
-            – Buy Authentic Dhakai, Tangail &amp; Benarasi Sarees in Bangladesh
+          <h1
+            className={`${displayFont.className} mx-auto max-w-5xl text-[28px] font-medium leading-tight tracking-[-0.01em] text-[#5f0e27] [text-wrap:balance] md:text-[40px] lg:text-[48px]`}
+          >
+            Buy authentic Dhakai, Tangail &amp; Benarasi sarees in Bangladesh
           </h1>
-          <h2 className="mt-3 text-lg font-semibold text-gray-600 md:text-xl">
-            Handloom Sarees for Weddings, Eid, Puja and Everyday Elegance
+          <h2 className="mt-4 text-lg font-medium text-[#6b5a5f] md:text-xl">
+            Handloom sarees for weddings, Eid, Puja and everyday elegance
           </h2>
         </div>
 
@@ -73,8 +72,10 @@ const HomePageBottomSection = () => {
 
         {/* ───── Weaves section ───── */}
         <div className="mt-12">
-          <h2 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">
-            Authentic Sarees from Bengal&apos;s Finest Weaves
+          <h2
+            className={`${displayFont.className} mb-4 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
+          >
+            Authentic sarees from Bengal&apos;s finest weaves
           </h2>
 
           <div className="space-y-4 text-base leading-relaxed md:text-lg">
@@ -96,49 +97,49 @@ const HomePageBottomSection = () => {
             </p>
 
             <p>
-              Whether you are shopping for a bridal saree, an Eid outfit, a
-              Puja look, a party saree or a light cotton for daily wear, you
-              will find something that suits the occasion. Each product page
-              lists the fabric, weave and care details so you know exactly what
-              you are buying.
+              Whether you are shopping for a bridal saree, an Eid outfit, a Puja
+              look, a party saree or a light cotton for daily wear, you will
+              find something that suits the occasion. Each product page lists
+              the fabric, weave and care details so you know exactly what you
+              are buying.
             </p>
           </div>
 
           {/* ── Weave cards ── */}
-          <h3 className="mb-4 mt-8 text-lg font-semibold text-gray-800">
-            Popular collections at Bongoboti:
+          <h3 className="mb-4 mt-8 text-lg font-semibold text-[#2b1016]">
+            Popular collections
           </h3>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                label: "Dhakai Jamdani Sarees",
+                label: "Dhakai Jamdani sarees",
                 desc: "Fine muslin with woven motifs",
                 href: "/origin/dhakai",
               },
               {
-                label: "Tangail Sarees",
+                label: "Tangail sarees",
                 desc: "Soft cotton & silk, bold borders",
                 href: "/origin/tangail",
               },
               {
-                label: "Benarasi Sarees",
+                label: "Benarasi sarees",
                 desc: "Rich katan with zari work",
                 href: "/origin/benarasi",
               },
               {
-                label: "Wedding Sarees",
+                label: "Wedding sarees",
                 desc: "Bridal and festive favourites",
-                href: "/products?occasion=wedding",
+                href: "/products?occasion=Wedding",
               },
               {
-                label: "Eid & Puja Sarees",
+                label: "Eid & Puja sarees",
                 desc: "Festive colours and finishes",
-                href: "/products?occasion=eid",
+                href: "/products?occasion=Eid",
               },
               {
-                label: "Daily Wear Sarees",
+                label: "Daily wear sarees",
                 desc: "Light, breathable and easy to care for",
-                href: "/products?occasion=daily-wear",
+                href: "/products?occasion=Daily%20Wear",
               },
             ].map((cat) => (
               <Link
@@ -150,10 +151,10 @@ const HomePageBottomSection = () => {
                   ✦
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-gray-800 group-hover:text-primary">
+                  <span className="block text-base font-semibold text-[#2b1016] group-hover:text-primary">
                     {cat.label}
                   </span>
-                  <span className="block text-xs text-gray-500">
+                  <span className="block text-sm text-[#6b5a5f]">
                     {cat.desc}
                   </span>
                 </span>
@@ -161,7 +162,7 @@ const HomePageBottomSection = () => {
             ))}
           </div>
 
-          <p className="mt-6 text-base leading-relaxed text-gray-600 md:text-lg">
+          <p className="mt-6 text-base leading-relaxed text-[#4a3d41] md:text-lg">
             These carefully curated sarees make it easy to find the right drape
             for every celebration.
           </p>
@@ -169,18 +170,20 @@ const HomePageBottomSection = () => {
 
         {/* ───── Why Choose Bongoboti ───── */}
         <div className="mt-12">
-          <h2 className="mb-6 text-xl font-bold text-gray-900 md:text-2xl">
-            Why Choose Bongoboti for Sarees in Bangladesh
+          <h2
+            className={`${displayFont.className} mb-6 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
+          >
+            Why choose Bongoboti for sarees in Bangladesh
           </h2>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {[
               {
-                title: "100% Authentic Handloom Sarees",
+                title: "100% authentic handloom sarees",
                 text: "Bongoboti offers genuine Dhakai, Tangail and Benarasi sarees sourced directly from trusted weavers and sellers.",
               },
               {
-                title: "Wide Range of Weaves and Fabrics",
+                title: "A wide range of weaves and fabrics",
                 text: (
                   <>
                     Explore{" "}
@@ -200,11 +203,11 @@ const HomePageBottomSection = () => {
                 ),
               },
               {
-                title: "Nationwide Delivery Across Bangladesh",
-                text: "Customers from Dhaka, Chattogram, Sylhet, Rajshahi, Khulna, and other cities can easily order their favourite sarees online.",
+                title: "Delivery across Bangladesh",
+                text: "Customers from Dhaka, Chattogram, Sylhet, Rajshahi, Khulna and other cities can easily order their favourite sarees online.",
               },
               {
-                title: "Fair Prices & Festive Offers",
+                title: "Fair prices and festive offers",
                 text: (
                   <>
                     Bongoboti regularly offers{" "}
@@ -216,7 +219,7 @@ const HomePageBottomSection = () => {
                 ),
               },
               {
-                title: "Easy Online Shopping Experience",
+                title: "Easy online shopping",
                 text: (
                   <>
                     Browse sarees by{" "}
@@ -231,12 +234,12 @@ const HomePageBottomSection = () => {
             ].map((item) => (
               <div
                 key={item.title}
-                className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm"
+                className="rounded-xl border border-[#f0dfe3] bg-white p-5 last:md:col-span-2"
               >
-                <h3 className="mb-2 text-base font-semibold text-gray-900">
+                <h3 className="mb-2 text-lg font-semibold text-[#2b1016]">
                   {item.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-gray-600">
+                <p className="text-base leading-relaxed text-[#4a3d41]">
                   {item.text}
                 </p>
               </div>
@@ -246,41 +249,52 @@ const HomePageBottomSection = () => {
 
         {/* ───── How to choose ───── */}
         <div className="mt-12">
-          <h2 className="mb-4 text-xl font-bold text-gray-900 md:text-2xl">
-            How to Choose Your Perfect Saree
+          <h2
+            className={`${displayFont.className} mb-4 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
+          >
+            How to choose your perfect saree
           </h2>
           <p className="mb-6 text-base leading-relaxed md:text-lg">
-            Choosing a saree is easier when you decide in a few simple steps.
-            At Bongoboti, you can follow this order:
+            Choosing a saree is easier when you decide in a few simple steps. At
+            Bongoboti, you can follow this order:
           </p>
 
           <ol className="space-y-3">
             {[
               {
                 step: "Pick the occasion",
-                text: "— wedding, Eid, Puja, party or daily wear decides how rich the saree should look.",
+                text: "Wedding, Eid, Puja, party or daily wear decides how rich the saree should look.",
               },
               {
                 step: "Choose the fabric",
-                text: "— silk and katan for grandeur, cotton and muslin for comfort in the heat.",
+                text: "Silk and katan for grandeur, cotton and muslin for comfort in the heat.",
               },
               {
                 step: "Select the weave",
                 text: (
                   <>
-                    — <Link href="/origin/dhakai" className={linkClass}>Dhakai Jamdani</Link>,{" "}
-                    <Link href="/origin/tangail" className={linkClass}>Tangail</Link> or{" "}
-                    <Link href="/origin/benarasi" className={linkClass}>Benarasi</Link>.
+                    <Link href="/origin/dhakai" className={linkClass}>
+                      Dhakai Jamdani
+                    </Link>
+                    ,{" "}
+                    <Link href="/origin/tangail" className={linkClass}>
+                      Tangail
+                    </Link>{" "}
+                    or{" "}
+                    <Link href="/origin/benarasi" className={linkClass}>
+                      Benarasi
+                    </Link>
+                    .
                   </>
                 ),
               },
               {
                 step: "Match the colour",
-                text: "— check the product photos; shades may look slightly different on different screens.",
+                text: "Check the product photos; shades may look slightly different on different screens.",
               },
               {
                 step: "Check the care details",
-                text: "— each product page lists how to wash or dry-clean and store your saree.",
+                text: "Each product page lists how to wash or dry-clean and store your saree.",
               },
             ].map((item, i) => (
               <li key={item.step} className="flex items-start gap-3">
@@ -288,13 +302,16 @@ const HomePageBottomSection = () => {
                   {i + 1}
                 </span>
                 <p className="pt-1 text-base leading-relaxed md:text-lg">
-                  <strong>{item.step}</strong> {item.text}
+                  <strong className="font-semibold text-[#2b1016]">
+                    {item.step}.
+                  </strong>{" "}
+                  {item.text}
                 </p>
               </li>
             ))}
           </ol>
 
-          <p className="mt-6 text-base leading-relaxed text-gray-600 md:text-lg">
+          <p className="mt-6 text-base leading-relaxed text-[#4a3d41] md:text-lg">
             Following these steps helps you choose a saree you will enjoy
             wearing for years.
           </p>
@@ -302,10 +319,12 @@ const HomePageBottomSection = () => {
 
         {/* ───── Closing CTA ───── */}
         <div className="mt-12 rounded-2xl bg-gradient-to-br from-primary/5 via-white to-primary/10 p-6 text-center md:p-10">
-          <h2 className="mb-3 text-xl font-bold text-gray-900 md:text-2xl">
-            Bongoboti – Your Trusted Saree Shop in Bangladesh
+          <h2
+            className={`${displayFont.className} mb-3 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
+          >
+            Your trusted saree shop in Bangladesh
           </h2>
-          <div className="mx-auto max-w-3xl space-y-4 text-base leading-relaxed text-gray-600 md:text-lg">
+          <div className="mx-auto max-w-3xl space-y-4 text-base leading-relaxed text-[#4a3d41] md:text-lg">
             <p>
               At Bongoboti, we believe everyone deserves access to genuine,
               beautifully woven sarees. Our goal is to bring Bangladesh&apos;s
@@ -319,13 +338,6 @@ const HomePageBottomSection = () => {
               </Link>{" "}
               today and find the saree that tells your story.
             </p>
-            <p className="font-medium text-gray-800">
-              Visit{" "}
-              <Link href="/" className={linkClass}>
-                Bongoboti
-              </Link>{" "}
-              today and discover handloom sarees you will love to wear.
-            </p>
           </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -333,19 +345,19 @@ const HomePageBottomSection = () => {
               href="/products"
               className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg"
             >
-              Shop All Sarees
+              Shop all sarees
             </Link>
             <Link
               href="/categories"
               className="rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary/5"
             >
-              Browse Categories
+              Browse categories
             </Link>
             <Link
               href="/origin/dhakai"
               className="rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary/5"
             >
-              Explore Dhakai Jamdani
+              See Dhakai Jamdani
             </Link>
           </div>
         </div>

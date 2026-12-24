@@ -1,110 +1,75 @@
-"use client";
+import ListingHeader from "@/Components/ProductsPage/ListingHeader";
+import { LongArrow } from "@/Components/Shared/LowerNavbar/menuParts";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
-import { ROUTES } from "@/Routes";
-import { SingleCategory } from "@/services/bannerBrandCategoryServices";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
 
-const CategoriesList = ({ categories }: { categories: SingleCategory[] }) => {
-  const [searchTerm, setSearchTerm] = useState("");
+export interface CategoryTile {
+  _id: string;
+  name: string;
+  imageUrl: string;
+  href: string;
+}
 
-  const visibleCategories = useMemo(() => {
-    const preparedBrands =
-      categories?.filter(
-        (singleBrand) =>
-          singleBrand?.slug &&
-          singleBrand?.slug !== "All" &&
-          singleBrand?.name?.trim(),
-      ) ?? [];
+/**
+ * Every category as a large photo with its name underneath. Four to a row, two
+ * on a phone.
+ */
+const CategoriesList = ({ categories }: { categories: CategoryTile[] }) => (
+  <div className="pb-12 md:pt-2 lg:pb-16">
+    <ListingHeader
+      title="Shop by category"
+      total={categories.length}
+      noun={["category", "categories"]}
+      // From the end of the list: the first ones are right below.
+      photos={[
+        ...new Set(categories.map((c) => c.imageUrl).filter(Boolean)),
+      ].slice(-5)}
+    />
 
-    if (!searchTerm.trim()) {
-      return preparedBrands;
-    }
-
-    const normalizedSearch = searchTerm.toLowerCase();
-    return preparedBrands.filter((singleBrand) =>
-      singleBrand.name.toLowerCase().includes(normalizedSearch),
-    );
-  }, [categories, searchTerm]);
-
-  const highlightedName = useCallback(
-    (name: string) => {
-      const trimmedTerm = searchTerm.trim();
-      if (!trimmedTerm) return name;
-
-      const lowerName = name.toLowerCase();
-      const lowerTerm = trimmedTerm.toLowerCase();
-      const index = lowerName.indexOf(lowerTerm);
-
-      if (index === -1) return name;
-
-      return (
-        <>
-          {name.slice(0, index)}
-          <mark className="rounded bg-rose-100 px-0.5 text-rose-700">
-            {name.slice(index, index + trimmedTerm.length)}
-          </mark>
-          {name.slice(index + trimmedTerm.length)}
-        </>
-      );
-    },
-    [searchTerm],
-  );
-
-  return (
-    <div className="pb-10 pt-2">
-      {/* Page Header */}
-      <div className="mb-2 flex flex-wrap items-center justify-between bg-slate-50/95 px-4 backdrop-blur md:flex-nowrap">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-800">
-            Shop by Categories
-          </h1>
-          <p className="mt-2 text-gray-500">Explore products by category</p>
-        </div>
-        <div className="space-y-4 bg-slate-50/95 py-4 backdrop-blur">
-          <label htmlFor="category-search">Search Categories</label>
-          <input
-            id="category-search"
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search categories..."
-            className="h-10 w-full rounded-xl border border-slate-300 bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-slate-500 focus:ring-2 focus:ring-slate-200"
-          />
-        </div>
-      </div>
-
-      {/* Categories Grid */}
-      <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        {visibleCategories.map((category: SingleCategory) => (
-          <Link
-            href={ROUTES.PRODUCTS.CATEGORY(category.slug)}
-            key={category._id}
-            className="group cursor-pointer overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:shadow-xl"
-          >
-            {/* Image */}
-            <div className="flex aspect-square items-center justify-center overflow-hidden bg-gray-50">
-              <Image
-                height={100}
-                width={100}
-                src={generateProductImage(category.imageUrl)}
-                alt={category.name}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-              />
-            </div>
-
-            {/* Content */}
-            <div className="p-4 text-center">
-              <p className="mt-3 line-clamp-2 text-xs font-medium text-slate-700 sm:text-sm">
-                {highlightedName(category.name)}
-              </p>
-            </div>
-          </Link>
+    {categories.length ? (
+      <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-x-3 gap-y-5 p-0 sm:gap-x-5 md:grid-cols-4 lg:mt-7 lg:gap-x-6 lg:gap-y-8">
+        {categories.map((category, index) => (
+          <li key={category._id} className="m-0">
+            <Link
+              href={category.href}
+              className="menu-arrow-host group block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538]"
+            >
+              <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-[#f3dfe4]">
+                {category.imageUrl ? (
+                  <Image
+                    src={generateProductImage(category.imageUrl)}
+                    alt=""
+                    fill
+                    priority={index < 4}
+                    sizes="(min-width: 768px) 25vw, 50vw"
+                    className="object-cover transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-105"
+                  />
+                ) : null}
+              </span>
+              <span className="mt-3 flex items-center justify-between gap-2 text-[#5f0e27] lg:mt-4">
+                <span
+                  className={`${displayFont.className} text-xl font-medium leading-tight lg:text-[clamp(25px,2.1vw,36px)]`}
+                >
+                  {/* Every category here is a saree, so the word is left out. */}
+                  {category.name.trim().replace(/\s+sarees?$/i, "")}
+                  <span className="sr-only"> sarees</span>
+                </span>
+                <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d9b26a] transition-colors duration-300 group-hover:border-[#5f0e27] group-hover:bg-[#5f0e27] group-hover:text-[#f3d9a4] sm:flex">
+                  <LongArrow />
+                </span>
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
-    </div>
-  );
-};
+      </ul>
+    ) : (
+      <p className="m-0 mt-10 text-center text-base text-[#4a3d41]">
+        Categories are unavailable right now. Please try again in a moment.
+      </p>
+    )}
+  </div>
+);
 
 export default CategoriesList;

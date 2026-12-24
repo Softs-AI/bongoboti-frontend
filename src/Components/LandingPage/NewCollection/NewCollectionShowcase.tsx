@@ -2,8 +2,10 @@
 
 import { LongArrow } from "@/Components/Shared/LowerNavbar/menuParts";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { useActiveOffers } from "@/hooks/useActiveOffers";
 import { ROUTES } from "@/Routes";
 import { displayFont } from "@/utils/displayFont";
+import { getFlatOfferUnitDiscount } from "@/utils/offerPricing";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -53,6 +55,10 @@ const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;
  */
 const NewCollectionShowcase = ({ items }: Props) => {
   const list = (items ?? []).filter((item) => item?.slug && item?.mainImageUrl);
+  const { flatDiscount } = useActiveOffers();
+  /** The price with the running offer, as on the product cards. */
+  const offerPrice = (price: number) =>
+    price - getFlatOfferUnitDiscount(price, flatDiscount);
   const [open, setOpen] = useState(1);
   const headerRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef<number | undefined>(undefined);
@@ -191,9 +197,9 @@ const NewCollectionShowcase = ({ items }: Props) => {
                     style={{ "--step": 2 } as CSSProperties}
                   >
                     <span className="font-semibold text-[#f3d9a4]">
-                      {taka(item.discountPrice)}
+                      {taka(offerPrice(item.discountPrice))}
                     </span>
-                    {item.discountPrice < item.price ? (
+                    {offerPrice(item.discountPrice) < item.price ? (
                       <s className="ml-3 text-white/80">{taka(item.price)}</s>
                     ) : null}
                   </span>
