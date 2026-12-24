@@ -48,7 +48,7 @@ const MegaPanel = ({
 
   return (
     <div
-      className="store-mega-panel absolute inset-x-0 top-full overflow-hidden bg-white text-[#200f13]"
+      className="store-mega-panel absolute inset-x-0 top-full overflow-hidden text-[#200f13]"
       data-closing={closing || undefined}
       style={{ height }}
       onMouseEnter={closing ? undefined : onMouseEnter}

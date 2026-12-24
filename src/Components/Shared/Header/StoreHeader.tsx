@@ -298,7 +298,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
           <HeaderLogo />
 
           {/* ---------- right: the other links, then the actions ---------- */}
-          <div className="flex items-center justify-end gap-5 2xl:gap-9">
+          <div className="flex items-center justify-end gap-5 min-[1760px]:gap-9">
             <nav
               aria-label="More"
               className={navClass}
@@ -399,6 +399,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 name="Cart"
                 count={cartCount}
                 className="header-cart max-md:hidden"
+                nameClass={displayFont.className}
               >
                 {/* Products added to the cart fly here (flyToCartAnimation). */}
                 <span data-cart-target className="flex">
@@ -477,9 +478,10 @@ const HeaderLogo = () => (
   </Link>
 );
 
-const navClass = "hidden h-20 items-stretch gap-5 lg:flex xl:gap-6 2xl:gap-10";
+const navClass =
+  "hidden h-20 items-stretch gap-5 lg:flex xl:gap-6 min-[1760px]:gap-10";
 
-const navTextClass = `${displayFont.className} store-nav-item text-[17px] font-medium 2xl:text-[19px]`;
+const navTextClass = `${displayFont.className} store-nav-item text-[17px] font-medium min-[1760px]:text-[19px]`;
 
 const NavLink = ({
   href,
@@ -555,9 +557,13 @@ const NavTrigger = ({
 };
 
 /** An action's name: shown under its seal when pointed at (globals.css). */
-const ActionName = ({ children }: { children: React.ReactNode }) => (
-  <span className="header-action__name">{children}</span>
-);
+const ActionName = ({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) => <span className={`header-action__name ${className}`}>{children}</span>;
 
 const ActionLink = ({
   href,
@@ -565,6 +571,7 @@ const ActionLink = ({
   label = name,
   count,
   className = "",
+  nameClass,
   children,
 }: {
   href: string;
@@ -573,6 +580,7 @@ const ActionLink = ({
   label?: string;
   count?: number;
   className?: string;
+  nameClass?: string;
   children: React.ReactNode;
 }) => (
   <Link
@@ -581,7 +589,7 @@ const ActionLink = ({
     className={`header-action ${className}`}
   >
     {children}
-    <ActionName>{name}</ActionName>
+    <ActionName className={nameClass}>{name}</ActionName>
     {count ? (
       <span key={count} className="header-action__count">
         {count}
