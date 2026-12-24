@@ -1,0 +1,64 @@
+"use client";
+
+import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
+import { ROUTES } from "@/Routes";
+import { useContext } from "react";
+import {
+  MENU_GRID,
+  MenuFolds,
+  MenuHeading,
+  MenuList,
+  MenuPromo,
+  rise,
+} from "./menuParts";
+
+/** The navbar's "Offers" panel, shown while the admin has offers in the menu. */
+const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const { navbarOffers }: ContextDataType = useContext(LocalDataContext);
+
+  return (
+    <div className={MENU_GRID}>
+      <MenuFolds
+        title="Save on sarees"
+        items={[
+          {
+            label: "All offers",
+            note: "Every offer running now",
+            href: "/offers",
+            photo: "/video/saree-models-desktop-v2.webp",
+          },
+          {
+            label: "Combo deals",
+            note: "Sarees priced together",
+            href: "/combo",
+            photo: "/video/saree-hero-mobile-v1.webp",
+          },
+        ]}
+        sizes="480px"
+        onNavigate={onNavigate}
+      />
+      <section className="lg:col-span-2">
+        <div className="menu-rise" style={rise(1)}>
+          <MenuHeading>Running now</MenuHeading>
+        </div>
+        <MenuList
+          start={2}
+          items={(navbarOffers ?? []).map((offer) => ({
+            label: offer.navbarLabel || offer.title,
+            href: `/offers/${offer.slug}`,
+          }))}
+          onNavigate={onNavigate}
+        />
+      </section>
+      <MenuPromo
+        title="The new collection"
+        text="Fresh handloom sarees, straight from the loom."
+        main={{ label: "Shop all sarees", href: ROUTES.PRODUCTS.HOME }}
+        other={{ label: "Browse categories", href: ROUTES.CATEGORIES }}
+        onNavigate={onNavigate}
+      />
+    </div>
+  );
+};
+
+export default OffersMenu;

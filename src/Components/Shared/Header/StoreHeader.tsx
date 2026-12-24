@@ -1,44 +1,37 @@
 "use client";
-import { useCompareList } from "@/Components/Compare/compareList";
-import { NavbarOffer } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
 import { OfferCountdownBar } from "@/Components/ReusableComponents/OfferPrice/OfferCountdown";
-import CategoryMegaMenu from "@/Components/Shared/LowerNavbar/CategoryMegaMenu";
-import AttributeMenu from "@/Components/Shared/LowerNavbar/AttributeMenu";
+import MegaPanel, {
+  type MegaKey,
+} from "@/Components/Shared/LowerNavbar/MegaPanel";
 import { attributesFor } from "@/services/attributeServices";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
+import { usePresence } from "@/hooks/usePresence";
 import { ROUTES } from "@/Routes";
+import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useContext, useEffect, useRef, useState } from "react";
-import {
-  FiChevronDown,
-  FiHeart,
-  FiMenu,
-  FiSearch,
-  FiShoppingBag,
-  FiUser,
-  FiX,
-} from "react-icons/fi";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { FiChevronDown } from "react-icons/fi";
+import { PiListLight, PiUserLight, PiXLight } from "react-icons/pi";
 import logo from "../../../dummyImages/logo.png";
 import BottomBarForMobile from "./BottomBarForMobile";
+import { AccountIcon, CartIcon, SearchIcon, WishlistIcon } from "./HeaderIcons";
 import HeaderSearch from "./HeaderSearch";
 import Sidebar from "./Sidebar";
 import UserMenuDropdown from "./UserMenuDropdown";
 
-type MenuKey =
-  | "attributes"
-  | "categories"
-  | "offers"
-  | "more"
-  | "account";
+type MenuKey = MegaKey | "account";
 
-/** Panels that span the full width of the header. */
-const MEGA_MENUS: MenuKey[] = ["attributes", "categories"];
-
-/** Scrolled this far (px), the header turns solid. */
-const SOLID_AFTER = 16;
+/** Scrolled this far (px), the header gains its shadow. */
+const SHADOW_AFTER = 16;
 /** Grace period before a hover menu closes, so diagonal mouse paths survive. */
 const CLOSE_DELAY = 140;
 
@@ -49,13 +42,16 @@ interface Props {
 }
 
 /**
+ * The menu link the pointer still rests on after a click. Kept outside the
+ * component because every page mounts a header of its own.
+ */
+let clickedLink: MenuKey | null = null;
+
+/**
  * The site's one navigation bar.
  *
- * Sticky at the top of every page. On a page with a hero marked
- * `data-hero-overlay` it starts transparent with white type laid over the
- * hero, and turns solid white once the page scrolls, the pointer rests on it
- * or a menu opens. The colour switch lives in globals.css (`.store-header`), so
- * it is right on the first paint with no client-side measurement.
+ * Sticky at the top of every page. From lg the logo sits in the middle with
+ * the shopping links on its left and the rest, then the actions, on its right.
  */
 const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
   const pathname = usePathname();
@@ -66,15 +62,12 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     prefetchTaxonomyFilters,
     attributes,
   }: ContextDataType = useContext(LocalDataContext);
-  const compareList = useCompareList();
 
   const [scrolled, setScrolled] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [menu, setMenu] = useState<MenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const hasMenuAttributes =
-    attributesFor(attributes, "showInMenu").length > 0;
+  const hasMenuAttributes = attributesFor(attributes, "showInMenu").length > 0;
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** When the current menu was opened by hover; see `toggleMenu`. */
@@ -84,7 +77,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     let frame = 0;
     const update = () => {
       frame = 0;
-      setScrolled(window.scrollY > SOLID_AFTER);
+      setScrolled(window.scrollY > SHADOW_AFTER);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -128,7 +121,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
 
   const openMenu = (key: MenuKey) => {
     cancelClose();
-    if (key === "attributes") prefetchTaxonomyFilters();
+    if (key === "sarees") prefetchTaxonomyFilters();
     setMenu((current) => {
       if (current !== key) openedAt.current = Date.now();
       return key;
@@ -167,14 +160,60 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
   const wishlistCount = userHeaderDetails?.wishlistCount;
   const user = userHeaderDetails?.userDetails;
 
-  const solid = scrolled || hovered || Boolean(menu) || searchOpen;
-  const isMegaOpen = menu !== null && MEGA_MENUS.includes(menu);
+  const megaMenu = menu === "account" ? null : menu;
+  const scrim = usePresence(megaMenu || searchOpen ? true : null, 240);
+
+  /* One gold thread under the links: it slides to the link pointed at, and
+     rests under the open menu or the current page. */
+  const navRef = useRef<HTMLDivElement>(null);
+  const threadRef = useRef<HTMLSpanElement>(null);
+  const moveThread = useCallback((to?: Element | null) => {
+    const nav = navRef.current;
+    const thread = threadRef.current;
+    if (!nav || !thread) return;
+    const target =
+      to ??
+      nav.querySelector('[data-nav-item][aria-expanded="true"]') ??
+      nav.querySelector("[data-nav-item][data-current]");
+    const box = target?.getBoundingClientRect();
+    if (!box?.width) {
+      thread.style.opacity = "0";
+      return;
+    }
+    // Appearing from nothing it starts in place; only later moves slide.
+    const appearing = thread.style.opacity !== "1";
+    if (appearing) thread.style.transitionProperty = "opacity";
+    thread.style.transform = `translateX(${box.left - nav.getBoundingClientRect().left}px) scaleX(${box.width})`;
+    if (appearing) {
+      void thread.offsetWidth;
+      thread.style.transitionProperty = "";
+    }
+    thread.style.opacity = "1";
+  }, []);
+  useEffect(() => {
+    moveThread();
+    if (!navRef.current) return;
+    // Also fires when the font or the offers arrive and the links shift.
+    const observer = new ResizeObserver(() => moveThread());
+    observer.observe(navRef.current);
+    return () => observer.disconnect();
+  }, [menu, pathname, searchOpen, moveThread]);
+
+  /** Not for the link just clicked: its menu would cover the page it led to. */
+  const hoverMenu = (key: MenuKey) => {
+    if (key === clickedLink) return;
+    clickedLink = null;
+    openMenu(key);
+  };
 
   const triggerProps = (key: MenuKey) => ({
     type: "button" as const,
     "aria-haspopup": true,
     "aria-expanded": menu === key,
-    onMouseEnter: () => openMenu(key),
+    onMouseEnter: () => hoverMenu(key),
+    onMouseLeave: () => {
+      clickedLink = null;
+    },
     onClick: () => toggleMenu(key),
   });
 
@@ -184,36 +223,38 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
 
       <header
         className="store-header sticky top-0"
-        data-solid={solid || undefined}
         data-scrolled={scrolled || undefined}
         style={{ zIndex }}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => {
-          setHovered(false);
-          scheduleClose();
-        }}
+        onMouseLeave={scheduleClose}
       >
-        <div className="relative mx-auto grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:grid-cols-[auto_1fr_auto] lg:gap-6 lg:px-10 xl:px-16">
-          {/* ---------- left: menu button (small screens) / logo ---------- */}
+        <div
+          ref={navRef}
+          className="relative mx-auto grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:h-20 lg:gap-8 lg:px-10 xl:px-16"
+          onMouseOver={(event) => {
+            const item = (event.target as Element).closest("[data-nav-item]");
+            if (item) moveThread(item);
+          }}
+          onMouseLeave={() => moveThread()}
+        >
+          <span
+            ref={threadRef}
+            aria-hidden
+            className="nav-thread hidden lg:block"
+          />
+
+          {/* ---------- left: menu button (small screens) / shopping links ---------- */}
           <div className="flex items-center">
             <button
               type="button"
               aria-label="Open menu"
-              className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-black/5 lg:hidden"
+              className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 hover:bg-[#fbeef1] lg:hidden"
               onClick={() => setDrawerOpen(true)}
             >
-              <FiMenu className="text-[22px]" />
+              <PiListLight className="text-[26px]" />
             </button>
-            <HeaderLogo className="hidden lg:block" />
-          </div>
-
-          {/* ---------- centre: logo (small screens) / primary nav ---------- */}
-          <div className="flex min-w-0 justify-center lg:w-full">
-            <HeaderLogo className="lg:hidden" />
-
             <nav
-              aria-label="Main"
-              className={`${searchOpen ? "lg:hidden" : "lg:flex"} hidden h-[72px] items-stretch gap-5 xl:gap-7`}
+              aria-label="Shop"
+              className={navClass}
               onMouseLeave={scheduleClose}
             >
               <NavLink
@@ -226,17 +267,36 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
 
               {hasMenuAttributes && (
                 <NavTrigger
-                  label="Shop by"
-                  open={menu === "attributes"}
-                  {...triggerProps("attributes")}
+                  label="Sarees"
+                  open={menu === "sarees"}
+                  {...triggerProps("sarees")}
                 />
               )}
               <NavTrigger
                 label="Categories"
+                href={ROUTES.CATEGORIES}
                 open={menu === "categories"}
+                active={/^\/(categories|category|main-category)(\/|$)/.test(
+                  pathname ?? "",
+                )}
                 {...triggerProps("categories")}
+                onClick={() => {
+                  clickedLink = "categories";
+                  closeAll();
+                }}
               />
+            </nav>
+          </div>
 
+          <HeaderLogo />
+
+          {/* ---------- right: the other links, then the actions ---------- */}
+          <div className="flex items-center justify-end gap-5 xl:gap-7">
+            <nav
+              aria-label="More"
+              className={navClass}
+              onMouseLeave={scheduleClose}
+            >
               <NavLink
                 href="/combo"
                 active={pathname?.startsWith("/combo")}
@@ -247,35 +307,15 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
               </NavLink>
 
               {navbarOffers?.length ? (
-                <div className="relative flex">
-                  <NavTrigger
-                    label="Offers"
-                    accent
-                    open={menu === "offers"}
-                    active={pathname?.startsWith("/offers")}
-                    {...triggerProps("offers")}
-                  />
-                  {menu === "offers" && (
-                    <Dropdown align="center">
-                      {navbarOffers.map((offer: NavbarOffer) => (
-                        <DropdownLink
-                          key={offer._id}
-                          href={`/offers/${offer.slug}`}
-                        >
-                          {offer.navbarLabel || offer.title}
-                        </DropdownLink>
-                      ))}
-                      <DropdownDivider />
-                      <DropdownLink href="/offers" strong>
-                        All offers →
-                      </DropdownLink>
-                    </Dropdown>
-                  )}
-                </div>
+                <NavTrigger
+                  label="Offers"
+                  open={menu === "offers"}
+                  active={pathname?.startsWith("/offers")}
+                  {...triggerProps("offers")}
+                />
               ) : (
                 <NavLink
                   href="/offers"
-                  accent
                   active={pathname?.startsWith("/offers")}
                   onMouseEnter={scheduleClose}
                 >
@@ -283,140 +323,111 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 </NavLink>
               )}
 
-              <div className="relative flex">
-                <NavTrigger
-                  label="More"
-                  open={menu === "more"}
-                  {...triggerProps("more")}
-                />
-                {menu === "more" && (
-                  <Dropdown align="right">
-                    <div className="xl:hidden">
-                      <DropdownLink href="/combo">Combo deals</DropdownLink>
-                      <DropdownDivider />
-                    </div>
-                    <DropdownLink
-                      href={ROUTES.COMPARE(compareList)}
-                      hint={compareList.length ? `${compareList.length}` : undefined}
-                    >
-                      Compare
-                    </DropdownLink>
-                    <DropdownLink href={ROUTES.REFER_AND_EARN}>
-                      Refer &amp; Earn
-                    </DropdownLink>
-                    <DropdownLink href="/track">Track order</DropdownLink>
-                    <DropdownDivider />
-                    <DropdownLink href={ROUTES.REVIEWS}>
-                      Customer reviews
-                    </DropdownLink>
-                    <DropdownLink href={ROUTES.VIDEOS}>Videos</DropdownLink>
-                    <DropdownLink href={ROUTES.BLOGS.HOME}>Journal</DropdownLink>
-                    <DropdownLink href={ROUTES.CONTACT_US}>Contact us</DropdownLink>
-                  </Dropdown>
-                )}
-              </div>
+              <NavTrigger
+                label="More"
+                open={menu === "more"}
+                {...triggerProps("more")}
+              />
             </nav>
 
-            {/* Search lives in the bar itself. From lg it takes the links'
-                place; below that it covers the whole row. */}
-            {searchOpen && (
-              <div className="absolute inset-0 z-10 flex items-center gap-2 bg-white px-4 sm:px-6 lg:static lg:inset-auto lg:w-full lg:max-w-2xl lg:bg-transparent lg:px-0">
+            <div className="flex items-center lg:gap-1">
+              <button
+                type="button"
+                aria-label="Search"
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  setMenu(null);
+                  setSearchOpen((open) => !open);
+                }}
+                className="header-action"
+              >
+                <SearchIcon />
+                <ActionName>Search</ActionName>
+              </button>
+
+              {user ? (
+                <div
+                  className="relative hidden md:block"
+                  onMouseEnter={() => openMenu("account")}
+                  onMouseLeave={scheduleClose}
+                >
+                  <button
+                    type="button"
+                    aria-label="Account"
+                    aria-haspopup
+                    aria-expanded={menu === "account"}
+                    onClick={() => toggleMenu("account")}
+                    className="header-action"
+                  >
+                    <Avatar name={user.name} picture={user.profilePicture} />
+                    <ActionName>Account</ActionName>
+                  </button>
+                  {menu === "account" && (
+                    <UserMenuDropdown userDetails={userHeaderDetails} />
+                  )}
+                </div>
+              ) : (
+                <ActionLink
+                  href={ROUTES.LOG_IN("")}
+                  name="Log in"
+                  label="Log in or sign up"
+                  className="max-md:hidden"
+                >
+                  <AccountIcon />
+                </ActionLink>
+              )}
+
+              <ActionLink
+                href={ROUTES.WISHLIST}
+                name="Wishlist"
+                count={wishlistCount}
+                className="max-md:hidden"
+              >
+                <WishlistIcon />
+              </ActionLink>
+
+              <ActionLink href={ROUTES.CART} name="Cart" count={cartCount}>
+                <CartIcon />
+              </ActionLink>
+            </div>
+          </div>
+
+          {/* Search: from lg it takes the links' place beside the logo; below
+              that it opens as a second row, so the logo stays in view. */}
+          {searchOpen && (
+            <div className="store-header-search absolute inset-x-0 top-full z-10 flex items-center gap-2 bg-white px-4 pb-3 pt-1 sm:px-6 lg:inset-0 lg:grid lg:grid-cols-[minmax(156px,1fr)_minmax(0,48rem)_minmax(40px,1fr)] lg:gap-6 lg:px-10 lg:py-0 xl:px-16">
+              <div className="hidden lg:block">
+                <HeaderLogo />
+              </div>
+              <div className="min-w-0 flex-1">
                 <HeaderSearch autoFocus onDone={() => setSearchOpen(false)} />
-                <button
-                  type="button"
-                  aria-label="Close search"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[20px] text-gray-700 transition hover:bg-black/5 lg:hidden"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  <FiX />
-                </button>
               </div>
-            )}
-          </div>
-
-          {/* ---------- right: actions ---------- */}
-          <div className="flex items-center justify-end gap-0.5 sm:gap-1">
-            <IconButton
-              label={searchOpen ? "Close search" : "Search"}
-              onClick={() => {
-                setMenu(null);
-                setSearchOpen((open) => !open);
-              }}
-            >
-              {searchOpen ? <FiX /> : <FiSearch />}
-            </IconButton>
-
-            {user ? (
-              <div
-                className="relative hidden md:block"
-                onMouseEnter={() => openMenu("account")}
-                onMouseLeave={scheduleClose}
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={() => setSearchOpen(false)}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[25px] transition-colors duration-200 hover:bg-[#fbeef1] hover:text-[#8a1538]"
               >
-                <button
-                  type="button"
-                  aria-label="Account"
-                  aria-haspopup
-                  aria-expanded={menu === "account"}
-                  onClick={() => toggleMenu("account")}
-                  className="flex h-10 w-10 items-center justify-center rounded-full transition hover:bg-black/5"
-                >
-                  <Avatar
-                    name={user.name}
-                    picture={user.profilePicture}
-                  />
-                </button>
-                {menu === "account" && (
-                  <UserMenuDropdown userDetails={userHeaderDetails} />
-                )}
-              </div>
-            ) : (
-              <IconLink
-                href={ROUTES.LOG_IN("")}
-                label="Log in or sign up"
-                className="hidden md:flex"
-              >
-                <FiUser />
-              </IconLink>
-            )}
-
-            <IconLink
-              href={ROUTES.WISHLIST}
-              label="Wishlist"
-              count={wishlistCount}
-              className="hidden md:flex"
-            >
-              <FiHeart />
-            </IconLink>
-
-            <IconLink href={ROUTES.CART} label="Cart" count={cartCount}>
-              <FiShoppingBag />
-            </IconLink>
-          </div>
+                <PiXLight />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* ---------- full-width panels ---------- */}
-        {/* Full-width sheet under the bar, content aligned with the bar's. */}
-        {isMegaOpen && (
-          <div
-            className="store-mega-panel absolute inset-x-0 top-full border-t border-[#efe3e6] bg-white text-[#200f13] shadow-[0_30px_60px_-30px_rgba(32,15,19,0.45)]"
-            onMouseEnter={cancelClose}
-          >
-            <div className="max-h-[calc(100vh-120px)] overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-16">
-              {menu === "attributes" && <AttributeMenu onNavigate={closeAll} />}
-              {menu === "categories" && (
-                <CategoryMegaMenu onNavigate={closeAll} />
-              )}
-            </div>
-          </div>
-        )}
-
+        <MegaPanel
+          menu={megaMenu}
+          onMouseEnter={cancelClose}
+          onNavigate={closeAll}
+        />
       </header>
 
       {/* Dims the page behind an open panel; a click on it closes the panel. */}
-      {(isMegaOpen || searchOpen) && (
+      {scrim.shown && (
         <div
           aria-hidden
-          className="fixed inset-0 bg-black/30 backdrop-blur-[1px]"
+          className="store-scrim fixed inset-0 bg-[#200f13]/40"
+          data-closing={scrim.closing || undefined}
           style={{ zIndex: zIndex - 1 }}
           onClick={closeAll}
         />
@@ -425,7 +436,10 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
       <div className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 md:hidden">
         <BottomBarForMobile />
       </div>
-      <Sidebar openFilterSlider={drawerOpen} setOpenFilterSlider={setDrawerOpen} />
+      <Sidebar
+        openFilterSlider={drawerOpen}
+        setOpenFilterSlider={setDrawerOpen}
+      />
     </>
   );
 };
@@ -434,39 +448,32 @@ export default StoreHeader;
 
 /* -------------------------------------------------------------------------- */
 
-const HeaderLogo = ({ className = "" }: { className?: string }) => (
-  <Link href={ROUTES.HOME} aria-label="Bongoboti home" className={className}>
+const HeaderLogo = () => (
+  <Link href={ROUTES.HOME} aria-label="Bongoboti home">
     <Image
       src={logo}
       alt="Bongoboti"
-      width={120}
-      height={40}
+      width={160}
+      height={54}
       priority
-      className="store-header-logo h-8 w-[96px] object-contain lg:h-10 lg:w-[120px]"
+      className="h-8 w-[96px] object-contain lg:h-[52px] lg:w-[156px]"
     />
   </Link>
 );
 
-/** Underline that grows in from the left on hover, and stays when active. */
-const underline = (active?: boolean) =>
-  `relative after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:origin-left after:bg-current after:transition-transform after:duration-300 ${
-    active ? "after:scale-x-100" : "after:scale-x-0 group-hover:after:scale-x-100"
-  }`;
+const navClass = "hidden h-20 items-stretch gap-5 lg:flex xl:gap-7";
 
-const navTextClass =
-  "text-[12px] font-medium uppercase tracking-[0.12em] xl:text-[12.5px] xl:tracking-[0.14em]";
+const navTextClass = `${displayFont.className} store-nav-item text-[17px] font-medium`;
 
 const NavLink = ({
   href,
   active,
-  accent,
   className = "",
   onMouseEnter,
   children,
 }: {
   href: string;
   active?: boolean;
-  accent?: boolean;
   className?: string;
   onMouseEnter?: () => void;
   children: React.ReactNode;
@@ -474,124 +481,98 @@ const NavLink = ({
   <Link
     href={href}
     onMouseEnter={onMouseEnter}
-    className={`group flex items-center whitespace-nowrap ${navTextClass} ${
-      accent ? "store-header-accent" : ""
-    } ${className}`}
+    data-nav-item
+    data-current={active || undefined}
+    aria-current={active ? "page" : undefined}
+    className={`flex items-center whitespace-nowrap ${navTextClass} ${className}`}
   >
-    <span className={underline(active)}>{children}</span>
+    {children}
   </Link>
 );
 
+/** Opens its menu when pointed at. With `href`, a click goes to that page. */
 const NavTrigger = ({
   label,
   open,
   active,
-  accent,
+  href,
+  type,
   ...rest
 }: {
   label: string;
   open: boolean;
   active?: boolean;
-  accent?: boolean;
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
-  <button
-    {...rest}
-    className={`group flex items-center gap-1 whitespace-nowrap ${navTextClass} ${
-      accent ? "store-header-accent" : ""
-    }`}
-  >
-    <span className={underline(open || active)}>{label}</span>
-    <FiChevronDown
-      aria-hidden
-      className={`text-[13px] opacity-70 transition-transform duration-200 ${
-        open ? "rotate-180" : ""
-      }`}
-    />
-  </button>
-);
-
-const Dropdown = ({
-  align,
-  children,
-}: {
-  align: "center" | "right";
-  children: React.ReactNode;
-}) => (
-  <div
-    className={`absolute top-full z-10 pt-1 ${
-      align === "center" ? "left-1/2 -translate-x-1/2" : "right-0"
-    }`}
-  >
-    <div className="min-w-[220px] rounded-xl border border-gray-100 bg-white py-2 text-gray-800 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.35)]">
-      {children}
-    </div>
-  </div>
-);
-
-const DropdownLink = ({
-  href,
-  hint,
-  strong,
-  children,
-}: {
-  href: string;
-  hint?: string;
-  strong?: boolean;
-  children: React.ReactNode;
-}) => (
-  <Link
-    href={href}
-    className={`flex items-center justify-between gap-6 px-5 py-2 text-sm transition hover:bg-[#faf3f5] hover:text-primary ${
-      strong ? "font-semibold text-primary" : ""
-    }`}
-  >
-    <span>{children}</span>
-    {hint ? <span className="text-xs text-gray-400">{hint}</span> : null}
-  </Link>
-);
-
-const DropdownDivider = () => <div className="mx-5 my-2 h-px bg-gray-100" />;
-
-const iconClass =
-  "relative flex h-10 w-10 items-center justify-center rounded-full text-[20px] transition hover:bg-black/5";
-
-const CountBadge = ({ count }: { count?: number }) =>
-  count ? (
-    <span className="absolute right-0.5 top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white">
-      {count}
-    </span>
-  ) : null;
-
-const IconButton = ({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
+  href?: string;
+  type: "button";
+  "aria-haspopup": boolean;
+  "aria-expanded": boolean;
+  onMouseEnter: () => void;
+  onMouseLeave: () => void;
   onClick: () => void;
-  children: React.ReactNode;
-}) => (
-  <button type="button" aria-label={label} onClick={onClick} className={iconClass}>
+}) => {
+  const shared = {
+    ...rest,
+    "data-nav-item": true,
+    "data-current": active || undefined,
+    className: `flex items-center gap-1.5 whitespace-nowrap ${navTextClass}`,
+  };
+  const content = (
+    <>
+      {label}
+      <FiChevronDown
+        aria-hidden
+        className={`text-[13px] opacity-50 transition-transform duration-300 ${
+          open ? "rotate-180" : ""
+        }`}
+      />
+    </>
+  );
+  return href ? (
+    <Link href={href} {...shared}>
+      {content}
+    </Link>
+  ) : (
+    <button type={type} {...shared}>
+      {content}
+    </button>
+  );
+};
+
+/** The word under an action's icon; from lg, where there is room for it. */
+const ActionName = ({ children }: { children: React.ReactNode }) => (
+  <span className="hidden text-xs font-medium leading-4 lg:block">
     {children}
-  </button>
+  </span>
 );
 
-const IconLink = ({
+const ActionLink = ({
   href,
-  label,
+  name,
+  label = name,
   count,
   className = "",
   children,
 }: {
   href: string;
-  label: string;
+  name: string;
+  /** Read out instead of `name` where that alone is too short. */
+  label?: string;
   count?: number;
   className?: string;
   children: React.ReactNode;
 }) => (
-  <Link href={href} aria-label={label} className={`${iconClass} ${className}`}>
+  <Link
+    href={href}
+    aria-label={count ? `${label}, ${count} items` : label}
+    className={`header-action ${className}`}
+  >
     {children}
-    <CountBadge count={count} />
+    <ActionName>{name}</ActionName>
+    {count ? (
+      <span key={count} className="header-action__count">
+        {count}
+      </span>
+    ) : null}
   </Link>
 );
 
@@ -599,7 +580,11 @@ const Avatar = ({ name, picture }: { name?: string; picture?: string }) => {
   if (picture) {
     return (
       <Image
-        src={picture.includes("https") ? picture : generateProductImage(picture) ?? ""}
+        src={
+          picture.includes("https")
+            ? picture
+            : (generateProductImage(picture) ?? "")
+        }
         alt=""
         width={28}
         height={28}
@@ -609,7 +594,7 @@ const Avatar = ({ name, picture }: { name?: string; picture?: string }) => {
   }
   return (
     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-semibold uppercase text-white">
-      {name?.slice(0, 1) || <FiUser />}
+      {name?.slice(0, 1) || <PiUserLight />}
     </span>
   );
 };

@@ -1,106 +1,76 @@
-import classNames from "classnames";
-import { ToastBar, Toaster } from "react-hot-toast";
-import {
-  FiAlertCircle,
-  FiAlertTriangle,
-  FiCheckCircle,
-  FiLoader,
-} from "react-icons/fi";
+import { type Toast, ToastBar, Toaster } from "react-hot-toast";
 import styles from "./ReactHotToast.module.css";
 
-const ReactHotToast = () => {
-  const titleByType = {
-    blank: "Heads up",
-    success: "Success",
-    error: "Action failed",
-    loading: "Please wait",
-  } as const;
+const MARKS = {
+  success: "m6 12.5 4 4 8-9",
+  error: "M12 6.5v7M12 17.2v.1",
+  blank: "M12 11v6.5M12 7.2v.1",
+} as const;
 
+const Mark = ({ toast }: { toast: Toast }) => {
+  if (toast.icon) return <>{toast.icon}</>;
+  if (toast.type === "loading") return <span className={styles.spinner} />;
   return (
-    <Toaster position="top-right" gutter={12}>
-      {(toast) => (
-        <ToastBar
-          toast={toast}
-          style={{
-            padding: 0,
-            minWidth: 260,
-            maxWidth: 430,
-            background: "transparent",
-            boxShadow: "none",
-            borderRadius: 16,
-          }}
-        >
-          {({ icon, message }) => (
-            <div
-              className={classNames(
-                styles.bzbtoast,
-                toast.visible ? styles.bzbtoastEnter : styles.bzbtoastExit,
-                toast.type == "blank"
-                  ? styles.toastblank
-                  : toast.type == "error"
-                    ? styles.toasterror
-                    : toast.type == "success"
-                      ? styles.toastsuccess
-                      : toast.type == "loading"
-                        ? styles.toastloading
-                        : "",
-              )}
-            >
-              <div className={styles.bzbtoastglow} aria-hidden="true" />
-              {toast.type === "blank" && !icon ? (
-                <span className={styles.bzbtoastsize}>
-                  <FiAlertTriangle
-                    className={styles.bzbtoasticon}
-                    aria-hidden="true"
-                  />
-                </span>
-              ) : null}
-              {toast.type === "success" && !icon ? (
-                <span className={styles.bzbtoastsize}>
-                  <FiCheckCircle
-                    className={styles.bzbtoasticon}
-                    aria-hidden="true"
-                  />
-                </span>
-              ) : null}
-              {toast.type === "error" && !icon ? (
-                <span className={styles.bzbtoastsize}>
-                  <FiAlertCircle
-                    className={styles.bzbtoasticon}
-                    aria-hidden="true"
-                  />
-                </span>
-              ) : null}
-              {toast.type === "loading" && !icon ? (
-                <span className={styles.bzbtoastsize}>
-                  <FiLoader
-                    className={styles.toastloadingicon}
-                    aria-hidden="true"
-                  />
-                </span>
-              ) : null}
-              {icon ? (
-                <span className={styles.bzbtoastsize}>{icon}</span>
-              ) : null}
-
-              <div className={styles.bzbtoastcontent}>
-                <span className={styles.bzbtoasttitle}>
-                  {
-                    titleByType[
-                      (toast.type as keyof typeof titleByType) ?? "blank"
-                    ]
-                  }
-                </span>
-                <span className={styles.bzbtoastmessage}>{message}</span>
-              </div>
-
-              <span className={styles.bzbtoastshine} aria-hidden="true" />
-            </div>
-          )}
-        </ToastBar>
-      )}
-    </Toaster>
+    <svg
+      viewBox="0 0 24 24"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path
+        pathLength={toast.type === "success" ? 1 : undefined}
+        d={MARKS[toast.type === "custom" ? "blank" : toast.type]}
+      />
+    </svg>
   );
 };
+
+/** Every toast on the site: a white card whose zari thread runs out with it. */
+const ReactHotToast = () => (
+  <Toaster
+    position="top-right"
+    gutter={10}
+    containerStyle={{ top: 20, right: 16, left: 16 }}
+  >
+    {(toast) => (
+      <ToastBar
+        toast={toast}
+        style={{
+          padding: 0,
+          maxWidth: 380,
+          background: "transparent",
+          boxShadow: "none",
+          // The card below brings its own.
+          animation: "none",
+        }}
+      >
+        {({ message }) => (
+          <div
+            className={`${styles.toast} ${toast.visible ? styles.enter : styles.exit}`}
+            data-type={toast.type}
+          >
+            {/* Keyed, so a loading toast's mark and thread restart when it settles. */}
+            <span key={toast.type} aria-hidden className={styles.mark}>
+              <Mark toast={toast} />
+            </span>
+            <div className={styles.message}>{message}</div>
+            {Number.isFinite(toast.duration) ? (
+              <span
+                key={`${toast.type}-thread`}
+                aria-hidden
+                className={styles.thread}
+                style={{ animationDuration: `${toast.duration}ms` }}
+              />
+            ) : null}
+          </div>
+        )}
+      </ToastBar>
+    )}
+  </Toaster>
+);
 
 export default ReactHotToast;

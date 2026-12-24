@@ -143,7 +143,7 @@ const NoUserCartOverview = () => {
           (single: SingleLocalCartItem) => single?.id !== id,
         ),
       );
-      toast.success("Item Deleted From Cart");
+      toast.success("Removed from your cart");
     });
   };
 
@@ -154,7 +154,7 @@ const NoUserCartOverview = () => {
       updateLocalCartRefreshCounter();
       window.location.reload();
       toast.success("Cart Cleared");
-    });
+    }, true);
   };
 
   useEffect(() => {

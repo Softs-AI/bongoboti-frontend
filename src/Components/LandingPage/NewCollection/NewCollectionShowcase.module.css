@@ -1,0 +1,185 @@
+/*
+ * From `lg` up the sarees hang side by side like the pleats of a drape: one is
+ * open at its full 4:5 picture, the rest are folded to equal strips.
+ *
+ * Every pleat is a full picture lying over the one before it, so opening a fold
+ * only slides pictures sideways. Nothing is resized or laid out again, which
+ * leaves the whole movement to the graphics card.
+ */
+.row {
+  --height: clamp(470px, 42vw, 680px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 1024px) {
+  .row {
+    height: var(--height);
+    contain: strict;
+    container-type: size;
+  }
+
+  .row .pleat {
+    --open: calc(var(--height) * 0.8);
+    --strip: calc((100cqw - var(--open)) / (var(--count) - 1));
+    --sheet: max(var(--open), var(--strip));
+    width: var(--sheet);
+    /* `--after` is 1 for the pleats to the right of the open one. */
+    transform: translate3d(
+      calc(
+        var(--i) * var(--strip) + var(--after) * (var(--open) - var(--strip))
+      ),
+      0,
+      0
+    );
+    box-shadow: -10px 0 26px rgba(43, 8, 20, 0.5);
+    transition: transform 0.95s var(--ease);
+    will-change: transform;
+  }
+
+  /* Keeps the picture centred in the part of the pleat that shows. */
+  .sheet {
+    transform: translate3d(calc((var(--strip) - var(--sheet)) / 2), 0, 0);
+    transition: transform 0.95s var(--ease);
+    will-change: transform;
+  }
+
+  .pleat[data-open="true"] .sheet {
+    transform: translate3d(calc((var(--open) - var(--sheet)) / 2), 0, 0);
+  }
+
+  .picture {
+    transform: scale(1.07);
+    transition: transform 1.3s var(--ease);
+  }
+
+  .pleat[data-open="true"] .picture {
+    transform: scale(1);
+  }
+
+  /* Light and shade across a folded strip. */
+  .fold {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(43, 8, 20, 0.5),
+      rgba(43, 8, 20, 0.08) calc(var(--strip) * 0.4),
+      rgba(255, 255, 255, 0.1) calc(var(--strip) * 0.58),
+      rgba(43, 8, 20, 0.3) var(--strip)
+    );
+    transition: opacity 0.7s ease;
+  }
+
+  .pleat[data-open="true"] .fold {
+    opacity: 0;
+  }
+
+  /* The caption: shade first, then name, thread and price in turn. */
+  .caption {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .pleat[data-open="true"] .caption {
+    opacity: 1;
+    transition: opacity 0.6s ease 0.15s;
+  }
+
+  .line {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+
+  .hem {
+    transform: scaleX(0);
+  }
+
+  .pleat[data-open="true"] :is(.line, .hem) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s ease,
+      transform 0.8s var(--ease);
+    transition-delay: calc(0.22s + var(--step) * 0.09s);
+  }
+
+  /* Before it is first seen the cloth is gathered; then it is spread out. */
+  .waiting .pleat {
+    transform: translate3d(calc(var(--i) * var(--strip) * 0.4), 0, 0);
+  }
+
+  .section:not(.waiting) .pleat {
+    transition-duration: 1.05s;
+  }
+}
+
+.hem {
+  display: block;
+  height: 1px;
+  transform-origin: left;
+  background: linear-gradient(90deg, #f3d9a4, #d9b26a 60%, transparent);
+}
+
+/* ---- Title: the thread runs from the last letter to the link. ---- */
+.word {
+  display: inline-block;
+}
+
+.thread {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  transform-origin: left;
+  background: linear-gradient(
+    90deg,
+    #a8792c,
+    #d9b26a 30%,
+    #e9c98a 60%,
+    #c9973f
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .word {
+    transition:
+      opacity 0.9s ease,
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i) * 0.09s);
+  }
+
+  .thread {
+    transition: transform 1.3s cubic-bezier(0.65, 0, 0.2, 1) 0.4s;
+  }
+
+  .waiting .word {
+    opacity: 0;
+    transform: translate3d(0, 0.4em, 0);
+  }
+
+  .waiting .thread {
+    transform: scaleX(0);
+  }
+
+  .thread::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 25%;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    transform: translateX(-100%);
+    animation: glint 6s ease-in-out 2s infinite;
+  }
+}
+
+@keyframes glint {
+  35%,
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section * {
+    transition: none !important;
+  }
+}

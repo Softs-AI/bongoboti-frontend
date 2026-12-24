@@ -14,7 +14,7 @@ import { memo } from "react";
    owns the wishlist behaviour. Buying happens on the product page, where the
    customer has seen the whole saree, so the tile only leads there. */
 
-interface Props {
+export interface ProductCardProps {
   product: SingleProductOfList;
   /** Price after any running flat offer. */
   finalPrice: number;
@@ -43,7 +43,7 @@ const ProductCard = ({
   isInWishlist = false,
   onWishlist,
   priority = false,
-}: Props) => {
+}: ProductCardProps) => {
   const percentOff = discountPercentage(product.price, finalPrice);
   const saved = Math.max(0, Number(product.price) - finalPrice) || 0;
   const canBuy = product.isAvailable || product.isPreOrder;

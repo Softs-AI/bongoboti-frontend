@@ -1,0 +1,71 @@
+/* A gold zari thread under the title, fading into the film at both ends. */
+.thread {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #d9b26a 22%,
+    #f3d9a4 50%,
+    #d9b26a 78%,
+    transparent
+  );
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .banner:hover .thread {
+    transform: scaleX(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Light running along the thread now and then. */
+  .thread::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 30%;
+    background: linear-gradient(90deg, transparent, #fff, transparent);
+    transform: translateX(-100%);
+    animation: glint 6s ease-in-out 1.8s infinite;
+  }
+
+  /* On the hero the words rise one after another, then the thread is drawn. */
+  .opening .word {
+    animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(0.15s + var(--i) * 0.13s);
+  }
+
+  .opening .drawn {
+    animation: draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.65s backwards;
+  }
+}
+
+.word {
+  display: inline-block;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes glint {
+  0% {
+    transform: translateX(-100%);
+  }
+  35%,
+  100% {
+    transform: translateX(340%);
+  }
+}
