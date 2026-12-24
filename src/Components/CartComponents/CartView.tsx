@@ -69,6 +69,45 @@ const Tick = () => (
   </svg>
 );
 
+const Cross = () => (
+  <svg
+    viewBox="0 0 14 14"
+    width="12"
+    height="12"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    aria-hidden
+  >
+    <path d="m2 2 10 10M12 2 2 12" />
+  </svg>
+);
+
+const Bin = () => (
+  <svg
+    viewBox="0 0 18 18"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.3"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path className={styles.lid} d="M2.8 4.8h12.4M6.6 4.8V3h4.8v1.8" />
+    <path d="m4.3 4.8.8 10.2h7.8l.8-10.2M7.5 8v4M10.5 8v4" />
+  </svg>
+);
+
+/** The arrow of a main button, on its own small disc. */
+const Seal = () => (
+  <span className={styles.seal}>
+    <LongArrow />
+  </span>
+);
+
 const Checkbox = ({
   checked,
   onChange,
@@ -111,7 +150,7 @@ const LineRow = ({
   const photo = (
     <Image
       fill
-      sizes="(min-width: 640px) 136px, 104px"
+      sizes="(min-width: 768px) 190px, 104px"
       src={generateProductImage(line.image)}
       alt={line.name}
       className="object-cover object-top"
@@ -139,11 +178,11 @@ const LineRow = ({
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-8">
-        <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
-          <div className="min-w-0">
+      <div className={styles.body}>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-2">
             <h2
-              className={`${displayFont.className} m-0 line-clamp-2 text-[17px] font-medium leading-snug text-[#3a0b1a] sm:text-[21px]`}
+              className={`${displayFont.className} m-0 line-clamp-2 min-w-0 text-[17px] font-medium leading-snug text-[#3a0b1a] sm:text-[22px] xl:text-2xl xl:leading-snug`}
             >
               {line.href ? (
                 <Link
@@ -156,68 +195,67 @@ const LineRow = ({
                 line.name
               )}
             </h2>
-            {line.variantLabel || line.isPreOrder ? (
-              <p className="m-0 mt-1 text-sm text-[#6d5a60]">
-                {[line.variantLabel, line.isPreOrder && "Pre-order"]
-                  .filter(Boolean)
-                  .join(", ")}
-              </p>
-            ) : null}
-            <p className="m-0 mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] tabular-nums text-[#4a3d41]">
-              <span className="font-medium">{taka(finalPrice)}</span>
-              {line.price > finalPrice ? (
-                <s className="text-sm text-[#6d5a60]">{taka(line.price)}</s>
-              ) : null}
-              <OfferTag label={offerLabel} />
-            </p>
             <button
               type="button"
               onClick={() => onRemove(line.key)}
               aria-label={`Remove ${line.name}`}
-              className={`${styles.quiet} mt-1 max-md:hidden`}
+              className={`${styles.remove} flex md:hidden lg:flex xl:hidden`}
             >
-              Remove
+              <Cross />
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => onRemove(line.key)}
-            aria-label={`Remove ${line.name}`}
-            className={`${styles.remove} flex md:hidden`}
-          >
-            <svg
-              viewBox="0 0 14 14"
-              width="14"
-              height="14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              aria-hidden
+          {line.variantLabel || line.isPreOrder ? (
+            <p className="m-0 mt-1 text-sm text-[#6d5a60]">
+              {[line.variantLabel, line.isPreOrder && "Pre-order"]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+          ) : null}
+          <p className="m-0 mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] tabular-nums text-[#4a3d41] md:text-base">
+            <span className="font-medium">{taka(finalPrice)}</span>
+            {line.price > finalPrice ? (
+              <s className="text-sm text-[#6d5a60]">{taka(line.price)}</s>
+            ) : null}
+            <OfferTag label={offerLabel} />
+          </p>
+
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3 md:justify-start md:gap-4 lg:justify-between xl:justify-start">
+            <CartQuantityPicker
+              quantity={line.quantity}
+              max={MAX_QUANTITY}
+              onDecrease={() =>
+                line.quantity > 1
+                  ? onQuantity(line.key, line.quantity - 1)
+                  : minimumQuantityModal()
+              }
+              onIncrease={() =>
+                line.quantity < MAX_QUANTITY
+                  ? onQuantity(line.key, line.quantity + 1)
+                  : maximumQuantityModal()
+              }
+            />
+            <button
+              type="button"
+              onClick={() => onRemove(line.key)}
+              aria-label={`Remove ${line.name}`}
+              className={`${styles.pill} hidden md:inline-flex lg:hidden xl:inline-flex`}
             >
-              <path d="m2 2 10 10M12 2 2 12" />
-            </svg>
-          </button>
+              <span className={styles.pillIcon}>
+                <Bin />
+              </span>
+              Remove
+            </button>
+            <p className="m-0 text-base font-semibold tabular-nums text-[#5f0e27] md:hidden lg:block lg:text-xl xl:hidden">
+              {taka(finalPrice * line.quantity)}
+            </p>
+          </div>
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-4 pt-3 md:mt-0 md:gap-6 md:pt-0">
-          <CartQuantityPicker
-            quantity={line.quantity}
-            max={MAX_QUANTITY}
-            onDecrease={() =>
-              line.quantity > 1
-                ? onQuantity(line.key, line.quantity - 1)
-                : minimumQuantityModal()
-            }
-            onIncrease={() =>
-              line.quantity < MAX_QUANTITY
-                ? onQuantity(line.key, line.quantity + 1)
-                : maximumQuantityModal()
-            }
-          />
-          <p className="m-0 text-right text-[17px] font-semibold tabular-nums text-[#5f0e27] md:w-[96px] md:text-xl">
+        <div className={`${styles.sum} hidden md:flex lg:hidden xl:flex`}>
+          <span className="text-sm text-[#6d5a60]">Total</span>
+          <span className="text-2xl font-semibold tabular-nums leading-8 text-[#5f0e27] xl:text-[27px]">
             {taka(finalPrice * line.quantity)}
-          </p>
+          </span>
         </div>
       </div>
     </li>
@@ -255,10 +293,10 @@ const EmptyCart = () => {
         <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
           <Link
             href={ROUTES.PRODUCTS.HOME}
-            className={`${styles.main} menu-arrow-host inline-flex px-8`}
+            className={`${styles.main} menu-arrow-host inline-flex pl-8`}
           >
             Shop sarees
-            <LongArrow />
+            <Seal />
           </Link>
           <Link href={ROUTES.CATEGORIES} className={styles.quiet}>
             See all categories
@@ -354,7 +392,7 @@ const CartView = ({
             </h1>
             <span aria-hidden className={styles.thread} />
           </div>
-          <div className="mt-2 flex items-center justify-between gap-4 border-b border-[#ecd9b4] pb-3">
+          <div className="mt-2 flex items-center justify-between gap-4">
             <Checkbox
               checked={allSelected}
               onChange={() => onToggleAll(!allSelected)}
@@ -366,11 +404,18 @@ const CartView = ({
                   : `${chosen.length} of ${lines.length} selected`}
               </span>
             </Checkbox>
-            <button type="button" onClick={onClear} className={styles.quiet}>
+            <button
+              type="button"
+              onClick={onClear}
+              className={`${styles.pill} inline-flex`}
+            >
+              <span className={styles.pillIcon}>
+                <Bin />
+              </span>
               Clear cart
             </button>
           </div>
-          <ul className="m-0 list-none p-0">
+          <ul className="m-0 mt-3 grid list-none gap-3 p-0 lg:gap-4">
             {lines.map((line) => (
               <LineRow
                 key={line.key}
@@ -462,12 +507,12 @@ const CartView = ({
             className={`${styles.gold} menu-arrow-host mt-5 hidden w-full lg:flex`}
           >
             Checkout
-            <LongArrow />
+            <Seal />
           </button>
-          <p className="m-0 mt-2 text-center">
+          <p className="m-0 mt-3">
             <Link
               href={ROUTES.PRODUCTS.HOME}
-              className={`${styles.quiet} ${styles.onDark}`}
+              className={`${styles.ghost} hidden lg:flex`}
             >
               Continue shopping
             </Link>
@@ -493,10 +538,10 @@ const CartView = ({
           type="button"
           disabled={!chosen.length}
           onClick={onCheckout}
-          className={`${styles.main} menu-arrow-host inline-flex px-7`}
+          className={`${styles.main} menu-arrow-host inline-flex pl-6`}
         >
           Checkout
-          <LongArrow />
+          <Seal />
         </button>
       </div>
     </div>
