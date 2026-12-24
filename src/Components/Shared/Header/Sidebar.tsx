@@ -11,10 +11,12 @@ import { displayFont } from "@/utils/displayFont";
 import { Dialog, Transition } from "@headlessui/react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Fragment, ReactNode, useContext } from "react";
 import { PiXLight } from "react-icons/pi";
 import logo from "../../../dummyImages/logo-white.png";
 import { LongArrow } from "../LowerNavbar/menuParts";
+import { CategoriesIcon, ComboIcon, OffersIcon, ShopIcon } from "./HeaderIcons";
 
 type Props = {
   openFilterSlider: boolean;
@@ -23,10 +25,15 @@ type Props = {
 
 const MAIN_LINKS = [
   // On a phone the bottom bar's "Shop" already leads there.
-  { label: "Collection", href: ROUTES.PRODUCTS.HOME, notOnPhone: true },
-  { label: "Categories", href: ROUTES.CATEGORIES },
-  { label: "Offers", href: "/offers" },
-  { label: "Combo deals", href: "/combo" },
+  {
+    label: "Collection",
+    href: ROUTES.PRODUCTS.HOME,
+    Icon: ShopIcon,
+    notOnPhone: true,
+  },
+  { label: "Categories", href: ROUTES.CATEGORIES, Icon: CategoriesIcon },
+  { label: "Offers", href: "/offers", Icon: OffersIcon },
+  { label: "Combo deals", href: "/combo", Icon: ComboIcon },
 ];
 
 /** How many values of one attribute the menu lists. */
@@ -78,7 +85,7 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
           leaveTo="-translate-x-full"
         >
           <Dialog.Panel className="fixed inset-y-0 left-0 flex w-[88vw] max-w-[400px] flex-col bg-white shadow-2xl">
-            <div className="cart-drawer-head flex shrink-0 items-center justify-between pb-7 pl-5 pr-3 pt-4">
+            <div className="flex shrink-0 items-center justify-between border-0 border-b-2 border-solid border-[#d9b26a] bg-[linear-gradient(120deg,#8a1538,#4d0a1f)] py-4 pl-5 pr-3">
               <Dialog.Title className="sr-only">Menu</Dialog.Title>
               <Link
                 href={ROUTES.HOME}
@@ -148,26 +155,39 @@ const SidebarLinks = ({ onNavigate }: { onNavigate: () => void }) => {
   const { categories, brands, attributes }: ContextDataType =
     useContext(LocalDataContext);
 
+  const pathname = usePathname();
+
   return (
     <nav aria-label="Menu">
-      <ul className="m-0 list-none p-0">
-        {MAIN_LINKS.map((link) => (
-          <li
-            key={link.href}
-            className={`m-0 border-0 border-b border-solid border-[#f3dfe4] last:border-b-0 ${link.notOnPhone ? "max-md:hidden" : ""}`}
-          >
-            <Link
-              href={link.href}
-              onClick={onNavigate}
-              className={`${displayFont.className} menu-arrow-host flex min-h-[58px] items-center justify-between text-[25px] font-medium text-[#5f0e27] transition-colors hover:text-[#8a1538] ${FOCUS}`}
+      <ul className="mx-[-8px] my-0 list-none p-0">
+        {MAIN_LINKS.map(({ label, href, Icon, notOnPhone }) => {
+          const here = pathname === href;
+          return (
+            <li
+              key={href}
+              className={`m-0 ${notOnPhone ? "max-md:hidden" : ""}`}
             >
-              {link.label}
-              <span className="text-[#c9973f]">
-                <LongArrow />
-              </span>
-            </Link>
-          </li>
-        ))}
+              <Link
+                href={href}
+                onClick={onNavigate}
+                aria-current={here ? "page" : undefined}
+                className={`menu-arrow-host group flex min-h-[64px] items-center gap-4 rounded-2xl px-2 text-[#5f0e27] transition-colors hover:bg-[#fbf4f5] ${here ? "bg-[#fbf4f5]" : ""} ${FOCUS}`}
+              >
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f8e9ed] transition-colors group-hover:bg-[#f3dfe4]">
+                  <Icon />
+                </span>
+                <span
+                  className={`${displayFont.className} flex-1 text-[22px] font-medium leading-tight`}
+                >
+                  {label}
+                </span>
+                <span className="pr-1 text-[#c9973f]">
+                  <LongArrow />
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       {categories?.length ? (

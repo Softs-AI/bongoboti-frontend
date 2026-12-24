@@ -44,6 +44,35 @@ export const ShopIcon = () => (
   </Icon>
 );
 
+/** Four folded sarees, side by side on the shelf. */
+export const CategoriesIcon = () => (
+  <Icon>
+    <path
+      className="body"
+      d="M4 4h6.8v6.8H4ZM13.2 4H20v6.8h-6.8ZM4 13.2h6.8V20H4Z"
+    />
+    <path className="zari" pathLength="1" d="M13.2 13.2H20V20h-6.8Z" />
+  </Icon>
+);
+
+/** A price tag on its thread. */
+export const OffersIcon = () => (
+  <Icon>
+    <path className="body" d="M12.6 3.8H20v7.4l-9 9-7.4-7.4Z" />
+    <circle cx="16.4" cy="7.4" r="1.2" />
+    <path className="zari" pathLength="1" d="m8.2 12.6 3.4 3.4" />
+  </Icon>
+);
+
+/** Two sarees tied together. */
+export const ComboIcon = () => (
+  <Icon>
+    <path className="body" d="M4 8.6h16v5.6H4ZM4 14.2h16v5.6H4Z" />
+    <path d="M12 8.6C9.4 8.6 7.6 7.4 8 5.7c.5-1.9 3.4-1.1 4 2.9.6-4 3.5-4.8 4-2.9.4 1.7-1.4 2.9-4 2.9Z" />
+    <path className="zari" pathLength="1" d="M12 8.6v11.2" />
+  </Icon>
+);
+
 export const SearchIcon = () => (
   <Icon>
     <circle className="body" cx="10.5" cy="10.5" r="7" />
