@@ -1,245 +1,236 @@
-import {
-  OfferDiscountRows,
-  OfferProgressNotes,
-} from "@/Components/ReusableComponents/OfferPrice/OfferSummaryRows";
-import { OfferTotals } from "@/utils/offerPricing";
-import { CouponDetailsResponse } from "@/Types/checkoutTypes";
+import { Row, taka } from "@/Components/CartComponents/CartView";
+import cart from "@/Components/CartComponents/CartView.module.css";
+import { OfferProgressNotes } from "@/Components/ReusableComponents/OfferPrice/OfferSummaryRows";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { useActiveOffers } from "@/hooks/useActiveOffers";
 import { ReferralAndPoints } from "@/hooks/useReferralAndPoints";
-import ReferralAndPointsBox from "./ReferralAndPointsBox";
-import { convertToBanglaNumber } from "@/utils/EnglishToBanglaConvert";
-import { BsShieldCheck } from "react-icons/bs";
-import { FiTag } from "react-icons/fi";
+import { CouponDetailsResponse } from "@/Types/checkoutTypes";
+import { SingleProductOfOrderOrCheckout } from "@/Types/public-types";
+import { displayFont } from "@/utils/displayFont";
+import { OfferTotals } from "@/utils/offerPricing";
+import Image from "next/image";
+import styles from "./Checkout.module.css";
+import { OrderLabel } from "./CheckoutView";
+import ReferralAndPointsBox, { CodeMessage } from "./ReferralAndPointsBox";
 
 interface Props {
+  products: SingleProductOfOrderOrCheckout[];
   totalQuantity: number;
   totalProductPrice: number;
   totalDiscount: number;
-  deliveryCharge: number;
-  formik: any;
+  /** What the customer pays, delivery included. */
+  total: number;
   isOrderCreating: boolean;
+  isDisabled: boolean;
+  onOrder: () => void;
   couponCode: string;
   setCouponCode: (code: string) => void;
-  setIsApiEnabled: (code: boolean) => void;
-  refetch: () => void;
+  onApplyCoupon: () => void;
   couponDetails?: CouponDetailsResponse;
-  couponDiscount?: number;
-  couponValidationError?: string;
-  /** Running offers for this basket; deliveryCharge already reflects them. */
-  offerTotals?: OfferTotals;
-  /** Referral code + wallet points state; omitted where not offered. */
-  wallet?: ReferralAndPoints;
+  couponDiscount: number;
+  couponValidationError: string;
+  offerTotals: OfferTotals;
+  wallet: ReferralAndPoints;
 }
 
-const Row = ({
-  label,
-  children,
-  accent,
-}: {
-  label: string;
-  children: React.ReactNode;
-  accent?: "green";
-}) => (
-  <div className="flex items-center justify-between gap-3 text-sm">
-    <span className="text-gray-500">{label}</span>
-    <span
-      className={
-        accent === "green" ? "font-medium text-green-600" : "text-gray-800"
-      }
-    >
-      {children}
-    </span>
-  </div>
+const Less = ({ amount }: { amount: number }) => (
+  <span className="text-[#f3d9a4]">−{taka(amount)}</span>
 );
 
 const CartSummery = ({
+  products,
   totalQuantity,
   totalProductPrice,
   totalDiscount,
-  deliveryCharge,
-  formik,
+  total,
   isOrderCreating,
+  isDisabled,
+  onOrder,
   couponCode,
   setCouponCode,
-  setIsApiEnabled,
-  refetch,
+  onApplyCoupon,
   couponDetails,
-  couponDiscount = 0,
-  couponValidationError = "",
+  couponDiscount,
+  couponValidationError,
   offerTotals,
   wallet,
 }: Props) => {
-  const offerDiscount = offerTotals?.offerDiscount ?? 0;
-  const referralDiscount = wallet?.referralDiscount ?? 0;
-  const redeemDiscount = wallet?.redeemPoints ?? 0;
-  const walletDiscount = referralDiscount + redeemDiscount;
-  const subTotal = totalProductPrice - totalDiscount;
-  const totalPayable =
-    subTotal + deliveryCharge - couponDiscount - offerDiscount - walletDiscount;
+  const { flatDiscount, cartDiscount } = useActiveOffers();
+  const { referralDiscount, redeemPoints } = wallet;
+  const { deliveryCharge } = offerTotals;
 
   const couponDiscountLabel =
     couponDetails?.result?.discountType === "PERCENTAGE"
       ? `${couponDetails?.result?.discountAmount}%`
       : "Flat";
+  const couponMessage = couponValidationError || couponDetails?.message || "";
+  const isCouponError =
+    Boolean(couponValidationError) || couponMessage.includes("Invalid");
 
-  const hasCouponValidationError = Boolean(couponValidationError);
-  const couponFeedbackMessage = hasCouponValidationError
-    ? couponValidationError
-    : couponDetails?.message || "";
-  const isCouponErrorMessage = hasCouponValidationError
-    ? true
-    : couponFeedbackMessage.includes("Invalid");
-
-  const totalSavings =
-    totalDiscount + couponDiscount + offerDiscount + walletDiscount;
+  const saved =
+    totalDiscount +
+    couponDiscount +
+    offerTotals.offerDiscount +
+    wallet.walletDiscount;
 
   return (
-    <div className="md:w-1/3 md:self-start lg:sticky lg:top-28">
-      <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-bold text-gray-900">Order Summary</h2>
-        <p className="mt-0.5 text-sm text-gray-400">
-          {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
-        </p>
+    <section
+      aria-label="Your order"
+      className={`${cart.summary} relative lg:sticky lg:top-28 lg:self-start`}
+    >
+      <h2
+        className={`${displayFont.className} m-0 text-[25px] font-semibold leading-tight text-[#f9e7c4]`}
+      >
+        Your order
+      </h2>
 
-        <div className="mt-5 space-y-3">
-          <Row label="Product Price">৳ {totalProductPrice}</Row>
-          {totalDiscount > 0 && (
-            <Row label="Discount" accent="green">
-              - ৳ {totalDiscount}
-            </Row>
-          )}
-          {couponDiscount > 0 && (
-            <Row label={`Coupon (${couponDiscountLabel})`} accent="green">
-              - ৳ {couponDiscount}
-            </Row>
-          )}
-          {offerTotals && <OfferDiscountRows totals={offerTotals} />}
-          {referralDiscount > 0 && (
-            <Row
-              label={`Referral (${wallet?.appliedReferral?.percent ?? 5}%)`}
-              accent="green"
-            >
-              - ৳ {referralDiscount}
-            </Row>
-          )}
-          {redeemDiscount > 0 && (
-            <Row label={`Points (${redeemDiscount} pts)`} accent="green">
-              - ৳ {redeemDiscount}
-            </Row>
-          )}
-          <Row label="Subtotal">
-            ৳ {subTotal - couponDiscount - offerDiscount - walletDiscount}
-          </Row>
-          <Row label="Delivery Charge">
-            {deliveryCharge > 0 ? (
-              `৳ ${deliveryCharge}`
-            ) : (
-              <span className="font-medium text-green-600">Free</span>
-            )}
-          </Row>
-        </div>
-
-        {offerTotals && (
-          <div className="mt-4">
-            <OfferProgressNotes totals={offerTotals} />
-          </div>
-        )}
-
-        {/* Coupon */}
-        <div className="mt-5">
-          <label
-            htmlFor="couponCode"
-            className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-700"
+      <ul className={`${styles.items} m-0 mt-5 list-none space-y-3 p-0`}>
+        {products.map((product, index) => (
+          <li
+            key={product._id ?? product.productId ?? index}
+            className="m-0 flex list-none items-center gap-4"
           >
-            <FiTag className="text-[#8a1538]" /> Have a coupon code?
-          </label>
-          <div className="flex items-center gap-2">
+            <span className={styles.thumb}>
+              <Image
+                src={generateProductImage(
+                  product.image || product.mainImageUrl,
+                )}
+                alt=""
+                fill
+                sizes="58px"
+                className="object-cover object-top"
+              />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span
+                className={`${displayFont.className} line-clamp-2 text-base font-medium leading-snug text-white`}
+              >
+                {product.name}
+              </span>
+              <span className="mt-1 block text-sm leading-5 text-[#eccdd4]">
+                {product.variantLabel ? `${product.variantLabel}, ` : null}
+                {product.quantity} × {taka(product.discountPrice)}
+              </span>
+            </span>
+            <span className="text-[15px] font-medium tabular-nums text-white">
+              {taka(product.discountPrice * product.quantity)}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 space-y-3 border-t border-[rgba(217,178,106,0.5)] pt-5">
+        <div>
+          <form
+            className={styles.code}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (couponCode) onApplyCoupon();
+            }}
+          >
             <input
               type="text"
               id="couponCode"
               name="couponCode"
-              placeholder="Enter code"
+              autoComplete="off"
+              aria-label="Coupon code"
+              placeholder="Coupon code"
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 text-base outline-none transition-colors placeholder:text-gray-400 focus:border-[#8a1538] focus:bg-white focus:ring-2 focus:ring-[#8a1538]/20"
             />
             <button
-              className="shrink-0 rounded-xl bg-[#8a1538] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-300"
-              onClick={() => {
-                setIsApiEnabled(true);
-                refetch && refetch();
-              }}
-              disabled={couponCode.length === 0}
-              type="button"
+              type="submit"
+              disabled={!couponCode}
+              aria-label="Apply coupon code"
+              className={styles.apply}
             >
               Apply
             </button>
-          </div>
-          {couponFeedbackMessage ? (
-            <span
-              className={`mt-1.5 block text-xs font-medium ${
-                isCouponErrorMessage ? "text-red-600" : "text-green-600"
-              }`}
-            >
-              {couponFeedbackMessage}
-            </span>
-          ) : null}
+          </form>
+          <CodeMessage text={couponMessage} isError={isCouponError} />
         </div>
-
-        {wallet && <ReferralAndPointsBox wallet={wallet} />}
-
-        <div className="my-4 border-t border-dashed border-gray-200" />
-
-        <div className="flex items-end justify-between">
-          <span className="font-semibold text-gray-900">Total Payable</span>
-          <p className="text-2xl font-bold text-[#8a1538]">৳ {totalPayable}</p>
-        </div>
-
-        {wallet && wallet.earnPoints > 0 && (
-          <p className="mt-2 text-right text-xs font-medium text-[#8a1538]">
-            You&apos;ll earn {wallet.earnPoints} points with this order
-          </p>
-        )}
-
-        {totalSavings > 0 && (
-          <div className="mt-3 rounded-lg bg-green-50 px-3 py-2 text-center text-sm font-medium text-green-700">
-            🎉 You&apos;re saving ৳ {totalSavings} on this order
-          </div>
-        )}
-
-        <button
-          className="mt-5 w-full rounded-xl bg-[#8a1538] px-4 py-3.5 font-semibold text-white shadow-lg shadow-[#8a1538]/20 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:shadow-none"
-          disabled={isOrderCreating ? true : false || totalQuantity === 0}
-          onClick={() => formik.handleSubmit()}
-          id="button two"
-          type="button"
-        >
-          {isOrderCreating ? (
-            <Spinner />
-          ) : (
-            <span>
-              অর্ডার করুন (৳{convertToBanglaNumber(totalPayable)})
-            </span>
-          )}
-        </button>
-
-        <div className="mt-4 flex items-center justify-center gap-2 text-xs text-gray-400">
-          <BsShieldCheck className="text-[#8a1538]" /> Secure checkout · Fast
-          delivery
-        </div>
+        <ReferralAndPointsBox wallet={wallet} />
       </div>
-    </div>
+
+      <div className="mt-5 space-y-3">
+        <Row
+          label={`Price (${totalQuantity} ${totalQuantity === 1 ? "item" : "items"})`}
+        >
+          {taka(totalProductPrice)}
+        </Row>
+        {totalDiscount > 0 ? (
+          <Row label="Discount">
+            <Less amount={totalDiscount} />
+          </Row>
+        ) : null}
+        {offerTotals.flatOfferDiscount > 0 ? (
+          <Row label={`${flatDiscount?.label || "Offer"} discount`}>
+            <Less amount={offerTotals.flatOfferDiscount} />
+          </Row>
+        ) : null}
+        {offerTotals.cartOfferDiscount > 0 ? (
+          <Row label={cartDiscount?.label || "Extra discount"}>
+            <Less amount={offerTotals.cartOfferDiscount} />
+          </Row>
+        ) : null}
+        {couponDiscount > 0 ? (
+          <Row label={`Coupon (${couponDiscountLabel})`}>
+            <Less amount={couponDiscount} />
+          </Row>
+        ) : null}
+        {referralDiscount > 0 ? (
+          <Row label={`Referral (${wallet.appliedReferral?.percent ?? 5}%)`}>
+            <Less amount={referralDiscount} />
+          </Row>
+        ) : null}
+        {redeemPoints > 0 ? (
+          <Row label={`Points (${redeemPoints})`}>
+            <Less amount={redeemPoints} />
+          </Row>
+        ) : null}
+        <Row label="Delivery">
+          {deliveryCharge > 0 ? (
+            taka(deliveryCharge)
+          ) : (
+            <span className="text-[#f3d9a4]">Free</span>
+          )}
+        </Row>
+      </div>
+
+      <div className="mt-4 empty:hidden">
+        <OfferProgressNotes totals={offerTotals} />
+      </div>
+
+      <div className="mt-5 flex items-end justify-between gap-4 border-t border-[rgba(217,178,106,0.5)] pt-5">
+        <p
+          className={`${displayFont.className} m-0 text-xl font-semibold leading-tight text-white`}
+        >
+          Total
+        </p>
+        <p className="m-0 text-[32px] font-semibold tabular-nums leading-none text-[#f9e7c4]">
+          {taka(total)}
+        </p>
+      </div>
+      {saved > 0 ? (
+        <p className={cart.saved}>You save {taka(saved)} on this order</p>
+      ) : null}
+
+      <button
+        id="button two"
+        type="button"
+        disabled={isDisabled}
+        onClick={onOrder}
+        className={`${cart.gold} menu-arrow-host mt-5 hidden w-full lg:flex`}
+      >
+        <OrderLabel busy={isOrderCreating} />
+      </button>
+      {wallet.earnPoints > 0 ? (
+        <p className="m-0 mt-3 text-center text-sm leading-6 text-[#eccdd4]">
+          You&apos;ll earn {wallet.earnPoints} points with this order
+        </p>
+      ) : null}
+    </section>
   );
 };
 
 export default CartSummery;
-
-const Spinner = () => {
-  return (
-    <div
-      className="flex items-center justify-center"
-      style={{ height: "20px" }}
-    >
-      <div className="h-[20px] w-[20px] animate-spin rounded-full border-t-4 border-white"></div>
-    </div>
-  );
-};

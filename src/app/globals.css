@@ -2780,6 +2780,11 @@ body:has([data-under-header]) .store-header[data-clear] .header-actions::before 
 body:has(.cart-checkout-bar) .store-tabbar {
   display: none;
 }
+@media (max-width: 1023px) {
+  body:has(.cart-checkout-bar) .store-voice {
+    bottom: 6rem;
+  }
+}
 .store-scrim[data-closing],
 .store-mega-panel[data-closing] {
   pointer-events: none;

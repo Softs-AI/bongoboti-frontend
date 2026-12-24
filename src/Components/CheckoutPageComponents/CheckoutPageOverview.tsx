@@ -22,14 +22,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { invalidateUserData } from "@/services/invalidateUserData";
 import { useAutoDeliveryZone } from "@/hooks/useAutoDeliveryZone";
 import { useReferralAndPoints } from "@/hooks/useReferralAndPoints";
+import { deliveryChargeOf } from "@/utils/deliveryCharges";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import * as Yup from "yup";
-import CheckoutOrOrderedProducts from "../ReusableComponents/CheckoutOrOrderedProducts/CheckoutOrOrderedProducts";
-import CartSummery from "../ReusableComponents/CheckoutPageComponents/CartSummery";
-import DeliveryDetailsForm from "../ReusableComponents/CheckoutPageComponents/DeliveryDetailsForm";
+import CheckoutView from "@/Components/ReusableComponents/CheckoutPageComponents/CheckoutView";
 import { divisionsWithDistrict } from "../utils/divisionData";
 interface Props {
   accessToken: string;
@@ -72,11 +71,13 @@ const CheckoutPageOverview = ({ accessToken }: Props) => {
     Boolean(couponData?.result?._id) && !couponValidationError;
 
   const validationSchema = Yup.object().shape({
-    name: Yup.string().required("Name is required"),
-    email: Yup.string().email("Invalid email"),
-    phone: Yup.string().required("Phone number is required").min(11).max(11),
+    name: Yup.string().required("Enter your name"),
+    email: Yup.string().email("Check this email address"),
+    phone: Yup.string()
+      .required("Enter your phone number")
+      .length(11, "Enter all 11 digits, like 01712345678"),
     zipCode: Yup.string(),
-    deliveryAddress: Yup.string().required("Address is required"),
+    deliveryAddress: Yup.string().required("Enter your delivery address"),
   });
 
   const formik = useFormik({
@@ -273,11 +274,7 @@ const CheckoutPageOverview = ({ accessToken }: Props) => {
   }, [formik?.values.division]);
 
   useEffect(() => {
-    if (delivery === "inside dhaka") {
-      setDeliveryCharge(80);
-    } else {
-      setDeliveryCharge(150);
-    }
+    setDeliveryCharge(deliveryChargeOf(delivery));
   }, [delivery]);
 
   useEffect(() => {
@@ -302,45 +299,28 @@ const CheckoutPageOverview = ({ accessToken }: Props) => {
   }, [userHeaderDetails?.userDetails]);
 
   return (
-    <div className="mt-2 pb-28 md:pb-0">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        <DeliveryDetailsForm
-          delivery={delivery}
-          setDelivery={chooseDelivery}
-          paymentMethod={paymentMethod}
-          setPaymentMethod={setPaymentMethod}
-          deliveryCharge={offerTotals.deliveryCharge}
-          formik={formik}
-          isOrderCreating={isCreatingOrder}
-          totalProductPrice={totalProductPrice}
-          totalDiscount={totalDiscount}
-          couponDetails={couponData}
-          couponDiscount={couponDiscount}
-          offerDiscount={offerTotals.offerDiscount}
-          walletDiscount={wallet.walletDiscount}
-        />
-        <CartSummery
-          totalQuantity={totalQuantity}
-          totalProductPrice={totalProductPrice}
-          totalDiscount={totalDiscount}
-          deliveryCharge={offerTotals.deliveryCharge}
-          formik={formik}
-          isOrderCreating={isCreatingOrder}
-          couponCode={couponCode}
-          setCouponCode={setCouponCode}
-          setIsApiEnabled={setIsApiEnabled}
-          refetch={refetch}
-          couponDetails={couponData}
-          couponDiscount={couponDiscount}
-          couponValidationError={couponValidationError}
-          offerTotals={offerTotals}
-          wallet={wallet}
-        />
-      </div>
-      <div>
-        <CheckoutOrOrderedProducts products={checkout?.result?.products} />
-      </div>
-    </div>
+    <CheckoutView
+      products={checkout?.result?.products}
+      isWaiting={isLoading}
+      delivery={delivery}
+      setDelivery={chooseDelivery}
+      formik={formik}
+      isOrderCreating={isCreatingOrder}
+      totalQuantity={totalQuantity}
+      totalProductPrice={totalProductPrice}
+      totalDiscount={totalDiscount}
+      couponCode={couponCode}
+      setCouponCode={setCouponCode}
+      onApplyCoupon={() => {
+        setIsApiEnabled(true);
+        refetch();
+      }}
+      couponDetails={couponData}
+      couponDiscount={couponDiscount}
+      couponValidationError={couponValidationError}
+      offerTotals={offerTotals}
+      wallet={wallet}
+    />
   );
 };
 

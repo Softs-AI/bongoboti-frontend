@@ -18,6 +18,7 @@ import {
   useOfferTotals,
 } from "@/hooks/useActiveOffers";
 import { ROUTES } from "@/Routes";
+import { DELIVERY_ZONES } from "@/utils/deliveryCharges";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,7 +27,7 @@ import styles from "./CartView.module.css";
 
 const MAX_QUANTITY = 5;
 
-const taka = (amount: number) =>
+export const taka = (amount: number) =>
   `৳${Math.round(amount).toLocaleString("en-US")}`;
 
 /** One saree in the cart, the same for guests and signed-in customers. */
@@ -53,7 +54,7 @@ interface Props {
   onCheckout: () => void;
 }
 
-const Tick = () => (
+export const Tick = () => (
   <svg
     viewBox="0 0 12 10"
     width="12"
@@ -102,7 +103,7 @@ const Bin = () => (
 );
 
 /** The arrow of a main button, on its own small disc. */
-const Seal = () => (
+export const Seal = () => (
   <span className={styles.seal}>
     <LongArrow />
   </span>
@@ -262,7 +263,13 @@ const LineRow = ({
   );
 };
 
-const Row = ({ label, children }: { label: string; children: ReactNode }) => (
+export const Row = ({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) => (
   <div className="flex items-start justify-between gap-4 text-[15px]">
     <span className="text-[#eccdd4]">{label}</span>
     <span className="text-right font-medium tabular-nums text-white">
@@ -272,7 +279,13 @@ const Row = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 /** An empty cart opens onto the categories instead of a dead end. */
-const EmptyCart = () => {
+export const EmptyCart = ({
+  title = "Your cart is empty",
+  note = "Sarees you add will wait for you here. Start with a weave you love.",
+}: {
+  title?: string;
+  note?: string;
+}) => {
   const { categories }: ContextDataType = useContext(LocalDataContext);
   const folds = (categories ?? []).filter((c) => c.imageUrl).slice(0, 4);
 
@@ -285,10 +298,10 @@ const EmptyCart = () => {
         <h1
           className={`${displayFont.className} m-0 text-[34px] font-semibold leading-tight text-[#5f0e27] md:text-5xl md:leading-[1.15]`}
         >
-          Your cart is empty
+          {title}
         </h1>
         <p className="m-0 mt-4 max-w-[42ch] text-base leading-7 text-[#4a3d41] md:text-lg md:leading-8">
-          Sarees you add will wait for you here. Start with a weave you love.
+          {note}
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
           <Link
@@ -334,9 +347,9 @@ const EmptyCart = () => {
 };
 
 /** The outline of the page while the cart is being read. */
-export const CartLoading = () => (
+export const CartLoading = ({ label = "Loading your cart" }) => (
   <div className="min-h-[60vh] pt-6 lg:pt-8" role="status">
-    <span className="sr-only">Loading your cart</span>
+    <span className="sr-only">{label}</span>
     <div className={`${styles.wait} h-11 w-52`} />
     <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-14">
       <div className={`${styles.wait} h-[340px]`} />
@@ -359,7 +372,6 @@ const CartView = ({
   onClear,
   onCheckout,
 }: Props) => {
-  const { shopSettings }: ContextDataType = useContext(LocalDataContext);
   const { flatDiscount, cartDiscount } = useActiveOffers();
   const chosen = lines.filter((line) => line.selected);
   // Delivery zone isn't chosen yet, so only the discounts and thresholds matter.
@@ -376,9 +388,7 @@ const CartView = ({
   const total = price - discount - offerTotals.offerDiscount;
   const saved = discount + offerTotals.offerDiscount;
   const allSelected = chosen.length === lines.length;
-  const isFreeDelivery =
-    shopSettings?.isFreeDeliveryOn || offerTotals.isFreeDelivery;
-  const charges = shopSettings?.deliveryCharges ?? [];
+  const { isFreeDelivery } = offerTotals;
 
   return (
     <div data-fits-content className="pb-4 pt-4 lg:pt-5">
@@ -464,14 +474,12 @@ const CartView = ({
               <Row label="Delivery">
                 <span className="text-[#f3d9a4]">Free</span>
               </Row>
-            ) : charges.length ? (
-              charges.map((charge) => (
-                <Row key={charge._id} label={`Delivery, ${charge.label}`}>
-                  {taka(charge.amount)}
+            ) : (
+              DELIVERY_ZONES.map((zone) => (
+                <Row key={zone.value} label={`Delivery, ${zone.label}`}>
+                  {taka(zone.amount)}
                 </Row>
               ))
-            ) : (
-              <Row label="Delivery">Added at checkout</Row>
             )}
           </div>
 

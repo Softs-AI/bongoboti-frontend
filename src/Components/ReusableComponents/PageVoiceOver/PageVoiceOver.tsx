@@ -109,7 +109,7 @@ const PageVoiceOver = ({ src, onceKey, label }: Props) => {
       aria-label={isPlaying ? `Mute ${label}` : `Play ${label}`}
       data-playing={isPlaying || undefined}
       // From xl it stands in the page's side margin, clear of the content.
-      className={`${styles.seal} fixed bottom-24 left-3 z-[90] flex h-11 min-w-[44px] items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] md:bottom-6 md:h-12 md:min-w-[48px] xl:left-2`}
+      className={`${styles.seal} store-voice fixed bottom-24 left-3 z-[90] flex h-11 min-w-[44px] items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] md:bottom-6 md:h-12 md:min-w-[48px] xl:left-2`}
     >
       <span
         aria-hidden="true"
