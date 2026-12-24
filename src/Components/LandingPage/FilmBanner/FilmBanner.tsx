@@ -2,7 +2,6 @@
 
 import Lively from "@/Components/ReusableComponents/Lively";
 import { Cormorant_Garamond } from "next/font/google";
-import Link from "next/link";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import styles from "./FilmBanner.module.css";
 
@@ -25,8 +24,6 @@ interface Props {
   /** Describes the still shown before the film starts. */
   alt: string;
   title: string;
-  /** The whole banner leads here; the label is for screen readers. */
-  link: { href: string; label: string };
   /** The frame's shape, and how the film sits in it from `sm` up. */
   frameClass: string;
   filmClass?: string;
@@ -54,7 +51,7 @@ const shouldWait = () => {
 };
 
 /**
- * A silent, looping, full-width film with a title on it; all of it is one link.
+ * A silent, looping, full-width film with a title on it.
  *
  * The page never waits for it. What arrives first is a still of the film's
  * opening frame; the film itself is only requested once the page has finished
@@ -66,7 +63,6 @@ const FilmBanner = ({
   film,
   alt,
   title,
-  link,
   frameClass,
   filmClass = "",
   priority = false,
@@ -193,11 +189,6 @@ const FilmBanner = ({
           <div className={styles.thread} />
         </div>
       </Lively>
-      <Link
-        href={link.href}
-        aria-label={link.label}
-        className="absolute inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
-      />
     </section>
   );
 };

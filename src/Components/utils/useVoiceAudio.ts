@@ -116,9 +116,10 @@ export const useVoiceAudio = (
       audio.play().catch((error: DOMException) => {
         setIsPlaying(false);
         // NotAllowedError is "no user gesture yet", which the Listen button
-        // fixes. Anything else means the file itself will not play.
+        // fixes. AbortError only says that it was paused before it began.
+        // Anything else means the file itself will not play.
         if (error?.name === "NotAllowedError") setIsBlocked(true);
-        else setIsUnavailable(true);
+        else if (error?.name !== "AbortError") setIsUnavailable(true);
       });
     },
     [getAudio, src],
@@ -141,7 +142,7 @@ export const useVoiceAudio = (
     if (!autoPlay || isMuted) return;
     audio.play().catch((error: DOMException) => {
       if (error?.name === "NotAllowedError") setIsBlocked(true);
-      else setIsUnavailable(true);
+      else if (error?.name !== "AbortError") setIsUnavailable(true);
     });
     // `isMuted` is deliberately left out: toggling mute should not restart the
     // current clip, only decide whether the *next* one starts on its own.
