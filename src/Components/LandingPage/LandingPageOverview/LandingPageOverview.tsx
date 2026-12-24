@@ -161,8 +161,8 @@ const LandingPageOverview = ({
         frameClass="sm:aspect-video lg:aspect-[8/3]"
         filmClass="sm:object-[72%_50%]"
       />
+      <BestSellersCarousel items={bestSellers} />
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
-        <BestSellersCarousel items={bestSellers} />
         <div className="mt-2 md:mt-4">
           <TitleViewer
             titleOne="Top"
