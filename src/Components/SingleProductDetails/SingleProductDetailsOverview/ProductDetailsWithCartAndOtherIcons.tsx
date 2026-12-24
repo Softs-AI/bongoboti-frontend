@@ -713,11 +713,11 @@ const ProductDetailsWithCartAndOtherIcons = ({
           ))}
         </dl>
 
-        <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-x-2 p-0">
+        <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-x-2 rounded-2xl bg-[#fbf4f5] px-2 py-5 sm:px-4">
           {trustPoints.map(({ icon: Icon, title, detail, href }) => {
             const body = (
               <>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f8e9ed] text-2xl text-[#8a1538]">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl text-[#8a1538]">
                   <Icon aria-hidden />
                 </span>
                 <span className="min-w-0">

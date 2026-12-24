@@ -1,27 +1,15 @@
 "use client";
 import Breadcrumbs from "@/Components/ReusableComponents/Breadcrumbs/Breadcrumbs";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
-import {
-  SingleProductOfList,
-  SingleProductResponse,
-} from "@/Types/productTypes";
+import { SingleProductResponse } from "@/Types/productTypes";
 import { gtmDataLayerDataPass } from "@/lib/gtm";
 import dynamic from "next/dynamic";
-import { Suspense, useContext, useEffect, useMemo } from "react";
+import { Suspense, useContext, useEffect } from "react";
 import ReactPlayer from "react-player";
-import ProductReviewsPanel from "../SingleProductDetailsWidgets/ProductReviewsPanel";
-import TaxonomyHeading from "@/Components/TaxonomyLinks/TaxonomyHeading";
 import ProductDescriptionsAccordion from "./ProductDescriptionsAccordion";
 import ProductDetailsWithCartAndOtherIcons from "./ProductDetailsWithCartAndOtherIcons";
 import SingleProductImageViewerTwo from "./SingleProductImageViewerTwo";
 import { useProductVariants } from "./useProductVariants";
-
-const ProductsListViewer = dynamic(
-  () =>
-    import(
-      "@/Components/ReusableComponents/ProductsListViewer/ProductsListViewer"
-    ),
-);
 
 const LinkedProductPart = dynamic(() => import("./LinkedProductPart"));
 interface Props {
@@ -31,20 +19,11 @@ interface Props {
   productId: string;
   accessToken: string;
   productDetails: SingleProductResponse;
-  /**
-   * The two rails below, resolved on the server in `app/product/[slug]/page.tsx`
-   * — this used to be a `get-related-products` request the browser fired 800ms
-   * after mount.
-   */
-  relatedProducts?: SingleProductOfList[];
-  sameBrandProducts?: SingleProductOfList[];
 }
 const SingleProductDetailsOverview = ({
   breadcrumbTrail,
   accessToken,
   productDetails,
-  relatedProducts,
-  sameBrandProducts,
 }: Props) => {
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -55,34 +34,6 @@ const SingleProductDetailsOverview = ({
   // Shared between the image viewer and the cart panel.
   const { variantOptions, selectedVariant, selectedVariantId, selectVariant } =
     useProductVariants(productDetails?.result);
-
-  // The product's own payload wins when it carries related products; the
-  // dedicated endpoint's list is the fallback.
-  const relatedList = productDetails?.result?.relatedProducts?.length
-    ? productDetails?.result?.relatedProducts
-    : relatedProducts;
-
-  /* Two rows of other sarees. When only a few are related, they lead one row
-     together with the brand's others, so no row is left nearly empty. */
-  const rails = useMemo(() => {
-    const seen = new Set([productDetails?.result?._id]);
-    const fresh = (list?: SingleProductOfList[]) =>
-      (list ?? []).filter(
-        (item) => item?._id && !seen.has(item._id) && seen.add(item._id),
-      );
-    const related = fresh(relatedList);
-    const sameBrand = fresh(sameBrandProducts);
-    return (
-      related.length < 5 || sameBrand.length < 5
-        ? [{ title: "You may also like", list: [...related, ...sameBrand] }]
-        : [
-            { title: "You may also like", list: related },
-            { title: "More from this brand", list: sameBrand },
-          ]
-    )
-      .map((rail) => ({ ...rail, list: rail.list.slice(0, 10) }))
-      .filter((rail) => rail.list.length);
-  }, [productDetails, relatedList, sameBrandProducts]);
 
   useEffect(() => {
     if (productDetails) {
@@ -180,33 +131,6 @@ const SingleProductDetailsOverview = ({
           </Suspense>
         </div>
       ) : null}
-
-      {rails.map((rail) => (
-        <section key={rail.title} className="mt-12 lg:mt-20">
-          <div className="mb-5 lg:mb-8">
-            <TaxonomyHeading>{rail.title}</TaxonomyHeading>
-          </div>
-          <Suspense
-            fallback={
-              <div className="min-h-[220px] rounded-2xl bg-[#fbf4f5]" />
-            }
-          >
-            <ProductsListViewer
-              productList={rail.list}
-              loading={false}
-              accessToken={accessToken}
-              // Four fill the row; five or more go five across.
-              xxl={rail.list.length === 4 ? 4 : 5}
-              xl={rail.list.length === 4 ? 4 : 5}
-              lg={4}
-              md={3}
-              sm={2}
-            />
-          </Suspense>
-        </section>
-      ))}
-
-      <ProductReviewsPanel productId={product?._id ?? ""} />
     </div>
   );
 };

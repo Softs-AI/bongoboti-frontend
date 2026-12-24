@@ -5,6 +5,8 @@ import { SingleProductDetailsType } from "@/Types/productTypes";
 import { OfferAmount } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { FaqPanel } from "@/Components/TaxonomyLinks/TaxonomyFaq";
 import TaxonomyHeading from "@/Components/TaxonomyLinks/TaxonomyHeading";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import Image from "next/image";
 import Link from "next/link";
 
 interface FaqItem {
@@ -198,27 +200,52 @@ function ExploreMore({ product }: { product: SingleProductDetailsType }) {
   );
 }
 
-const ProductSEOContent = ({ product, finalFaqs }: Props) => (
-  <section
-    aria-label={`Detailed information about ${product.name}`}
-    className="mt-12 pb-10 lg:mt-20"
-  >
-    <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2 lg:gap-x-24">
-      <div>
+/** The facts beside a large photo of the saree. */
+const ProductSEOContent = ({
+  product,
+}: {
+  product: SingleProductDetailsType;
+}) => {
+  const second = product.images?.find(
+    (image) => image !== product.mainImageUrl,
+  );
+
+  return (
+    <section
+      aria-label={`Detailed information about ${product.name}`}
+      className="mt-14 grid gap-x-12 gap-y-8 lg:mt-24 lg:grid-cols-[5fr_6fr] xl:gap-x-20"
+    >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#fbf4f5] lg:aspect-auto lg:min-h-[560px]">
+        <Image
+          src={generateProductImage(second ?? product.mainImageUrl)}
+          alt={`${product.name}, closer view`}
+          fill
+          sizes="(max-width: 1023px) 94vw, 46vw"
+          className={`object-cover ${
+            // With one photo only, go in close on the drape.
+            second ? "object-[50%_25%]" : "origin-[50%_80%] scale-[1.7]"
+          }`}
+        />
+      </div>
+      <div className="self-center lg:py-6">
         <QuickAnswer product={product} />
+        <div className="mt-7 lg:mt-9">
+          <ProductSpecs product={product} />
+        </div>
         <ExploreMore product={product} />
       </div>
-      <ProductSpecs product={product} />
-    </div>
+    </section>
+  );
+};
 
-    <FaqPanel
-      title="Questions and answers"
-      items={finalFaqs.map((faq) => ({
-        q: faq.question,
-        a: withOfferPrice(faq.answer, product.discountPrice),
-      }))}
-    />
-  </section>
+export const ProductFaq = ({ product, finalFaqs }: Props) => (
+  <FaqPanel
+    title="Questions and answers"
+    items={finalFaqs.map((faq) => ({
+      q: faq.question,
+      a: withOfferPrice(faq.answer, product.discountPrice),
+    }))}
+  />
 );
 
 export default ProductSEOContent;

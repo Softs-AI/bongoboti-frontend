@@ -1,7 +1,11 @@
 import { valueText } from "@/services/attributeServices";
 import { ROUTES } from "@/Routes";
 import ProductReviewSummary from "@/Components/SingleProductDetails/ProductReviewSummary";
-import ProductSEOContent from "@/Components/SingleProductDetails/ProductSEOContent";
+import ProductRail from "@/Components/SingleProductDetails/ProductRail";
+import ProductSEOContent, {
+  ProductFaq,
+} from "@/Components/SingleProductDetails/ProductSEOContent";
+import ProductReviewsPanel from "@/Components/SingleProductDetails/SingleProductDetailsWidgets/ProductReviewsPanel";
 import SingleProductDetailsOverview from "@/Components/SingleProductDetails/SingleProductDetailsOverview/SingleProductDetailsOverview";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import {
@@ -11,9 +15,9 @@ import {
 import { BASE_URL } from "@/environment/environment";
 import {
   getProductReviewsServer,
-  getRelatedProductsServer,
   type ProductReview,
 } from "@/services/serverQueries";
+import { getProductRails } from "@/services/productRails";
 import { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -203,17 +207,16 @@ const ProductDetailsPage = async ({ params }: Props) => {
 
   const p = data.result;
 
-  // The related / same-brand rails used to be a browser request fired 800ms
-  // after mount. `getRelatedProductsServer` never throws, so a failure here
-  // costs the two rails, not the page.
-  const [cookieStore, related, productReviews] = await Promise.all([
+  // The other sarees below. `getProductRails` never throws, so a failure
+  // there costs those sections, not the page.
+  const [cookieStore, rails, productReviews] = await Promise.all([
     cookies(),
-    getRelatedProductsServer(p._id ?? "", p.productCategory, p.brand),
+    getProductRails(p),
     // Approved reviews, so the rating this page publishes has visible content
     // behind it and the Review objects below are built from real rows.
     getProductReviewsServer(p._id ?? ""),
   ]);
-  const accessToken = cookieStore.get("GMK")?.value;
+  const accessToken = cookieStore.get("GMK")?.value ?? "";
 
   const finalFaqs = buildFaqs(p);
   const priceValidUntil = priceValidUntilDate();
@@ -440,11 +443,26 @@ const ProductDetailsPage = async ({ params }: Props) => {
       <SingleProductDetailsOverview
         breadcrumbTrail={breadcrumbTrail}
         productId={slug}
-        accessToken={accessToken ?? ""}
+        accessToken={accessToken}
         productDetails={data}
-        relatedProducts={related.relatedProducts}
-        sameBrandProducts={related.sameBrandProducts}
       />
+
+      <ProductRail
+        title="Related sarees"
+        products={rails.related}
+        accessToken={accessToken}
+      />
+
+      <ProductSEOContent product={p} />
+
+      <ProductRail
+        title="Suggested for you"
+        products={rails.suggested}
+        accessToken={accessToken}
+        look="band"
+      />
+
+      <ProductReviewsPanel productId={p._id ?? ""} />
 
       {/* ── Server-rendered review summary (matches the aggregateRating) ── */}
       <ProductReviewSummary
@@ -454,8 +472,16 @@ const ProductDetailsPage = async ({ params }: Props) => {
         productName={p.name ?? "this product"}
       />
 
-      {/* ── Server-rendered LLM content (no JS required to render) ── */}
-      <ProductSEOContent product={p} finalFaqs={finalFaqs} />
+      <ProductFaq product={p} finalFaqs={finalFaqs} />
+
+      <ProductRail
+        title="More sarees to explore"
+        products={rails.more}
+        accessToken={accessToken}
+        look="grid"
+        link={{ label: "View all sarees", href: ROUTES.PRODUCTS.HOME }}
+      />
+      <div className="h-8 lg:h-14" />
     </>
   );
 };
@@ -470,7 +496,9 @@ const searchFor = (slug: string) => {
   } catch {
     // keep the raw slug
   }
-  return ROUTES.SEARCH(encodeURIComponent(words.replace(/[-_+]+/g, " ").trim()));
+  return ROUTES.SEARCH(
+    encodeURIComponent(words.replace(/[-_+]+/g, " ").trim()),
+  );
 };
 
 // Shared by generateMetadata and the page (one lookup, one redirect).
@@ -492,7 +520,9 @@ const getData = cache(async (productId: string) => {
     throw new Error(`Product fetch failed (${res.status}) for "${slug}"`);
   }
 
-  const data = (await res.json()) as SingleProductResponse & { similar?: boolean };
+  const data = (await res.json()) as SingleProductResponse & {
+    similar?: boolean;
+  };
   // No product has this exact slug, but the API found the closest one (an
   // old link, a renamed product, a typo): send the visitor to its own URL,
   // so the address bar is right and search engines see one URL per product.

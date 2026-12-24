@@ -25,6 +25,8 @@ interface Props {
   lg: number;
   md: number;
   sm: number;
+  /** One row that scrolls sideways instead of a grid. */
+  row?: boolean;
 }
 const ProductsListViewer = ({
   productList,
@@ -35,6 +37,7 @@ const ProductsListViewer = ({
   lg,
   md,
   sm,
+  row = false,
 }: Props) => {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -103,7 +106,12 @@ const ProductsListViewer = ({
         <>
           {productList?.length ? (
             <div
-              className={`grid gap-x-1.5 gap-y-3 md:gap-x-2 md:gap-y-4 2xl:grid-cols-${xxl} xl:grid-cols-${xl} lg:grid-cols-${lg} md:grid-cols-${md} sm:grid-cols-${sm} grid-cols-2 `}
+              data-rail={row ? "" : undefined}
+              className={
+                row
+                  ? ROW
+                  : `grid gap-x-1.5 gap-y-3 md:gap-x-2 md:gap-y-4 2xl:grid-cols-${xxl} xl:grid-cols-${xl} lg:grid-cols-${lg} md:grid-cols-${md} sm:grid-cols-${sm} grid-cols-2 `
+              }
             >
               {productList?.map((product: SingleProductOfList) => {
                 const finalPrice =
@@ -137,3 +145,7 @@ const ProductsListViewer = ({
 };
 
 export default ProductsListViewer;
+
+/** One and a half on a phone, so it shows there is more; five on a computer. */
+const ROW =
+  "flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] md:gap-3 [&::-webkit-scrollbar]:hidden [&>*]:w-[62%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-[38%] md:[&>*]:w-[calc((100%-24px)/3)] lg:[&>*]:w-[calc((100%-36px)/4)] xl:[&>*]:w-[calc((100%-48px)/5)]";
