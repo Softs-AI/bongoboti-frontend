@@ -73,15 +73,15 @@ const formatMoment = (iso: string) =>
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-/** One "05h" unit. The number re-mounts on change to play its tick. */
+/** One "05 / Hours" unit. The number re-mounts on change to play its tick. */
 const TimeUnit = ({ value, unit }: { value: number; unit: string }) => (
-  <span className="inline-flex items-baseline">
-    <span className="inline-block min-w-[2ch] text-right text-sm font-semibold tabular-nums text-white md:text-[15px]">
+  <span className="offer-unit">
+    <span className="text-[17px] font-semibold leading-5 tabular-nums text-white md:text-xl md:leading-6">
       <span key={value} className="countdown-digit">
         {pad(value)}
       </span>
     </span>
-    <span className="ml-px text-xs text-[#e9cdb0]">{unit}</span>
+    <span className="text-[11px] leading-[14px] text-[#e9cdb0]">{unit}</span>
   </span>
 );
 
@@ -120,51 +120,64 @@ export const OfferCountdownBar = () => {
   // Under 6 hours left on a live offer: say so.
   const finalHours = isLive && days === 0 && hours < 6;
 
+  const status = finalHours ? "Final hours" : isLive ? "Ends in" : "Starts in";
+
   return (
     <div
       role="region"
       aria-label={`${title} countdown`}
-      className={`offer-bar relative text-white ${isLive ? "bg-[#5f0e27]" : "bg-[#2c1118]"}`}
+      className={`offer-bar relative text-white ${isLive ? "" : "offer-bar--soon"}`}
     >
-      <div className="mx-auto flex max-w-screen-xl flex-col items-center justify-center gap-x-7 px-11 pb-[11px] pt-1.5 md:flex-row md:items-baseline md:pt-1">
-        <p className="flex min-w-0 max-w-full items-baseline gap-2 whitespace-nowrap md:gap-2.5">
+      <div className="mx-auto flex max-w-screen-xl items-center justify-between gap-3 py-2 pl-4 pr-12 md:justify-center md:gap-9 md:px-14 lg:gap-14">
+        <p className="m-0 min-w-0 lg:flex lg:items-baseline lg:gap-3">
           <span
-            className={`${displayFont.className} truncate text-[15px] font-semibold md:text-[17px]`}
+            className={`${displayFont.className} block truncate text-[17px] font-semibold leading-6 lg:text-[22px] lg:leading-7`}
           >
             {title}
           </span>
-          <span className="shrink-0 text-[13px] text-[#f3d9a4] md:text-sm">{detail}</span>
+          <span className="block truncate text-[13px] leading-[18px] text-[#f3d9a4] lg:shrink-0 lg:text-[15px]">
+            {detail}
+          </span>
         </p>
 
-        <div className="flex shrink-0 items-baseline gap-x-4 whitespace-nowrap md:gap-x-7">
-          <div
-            className="flex items-baseline gap-2"
-            title={`${isLive ? "Ends" : "Starts"} ${formatMoment(target)}`}
+        <div
+          className="flex shrink-0 items-center gap-3"
+          title={`${isLive ? "Ends" : "Starts"} ${formatMoment(target)}`}
+        >
+          <span
+            className={`text-sm max-md:sr-only ${finalHours ? "font-semibold text-[#f3d9a4]" : "text-white/80"}`}
           >
-            <span
-              className={`text-[13px] max-[359px]:hidden ${finalHours ? "font-semibold text-[#f3d9a4]" : "text-white/80"}`}
-            >
-              {finalHours ? "Final hours" : isLive ? "Ends in" : "Starts in"}
-            </span>
-            <span className="flex items-baseline gap-1.5" role="timer" aria-live="off">
-              {days > 0 && <TimeUnit value={days} unit="d" />}
-              <TimeUnit value={hours} unit="h" />
-              <TimeUnit value={minutes} unit="m" />
-              <TimeUnit value={seconds} unit="s" />
-            </span>
-          </div>
-
-          {isLive ? (
-            <Link
-              href="/offers"
-              className="group py-1.5 text-[13px] font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4] md:text-sm"
-            >
-              <span className="border-b border-[#d9b26a] pb-0.5 transition-colors group-hover:border-white">
-                Shop now
-              </span>
-            </Link>
-          ) : null}
+            {status}
+          </span>
+          <span className="flex" role="timer" aria-live="off">
+            {days > 0 && <TimeUnit value={days} unit={days === 1 ? "Day" : "Days"} />}
+            <TimeUnit value={hours} unit="Hrs" />
+            <TimeUnit value={minutes} unit="Min" />
+            <TimeUnit value={seconds} unit="Sec" />
+          </span>
         </div>
+
+        {/* On phones the whole strip is the link. */}
+        {isLive ? (
+          <Link href="/offers" className="offer-cta">
+            <span className="max-md:sr-only">Shop now</span>
+            <svg
+              className="max-md:hidden"
+              viewBox="0 0 16 10"
+              width="16"
+              height="10"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="M1 5h14" />
+              <path d="m11 1 4 4-4 4" />
+            </svg>
+          </Link>
+        ) : null}
       </div>
 
       <button
@@ -178,7 +191,7 @@ export const OfferCountdownBar = () => {
           }
           setIsDismissed(true);
         }}
-        className="absolute right-1 top-[calc(50%-3px)] z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-white/75 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4] md:right-3"
+        className="absolute right-1 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-white/75 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4] md:right-3"
       >
         <FiX aria-hidden />
       </button>
