@@ -1869,8 +1869,18 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 }
 body:has([data-under-header]) .store-header[data-clear] {
   color: #fff;
-  text-shadow: 0 1px 10px rgba(43, 8, 20, 0.55);
-  box-shadow: inset 0 -1px 0 rgba(243, 217, 164, 0.38);
+  text-shadow: 0 1px 12px rgba(43, 8, 20, 0.5);
+  /* The hem thins to a gold thread, brightest under the logo. */
+  background: linear-gradient(
+      90deg,
+      transparent 4%,
+      rgba(243, 217, 164, 0.3) 28%,
+      rgba(243, 217, 164, 0.95) 50%,
+      rgba(243, 217, 164, 0.3) 72%,
+      transparent 96%
+    )
+    0 100% / 100% 1px no-repeat;
+  box-shadow: none;
 }
 body:has([data-under-header]) .store-header[data-clear]::before,
 body:has([data-under-header]) .store-header[data-clear]::after {
@@ -1901,12 +1911,60 @@ body:has([data-under-header]) .store-header[data-clear] .header-action {
 body:has([data-under-header]) .store-header[data-clear] .header-action__name {
   color: #fff;
 }
+body:has([data-under-header]) .store-header[data-clear] .store-nav-item {
+  letter-spacing: 0.025em;
+}
+body:has([data-under-header]) .store-header[data-clear] .store-nav-item svg {
+  color: #f3d9a4;
+  opacity: 0.9;
+}
+body:has([data-under-header]) .store-header[data-clear] .header-actions::before {
+  opacity: 0;
+}
+/* The icons stand free on the film; only the cart keeps a ground, in gold. */
 @media (min-width: 768px) {
-  body:has([data-under-header])
-    .store-header[data-clear]
-    .header-action:not(:hover) {
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(243, 217, 164, 0.6);
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-action:not(.header-cart) {
+    background: transparent;
+    box-shadow: none;
+  }
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-action:not(.header-cart):hover {
+    background: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(243, 217, 164, 0.75);
+  }
+  body:has([data-under-header]) .store-header[data-clear] .header-cart,
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-cart
+    .header-action__name {
+    color: #5f0e27;
+    text-shadow: none;
+  }
+  body:has([data-under-header]) .store-header[data-clear] .header-cart {
+    background: linear-gradient(120deg, #fbe9c3, #ecca86);
+    box-shadow: 0 6px 18px -8px rgba(43, 8, 20, 0.7);
+  }
+  body:has([data-under-header]) .store-header[data-clear] .header-cart:hover {
+    background: linear-gradient(120deg, #fff3d6, #f3d9a4);
+  }
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-cart
+    .zari-icon
+    .zari {
+    stroke: #8a1538;
+  }
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-cart
+    .header-action__count {
+    color: #fff;
+    background: #7a1232;
+  }
+}
+@media (min-width: 768px) and (max-width: 1535px) {
+  body:has([data-under-header]) .store-header[data-clear]
+    .header-cart
+    .header-action__name {
+    color: #fff;
   }
 }
 /* As the glass forms, light crosses it once. */
