@@ -1,5 +1,6 @@
 "use client";
 
+import { markOnScreen } from "@/utils/onScreen";
 import { LongArrow } from "@/Components/Shared/LowerNavbar/menuParts";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { useActiveOffers } from "@/hooks/useActiveOffers";
@@ -99,6 +100,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
 
   return (
     <section
+      ref={markOnScreen}
       aria-labelledby="new-collection-heading"
       className={`${styles.section} ${
         waiting ? styles.waiting : ""

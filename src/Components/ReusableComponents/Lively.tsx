@@ -19,6 +19,8 @@ const watch = (el: HTMLElement | null) => {
         if (!target.isConnected) observer?.unobserve(target);
         if (isIntersecting) target.removeAttribute("data-wait");
         target.toggleAttribute("data-live", isIntersecting);
+        // Holds even loops that do not wait for data-live (globals.css).
+        target.toggleAttribute("data-away", !isIntersecting);
       }
     },
     { rootMargin: "0px 0px -8% 0px" },

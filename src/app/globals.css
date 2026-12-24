@@ -2985,6 +2985,12 @@ body:has(.cart-checkout-bar) .store-tabbar {
       infinite;
   }
 }
+/* Out of view, nothing in the block costs a frame. */
+.lively[data-away] *,
+.lively[data-away] *::before,
+.lively[data-away] *::after {
+  animation-play-state: paused !important;
+}
 @keyframes goldSheen {
   0% {
     transform: translateX(-120%);
