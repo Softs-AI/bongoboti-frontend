@@ -70,7 +70,7 @@ const NoUserRightSideCartComponent = ({ setOpenCartSlider }: Props) => {
   const handleDeleteFromCart = (id: string) => {
     deleteModal("Cart", () => {
       handleDeleteItemFromLocalCart(id);
-      toast.success("Item Deleted From Cart");
+      toast.success("Removed from your cart");
     });
   };
 
@@ -85,7 +85,7 @@ const NoUserRightSideCartComponent = ({ setOpenCartSlider }: Props) => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="flex-1 divide-y divide-[#f3e4e8] overflow-y-auto px-5 py-1">
         {localCartItems?.length > 0 ? (
           localCartItems.map((single: SingleLocalCartItem) => (
             <CartItemCard

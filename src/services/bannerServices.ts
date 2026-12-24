@@ -21,14 +21,6 @@ export interface GetBannersResponse {
   status: boolean;
 }
 
-export type HeroTone = "light" | "dark";
-
-/** How light the strip under the header is (see services/bannerTone.ts). */
-export interface BannerTone {
-  /** Under the 72px header, the only size that overlays the hero (lg+). */
-  desktop: HeroTone;
-}
-
 export interface SingleBanner {
   order: number;
   _id: string;
@@ -42,8 +34,6 @@ export interface SingleBanner {
   metaTitle?: string;
   metaDescription?: string;
   keywords?: string;
-  /** Filled in on the server for homepage hero banners. */
-  tone?: BannerTone;
 }
 
 export const getReelsApi = () => {

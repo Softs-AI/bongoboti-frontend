@@ -194,6 +194,7 @@ const CartPageOverview = ({ accessToken }: Props) => {
             id: "remove-all-from-checkout",
           },
         ),
+        true,
       );
     } else {
       notLoggedInModal(() => router.push(ROUTES.LOG_IN("")));

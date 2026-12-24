@@ -1,7 +1,8 @@
 "use client";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { Dialog, Transition } from "@headlessui/react";
-import { ShoppingBag, X } from "lucide-react";
+import { displayFont } from "@/utils/displayFont";
+import { X } from "lucide-react";
 import { Fragment, useContext } from "react";
 import NoUserRightSideCartComponent from "./NoUserRightSideCartComponent";
 import UserRightSideCartComponent from "./UserRightSideCartComponent";
@@ -21,8 +22,8 @@ const RightSideCartSlider = ({
     useContext(LocalDataContext);
 
   const itemCount = accessToken
-    ? cartItems?.length ?? 0
-    : localCartItems?.length ?? 0;
+    ? (cartItems?.length ?? 0)
+    : (localCartItems?.length ?? 0);
 
   const handleClose = () => setOpenCartSlider(false);
 
@@ -39,7 +40,7 @@ const RightSideCartSlider = ({
           leaveTo="opacity-0"
         >
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#200f13]/50"
             aria-hidden="true"
             onClick={handleClose}
           />
@@ -50,7 +51,7 @@ const RightSideCartSlider = ({
             <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
               <Transition.Child
                 as={Fragment}
-                enter="transform transition ease-out duration-300"
+                enter="transform transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-500"
                 enterFrom="translate-x-full"
                 enterTo="translate-x-0"
                 leave="transform transition ease-in duration-200"
@@ -58,33 +59,28 @@ const RightSideCartSlider = ({
                 leaveTo="translate-x-full"
               >
                 <Dialog.Panel
-                  className="pointer-events-auto flex h-full w-screen max-w-md flex-col bg-gradient-to-b from-[#fcf5f7] to-white shadow-2xl"
+                  className="pointer-events-auto flex h-full w-screen max-w-md flex-col overflow-hidden bg-white shadow-2xl sm:rounded-l-3xl"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="border-b border-gray-100 bg-white/80 px-5 py-4 backdrop-blur-sm">
-                    <div className="flex items-center justify-between">
-                      <Dialog.Title className="flex items-center gap-2.5">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8a1538]/10 text-[#8a1538]">
-                          <ShoppingBag className="h-5 w-5" />
-                        </span>
-                        <span>
-                          <span className="block text-base font-bold text-gray-900">
-                            Your Bag
-                          </span>
-                          <span className="text-xs font-medium text-gray-500">
-                            {itemCount} item{itemCount !== 1 ? "s" : ""}
-                          </span>
-                        </span>
-                      </Dialog.Title>
-                      <button
-                        type="button"
-                        onClick={handleClose}
-                        aria-label="Close cart"
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 shadow-sm transition-all hover:scale-105 hover:border-[#8a1538]/30 hover:text-[#8a1538]"
+                  <div className="cart-drawer-head flex items-center justify-between px-5 pb-6 pt-5">
+                    <Dialog.Title className="m-0 flex items-baseline gap-3">
+                      <span
+                        className={`${displayFont.className} text-[26px] font-semibold leading-8 text-white`}
                       >
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
+                        Your cart
+                      </span>
+                      <span className="text-sm font-medium text-[#f3d9a4]">
+                        {itemCount} {itemCount === 1 ? "item" : "items"}
+                      </span>
+                    </Dialog.Title>
+                    <button
+                      type="button"
+                      onClick={handleClose}
+                      aria-label="Close cart"
+                      className="hover:bg-white/15 -mr-1.5 flex h-10 w-10 items-center justify-center rounded-full text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f3d9a4]"
+                    >
+                      <X className="h-5 w-5" strokeWidth={1.5} />
+                    </button>
                   </div>
 
                   <div className="flex min-h-0 flex-1 flex-col">

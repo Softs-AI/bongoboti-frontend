@@ -168,7 +168,7 @@ const UserRightSideCartComponent = ({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      <div className="flex-1 divide-y divide-[#f3e4e8] overflow-y-auto px-5 py-1">
         {updatedCartItems?.length ? (
           updatedCartItems.map((single: SingleCartItem) => (
             <CartItemCard

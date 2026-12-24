@@ -6,6 +6,7 @@ import {
 } from "@/Components/utils/cartFlightEvents";
 import { announceCartDrawer } from "@/Components/utils/cartDrawerEvents";
 import { useOfferBasketTotal } from "@/hooks/useActiveOffers";
+import { useDragPlace } from "@/hooks/useDragPlace";
 import {
   useCallback,
   useContext,
@@ -14,12 +15,20 @@ import {
   useRef,
   useState,
 } from "react";
-import { IoCartOutline } from "react-icons/io5";
+import Image from "next/image";
+import logo from "../../../dummyImages/logo.png";
 import RightSideCartSlider from "../RightSideCartSlider/RightSideCartSlider";
 import AnimatedTotal from "./AnimatedTotal";
 
+/** The row of peaks along a temple-border saree, over the bag's hem. */
+const TEMPLE_BORDER = `M2 71${Array.from(
+  { length: 12 },
+  (_, i) => `L${2 + i * 6 + 3} 64.5L${2 + i * 6 + 6} 71`,
+).join("")}Z`;
+
 /**
- * The cart tab pinned to the right edge of the viewport.
+ * The cart button floating at the right edge of the viewport: a shopping bag
+ * with a zari border, the shop's name and item count on its face and the total on its hem.
  *
  * Two things here are load-bearing beyond the visuals:
  *
@@ -34,6 +43,8 @@ import AnimatedTotal from "./AnimatedTotal";
  *
  * 3. While a product is flying in, it holds its bump until the product lands —
  *    see `cartFlightEvents`.
+ *
+ * It starts at the right edge and can be dragged anywhere — see `useDragPlace`.
  */
 const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
   const [openCartSlider, setOpenCartSlider] = useState<boolean>(false);
@@ -46,6 +57,10 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
   const { localCartItems, cartItems, userHeaderDetails }: ContextDataType =
     useContext(LocalDataContext);
   const cartIconRef = useRef<HTMLDivElement>(null);
+  const { isDragging, handlers: dragHandlers } = useDragPlace(
+    cartIconRef,
+    "bongoboti:cartBagPlace",
+  );
 
   /**
    * The basket the total is worked out from. A signed-in visitor's cart lives
@@ -155,6 +170,7 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
     <div ref={cartIconRef}>
       <button
         type="button"
+        {...dragHandlers}
         onClick={() => setOpenCartSlider(true)}
         aria-haspopup="dialog"
         aria-expanded={openCartSlider}
@@ -163,53 +179,83 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
             ? `Open cart. ${itemCount} ${itemCount === 1 ? "item" : "items"}, total ${totalPrice} taka`
             : "Open cart. Cart is empty"
         }
-        className="group relative flex w-[62px] translate-x-[3px] cursor-pointer flex-col items-center overflow-visible rounded-l-2xl border-2 border-r-0 border-[#f3b6c6] bg-primary pb-0 pt-2 text-white shadow-[0_6px_20px_rgba(0,0,0,0.18)] transition-transform duration-200 hover:translate-x-0 focus-visible:translate-x-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f3b6c6] focus-visible:ring-offset-0 md:w-[70px] md:pt-2.5"
+        className="cart-bag"
+        data-filled={hasItems || undefined}
+        data-bump={isBumping || undefined}
+        data-dragging={isDragging || undefined}
       >
-        {/* Icon + badge + live dot */}
-        <span className="relative inline-flex">
-          <IoCartOutline
-            className={`text-[22px] md:text-2xl ${
-              isBumping ? "animate-cart-bump" : ""
-            }`}
-            aria-hidden="true"
-          />
-
+        <svg
+          className="cart-bag__shape"
+          viewBox="0 0 76 100"
+          fill="none"
+          aria-hidden
+        >
+          <defs>
+            <linearGradient id="cart-bag-cloth" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#8a1538" />
+              <stop offset="1" stopColor="#5f0e27" />
+            </linearGradient>
+          </defs>
+          {/* Tissue paper, once there is something wrapped in it. */}
           {hasItems ? (
-            <>
-              {/* Count badge */}
-              <span
-                className={`absolute -right-2.5 -top-2 inline-flex min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold leading-[18px] text-primary shadow-sm ring-2 ring-primary ${
-                  isBumping ? "animate-cart-bump" : ""
-                }`}
-              >
-                {itemCount > 99 ? "99+" : itemCount}
-              </span>
+            <g className="cart-bag__tissue">
+              <path d="M12 24 17 9l10 9 9-12 10 11 11-9 7 16Z" fill="#f0b9c6" />
+              <path d="M13 26 22 13l9 8 8-10 9 9 7-6 8 12Z" fill="#fde9ee" />
+            </g>
+          ) : null}
+          <path
+            d="M10 20h56a5 5 0 0 1 5 4.6L75.5 94a5.6 5.6 0 0 1-5.6 6H6.1a5.6 5.6 0 0 1-5.6-6L5 24.6A5 5 0 0 1 10 20Z"
+            fill="url(#cart-bag-cloth)"
+            className="cart-bag__body"
+          />
+          {/* With something in it, the hem turns solid gold behind the total. */}
+          {hasItems ? (
+            <path
+              d="M2 71h72L75.5 94a5.6 5.6 0 0 1-5.6 6H6.1a5.6 5.6 0 0 1-5.6-6Z"
+              fill="#f3d9a4"
+            />
+          ) : null}
+          <path
+            className="cart-bag__handle"
+            d="M25 29V14.5a13 13 0 0 1 26 0V29"
+            stroke="#d9b26a"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+          <path d={TEMPLE_BORDER} fill={hasItems ? "#f3d9a4" : "#d9b26a"} />
+          <path
+            className="cart-bag__zari"
+            pathLength="1"
+            d="M2 74.5h72.2"
+            stroke={hasItems ? "#7a1232" : "#d9b26a"}
+          />
+          {/* The bag's side, turned from the light. */}
+          <path
+            d="M63 20h3a5 5 0 0 1 5 4.6L75.5 94a5.6 5.6 0 0 1-5.6 6H67Z"
+            fill="#2a0611"
+            opacity="0.2"
+          />
+        </svg>
 
-              {/* Blinking dot — the ping ring is decorative and is dropped
-                  entirely for anyone who prefers reduced motion. */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-3.5 -top-3 flex h-2.5 w-2.5"
-              >
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f3b6c6] opacity-80 motion-reduce:hidden" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#f3b6c6] ring-1 ring-primary" />
-              </span>
-            </>
+        {/* aria-hidden because the button's own label already announces it;
+            aria-live below carries the updates. */}
+        <span aria-hidden className="cart-bag__face">
+          <Image
+            src={logo}
+            alt=""
+            draggable={false}
+            className="cart-bag__logo"
+            sizes="80px"
+          />
+          {hasItems ? (
+            <span className="cart-bag__count">
+              {itemCount > 99 ? "99+" : itemCount}{" "}
+              {itemCount === 1 ? "item" : "items"}
+            </span>
           ) : null}
         </span>
-
-        {/* Item count label. aria-hidden because the button's own label already
-            announces it; aria-live below carries the updates. */}
-        <span
-          aria-hidden="true"
-          className="mt-0.5 px-1 text-[10px] font-medium leading-tight tracking-tight text-white/90 md:text-[11px]"
-        >
-          {itemCount} {itemCount === 1 ? "Item" : "Items"}
-        </span>
-
-        {/* Running total */}
-        <span className="mt-1 w-full rounded-bl-[13px] bg-tertiary px-1 py-1 text-center text-[11px] font-bold tabular-nums text-black md:text-xs">
-          <AnimatedTotal value={totalPrice} />
+        <span aria-hidden className="cart-bag__hem">
+          {hasItems ? <AnimatedTotal value={totalPrice} /> : "Cart"}
         </span>
       </button>
 
