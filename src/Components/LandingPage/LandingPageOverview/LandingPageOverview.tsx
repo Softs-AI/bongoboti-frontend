@@ -152,19 +152,15 @@ const LandingPageOverview = ({
         frameClass="sm:aspect-video lg:aspect-[20/9] lg:max-h-[calc(100svh-150px)] lg:min-h-[420px]"
         filmClass="sm:object-[50%_20%]"
       />
-      <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
-        <NewCollectionShowcase items={newCollection} />
-      </div>
-      <div className="mt-8 md:mt-12">
-        <FilmBanner
-          film="saree-hero-*-v1"
-          alt="A bride in a white and red laal par silk saree with gold jewellery"
-          title="Every weave, up close"
-          link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
-          frameClass="sm:aspect-video lg:aspect-[8/3]"
-          filmClass="sm:object-[72%_50%]"
-        />
-      </div>
+      <NewCollectionShowcase items={newCollection} />
+      <FilmBanner
+        film="saree-hero-*-v1"
+        alt="A bride in a white and red laal par silk saree with gold jewellery"
+        title="Every weave, up close"
+        link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
+        frameClass="sm:aspect-video lg:aspect-[8/3]"
+        filmClass="sm:object-[72%_50%]"
+      />
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         <BestSellersCarousel items={bestSellers} />
         <div className="mt-2 md:mt-4">
