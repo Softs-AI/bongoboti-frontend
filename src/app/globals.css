@@ -2026,6 +2026,12 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   outline-offset: 4px;
   border-radius: 10px;
 }
+/* Phones have the cart in their bottom bar. */
+@media (max-width: 767.98px) {
+  .cart-bag {
+    display: none;
+  }
+}
 @media (min-width: 768px) {
   .cart-bag {
     width: 86px;

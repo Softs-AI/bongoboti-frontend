@@ -45,6 +45,8 @@ const TEMPLE_BORDER = `M2 71${Array.from(
  * 3. While a product is flying in, it holds its bump until the product lands —
  *    see `cartFlightEvents`.
  *
+ * Phones do not show it: their bottom bar has the cart (BottomBarForMobile).
+ *
  * It starts at the right edge and can be dragged anywhere — see `useDragPlace`.
  */
 const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
@@ -142,8 +144,13 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
   // ── Position broadcast for flyToCartAnimation (do not change the contract) ──
   useEffect(() => {
     const sendCartIconPosition = () => {
-      if (cartIconRef.current) {
-        const rect = cartIconRef.current.getBoundingClientRect();
+      // On a phone the bag is hidden and the bottom bar's cart takes its place.
+      const target = [
+        cartIconRef.current?.querySelector(".cart-bag"),
+        document.querySelector("[data-bottom-cart]"),
+      ].find((element) => element?.getClientRects().length);
+      if (target) {
+        const rect = target.getBoundingClientRect();
         window.dispatchEvent(
           new CustomEvent("cartIconPosition", {
             detail: {
