@@ -5,6 +5,7 @@ import {
   HomepageReviewCard,
   HomepageViewContent,
 } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
+import HomeShowcases from "@/Components/LandingPage/Showcases/HomeShowcases";
 import { SERVER_BASE_URL } from "@/environment/environment";
 import HomepageLayout from "@/Layouts/HomepageLayout";
 import PageVoiceOver from "@/Components/ReusableComponents/PageVoiceOver/PageVoiceOver";
@@ -114,6 +115,11 @@ async function HomepageContent() {
       blogs={toBlogCards(blogs)}
       newCollection={newCollection}
       bestSellers={bestSellers}
+      showcases={
+        <Suspense key="showcases" fallback={null}>
+          <HomeShowcases />
+        </Suspense>
+      }
     />
   );
 }

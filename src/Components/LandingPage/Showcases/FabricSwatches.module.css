@@ -1,0 +1,21 @@
+.cloth {
+  transform: scale(2.6);
+  transform-origin: var(--focus);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.swatch:focus-visible .cloth {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .swatch:hover .cloth {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloth {
+    transition: none;
+  }
+}

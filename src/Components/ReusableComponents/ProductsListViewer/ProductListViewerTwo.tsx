@@ -12,7 +12,7 @@ import { addToWishListApi } from "@/services/wishlistServices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateUserData } from "@/services/invalidateUserData";
 import { useRouter } from "next/navigation";
-import ProductCard from "./ProductCard";
+import ProductCard, { ProductCardProps } from "./ProductCard";
 import { useContext } from "react";
 import { toast } from "react-hot-toast";
 
@@ -20,11 +20,15 @@ interface Props {
   productList?: SingleProductOfList[] | undefined;
   loading: boolean;
   accessToken: string;
-  xxl: number;
-  xl: number;
-  lg: number;
-  md: number;
-  sm: number;
+  xxl?: number;
+  xl?: number;
+  lg?: number;
+  md?: number;
+  sm?: number;
+  /** Replaces the grid's columns and gaps. */
+  listClassName?: string;
+  /** Draws each product; the standard tile when left out. */
+  Card?: React.ComponentType<ProductCardProps>;
 }
 const ProductsListViewerTwo = ({
   productList,
@@ -35,6 +39,8 @@ const ProductsListViewerTwo = ({
   lg,
   md,
   sm,
+  listClassName,
+  Card = ProductCard,
 }: Props) => {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -94,7 +100,10 @@ const ProductsListViewerTwo = ({
         <>
           {productList?.length ? (
             <div
-              className={`grid gap-x-1.5 gap-y-3 md:gap-x-2 md:gap-y-4 2xl:grid-cols-${xxl} xl:grid-cols-${xl} lg:grid-cols-${lg} md:grid-cols-${md} sm:grid-cols-${sm} grid-cols-2 `}
+              className={
+                listClassName ??
+                `grid gap-x-1.5 gap-y-3 md:gap-x-2 md:gap-y-4 2xl:grid-cols-${xxl} xl:grid-cols-${xl} lg:grid-cols-${lg} md:grid-cols-${md} sm:grid-cols-${sm} grid-cols-2 `
+              }
             >
               {productList?.map((product: SingleProductOfList) => {
                 const finalPrice =
@@ -105,7 +114,7 @@ const ProductsListViewerTwo = ({
                     wishlistProduct.productId === product.id,
                 );
                 return (
-                  <ProductCard
+                  <Card
                     key={product.id}
                     product={product}
                     finalPrice={finalPrice}

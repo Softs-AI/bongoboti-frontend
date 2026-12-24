@@ -5,8 +5,6 @@ import { gtmDataLayerDataPass } from "@/lib/gtm";
 import { ROUTES } from "@/Routes";
 import dynamic from "next/dynamic";
 import { Suspense, useContext, useEffect } from "react";
-import ShopByOccasion from "../ShopByOccasion/ShopByOccasion";
-import ShopByFabric from "../ShopByFabric/ShopByFabric";
 import BestSellersCarousel, {
   BestSellerItem,
 } from "../BestSellers/BestSellersCarousel";
@@ -23,6 +21,7 @@ import NewCollectionShowcase, {
  * offers sit in the first viewport and always render, so there was nothing to
  * defer: rendering them in the shell removes the placeholder and the swap. */
 import SpecialOfferSection from "./SpecialOfferSection";
+import TopSelling from "./TopSelling";
 import FilmBanner from "../FilmBanner/FilmBanner";
 import {
   HomepageBlogCard,
@@ -99,6 +98,8 @@ interface Props {
   newCollection?: NewCollectionItem[];
   /* Best sellers (topped up with other products) for the coverflow carousel. */
   bestSellers?: BestSellerItem[];
+  /* The server-rendered showcases under "Top Selling". */
+  showcases?: React.ReactNode;
 }
 
 // https://i.ibb.co/Dwrf42K/365925207-257516197136005-3985834772567110265-n.jpg
@@ -111,6 +112,7 @@ const LandingPageOverview = ({
   blogs,
   newCollection,
   bestSellers,
+  showcases,
 }: Props) => {
   const { userHeaderDetails }: ContextDataType = useContext(LocalDataContext);
 
@@ -158,19 +160,29 @@ const LandingPageOverview = ({
         filmClass="sm:object-[72%_50%]"
       />
       <BestSellersCarousel items={bestSellers} />
-      <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
-        {/* <div className="mt-1 hidden md:mt-4 md:block">
-          <ProductTypes />
-        </div> */}
-        {homepageContent?.specialOfferData?.map((single) => (
-          <div className="mt-4 md:mt-8" key={single._id}>
+      {homepageContent?.specialOfferData?.map((single) =>
+        // An offer with a banner of its own keeps the banner and countdown.
+        single.bannerUrl ? (
+          <div
+            className="mt-4 px-2 sm:px-6 md:mt-8 lg:px-20 xl:px-28 2xl:px-32"
+            key={single._id}
+          >
             <SpecialOfferSection
               specialOffer={single}
               accessToken={accessToken}
             />
           </div>
-        ))}
-
+        ) : (
+          <TopSelling
+            key={single._id}
+            specialOffer={single}
+            accessToken={accessToken}
+            shownAbove={bestSellers?.slice(0, 7).map((item) => item.slug)}
+          />
+        ),
+      )}
+      {showcases}
+      <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         {/*  <div className="mt-4 md:mt-8">
           <TitleViewer
             titleOne="Vibes Everyone"
@@ -180,15 +192,6 @@ const LandingPageOverview = ({
           />
           <LazyReelsVideos accessToken={accessToken} />
         </div> */}
-
-        {/* Right before the category sections. */}
-        <div className="mt-8 md:mt-12">
-          <ShopByOccasion />
-        </div>
-
-        <div className="mt-8 md:mt-12">
-          <ShopByFabric />
-        </div>
 
         <div>
           <Suspense fallback={<ProductsListSkeleton />}>
