@@ -28,7 +28,8 @@ const TEMPLE_BORDER = `M2 71${Array.from(
 
 /**
  * The cart button floating at the right edge of the viewport: a shopping bag
- * with a zari border, the shop's name and item count on its face and the total on its hem.
+ * with a zari border and the shop's name on its face, the item count on a gold seal
+ * at its corner and the total on its hem.
  *
  * Two things here are load-bearing beyond the visuals:
  *
@@ -196,25 +197,11 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
               <stop offset="1" stopColor="#5f0e27" />
             </linearGradient>
           </defs>
-          {/* Tissue paper, once there is something wrapped in it. */}
-          {hasItems ? (
-            <g className="cart-bag__tissue">
-              <path d="M12 24 17 9l10 9 9-12 10 11 11-9 7 16Z" fill="#f0b9c6" />
-              <path d="M13 26 22 13l9 8 8-10 9 9 7-6 8 12Z" fill="#fde9ee" />
-            </g>
-          ) : null}
           <path
             d="M10 20h56a5 5 0 0 1 5 4.6L75.5 94a5.6 5.6 0 0 1-5.6 6H6.1a5.6 5.6 0 0 1-5.6-6L5 24.6A5 5 0 0 1 10 20Z"
             fill="url(#cart-bag-cloth)"
             className="cart-bag__body"
           />
-          {/* With something in it, the hem turns solid gold behind the total. */}
-          {hasItems ? (
-            <path
-              d="M2 71h72L75.5 94a5.6 5.6 0 0 1-5.6 6H6.1a5.6 5.6 0 0 1-5.6-6Z"
-              fill="#f3d9a4"
-            />
-          ) : null}
           <path
             className="cart-bag__handle"
             d="M25 29V14.5a13 13 0 0 1 26 0V29"
@@ -222,12 +209,12 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
             strokeWidth="3"
             strokeLinecap="round"
           />
-          <path d={TEMPLE_BORDER} fill={hasItems ? "#f3d9a4" : "#d9b26a"} />
+          <path d={TEMPLE_BORDER} fill="#d9b26a" />
           <path
             className="cart-bag__zari"
             pathLength="1"
             d="M2 74.5h72.2"
-            stroke={hasItems ? "#7a1232" : "#d9b26a"}
+            stroke="#d9b26a"
           />
           {/* The bag's side, turned from the light. */}
           <path
@@ -247,13 +234,12 @@ const RightSideCartIcon = ({ accessToken }: { accessToken?: string }) => {
             className="cart-bag__logo"
             sizes="80px"
           />
-          {hasItems ? (
-            <span className="cart-bag__count">
-              {itemCount > 99 ? "99+" : itemCount}{" "}
-              {itemCount === 1 ? "item" : "items"}
-            </span>
-          ) : null}
         </span>
+        {hasItems ? (
+          <span aria-hidden className="cart-bag__count">
+            {itemCount > 99 ? "99+" : itemCount}
+          </span>
+        ) : null}
         <span aria-hidden className="cart-bag__hem">
           {hasItems ? <AnimatedTotal value={totalPrice} /> : "Cart"}
         </span>
