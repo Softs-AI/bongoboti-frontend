@@ -28,7 +28,7 @@ import { X } from "lucide-react";
  * thirteen add-to-cart call sites share one dialog rather than each carrying
  * its own copy.
  *
- * Built on the same Headless UI `Dialog` the cart drawer uses, which brings the
+ * Built on the Headless UI `Dialog`, which brings the
  * focus trap, the Escape handler and the `aria-modal` semantics with it —
  * important here because this appears unprompted and must not strand keyboard
  * focus behind it. Continuing to shop is the low-friction path, so Escape,
@@ -68,7 +68,7 @@ const hidePromptForSession = () => {
 
 interface Props {
   /** Signed-in visitors check out through the API; guests through local
-   * storage — the same split the cart drawer makes. */
+   * storage. */
   accessToken?: string;
 }
 
@@ -107,7 +107,7 @@ const CartAddedPrompt = ({ accessToken }: Props) => {
    * The checkout page shows the *checkout*, not the cart — a separate list
    * that is only written when someone presses checkout. Going straight there
    * showed whatever an earlier checkout had left behind, so the whole cart is
-   * moved across first, exactly as the cart drawer's checkout button does.
+   * moved across first.
    *
    * The cart is read fresh at click time rather than from context: for a
    * signed-in visitor the context copy is refetching after the add that opened
@@ -192,7 +192,7 @@ const CartAddedPrompt = ({ accessToken }: Props) => {
               leaveTo="opacity-0 translate-y-2 scale-95"
             >
               <Dialog.Panel className="relative w-full max-w-[420px] overflow-hidden rounded-[20px] bg-white text-left shadow-2xl">
-                <div className="cart-drawer-head flex items-center justify-between gap-3 pb-6 pl-5 pr-3 pt-4 sm:pl-6">
+                <div className="cart-added-head flex items-center justify-between gap-3 pb-6 pl-5 pr-3 pt-4 sm:pl-6">
                   <div className="flex items-center gap-3">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3d9a4] text-[#5f0e27]">
                       <svg

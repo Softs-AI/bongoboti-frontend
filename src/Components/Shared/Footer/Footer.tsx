@@ -237,7 +237,7 @@ const Footer = async () => {
         </div>
 
         {/* pb clears the fixed mobile nav in StoreHeader.tsx; centred, so that the
-            sound button and the cart bag in the corners never cover it. */}
+            sound button in the corner never covers it. */}
         <div className="flex flex-col items-center gap-1 border-0 border-t border-solid border-[rgba(217,178,106,0.35)] pb-28 pt-6 text-center text-base md:flex-row md:justify-center md:gap-8 md:pb-8 md:pt-8">
           <p className="m-0">
             © {new Date().getFullYear()} Bongoboti. All rights reserved.

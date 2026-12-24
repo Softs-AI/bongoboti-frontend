@@ -1,6 +1,5 @@
 "use client";
 
-import { useCartDrawerOpen } from "@/Components/utils/cartDrawerEvents";
 import { ROUTES } from "@/Routes";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,7 +12,6 @@ import { useCompareList } from "./compareList";
  */
 const FloatingCompareButton = () => {
   const pathname = usePathname();
-  const isCartDrawerOpen = useCartDrawerOpen();
   const list = useCompareList();
 
   // Same screens the Bongobotika launcher steps aside on, plus the compare page
@@ -24,8 +22,7 @@ const FloatingCompareButton = () => {
     pathname?.startsWith("/supershop") ||
     pathname?.startsWith("/checkout") ||
     pathname === "/cart" ||
-    pathname === "/no-user/cart" ||
-    isCartDrawerOpen
+    pathname === "/no-user/cart"
   ) {
     return null;
   }
@@ -33,7 +30,9 @@ const FloatingCompareButton = () => {
   // Matches the Bongobotika launcher: just above the mobile bottom nav. On a
   // phone's product page both are hidden — the Add to Cart / Buy Now buttons
   // and the floating bar fill the bottom of the screen there.
-  const visibility = pathname?.startsWith("/product/") ? "hidden md:flex" : "flex";
+  const visibility = pathname?.startsWith("/product/")
+    ? "hidden md:flex"
+    : "flex";
 
   return (
     <Link
@@ -48,7 +47,7 @@ const FloatingCompareButton = () => {
       <MdCompareArrows className="text-lg" />
       <span className="text-sm font-medium">Compare</span>
       {list.length ? (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none text-white">
+        <span className="min-w-5 flex h-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold leading-none text-white">
           {list.length}
         </span>
       ) : null}

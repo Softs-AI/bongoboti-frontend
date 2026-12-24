@@ -1,5 +1,4 @@
 import CartAddedPrompt from "@/Components/ReusableComponents/CartAddedPrompt/CartAddedPrompt";
-import RightSideCartIcon from "@/Components/ReusableComponents/RightSideCartIcon/RightSideCartIcon";
 import Footer from "@/Components/Shared/Footer/Footer";
 import StoreHeader from "@/Components/Shared/Header/StoreHeader";
 import { cookies } from "next/headers";
@@ -14,10 +13,6 @@ export default async function HomepageLayout({
     <section>
       <StoreHeader />
       <CartAddedPrompt accessToken={accessToken} />
-      <div className="fixed right-0 top-[60%]" style={{ zIndex: 99 }}>
-        <RightSideCartIcon accessToken={accessToken} />
-      </div>
-
 
       {/* Chat assistant switched off for now; Bongobotika will replace it. Re-add the lazy widget here when it is ready. */}
       <div

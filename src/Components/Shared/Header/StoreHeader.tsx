@@ -399,7 +399,10 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 count={cartCount}
                 className="max-md:hidden"
               >
-                <CartIcon />
+                {/* Products added to the cart fly here (flyToCartAnimation). */}
+                <span data-cart-target className="flex">
+                  <CartIcon />
+                </span>
               </ActionLink>
             </div>
           </div>

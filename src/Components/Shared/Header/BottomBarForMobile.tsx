@@ -114,7 +114,7 @@ const BottomBarForMobile = () => {
         className={`${ITEM} justify-end pb-[9px] font-semibold text-[#8a1538]`}
       >
         <span
-          data-bottom-cart
+          data-cart-target
           className="absolute -top-[20px] flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[linear-gradient(150deg,#8a1538,#5f0e27)] text-white shadow-[0_0_0_2px_#d9b26a,0_0_0_6px_#fff,0_10px_18px_rgba(50,10,24,0.3)]"
         >
           <CartIcon />

@@ -1,7 +1,7 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { useOfferPrice } from "@/hooks/useActiveOffers";
 import { OfferTag } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
-import { CartQuantityPicker } from "@/Components/ReusableComponents/RightSideCartSlider/CartSliderUI";
+import CartQuantityPicker from "@/Components/ReusableComponents/CartQuantityPicker/CartQuantityPicker";
 import {
   maximumQuantityModal,
   minimumQuantityModal,
@@ -101,9 +101,7 @@ export const NoUserCartItem = ({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <Link
-                href={
-                  product.slug ? ROUTES.PRODUCTS.VIEW(product.slug) : "#"
-                }
+                href={product.slug ? ROUTES.PRODUCTS.VIEW(product.slug) : "#"}
               >
                 <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-gray-900 transition-colors hover:text-[#8a1538]">
                   {product.name}

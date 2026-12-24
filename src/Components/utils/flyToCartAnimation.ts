@@ -1,8 +1,3 @@
-import {
-  CART_FLIGHT_LANDED_EVENT,
-  CART_FLIGHT_START_EVENT,
-} from "./cartFlightEvents";
-
 export interface FlyToCartProductInfo {
   name: string;
   price: number | string;
@@ -11,9 +6,9 @@ export interface FlyToCartProductInfo {
 
 /**
  * The add-to-cart flourish: the product pops off its card and arcs across the
- * screen to the cart tab on the right edge. As it arrives a shopping bag pops
- * out of the tab with its flaps open; the product hops and drops inside, the
- * flaps close, and the bag slips back into the tab, which bumps.
+ * screen to the cart icon in the header (the bottom bar on a phone). As it arrives a shopping bag pops
+ * out of it with its flaps open; the product hops and drops inside, the
+ * flaps close, and the bag slips back into the icon, which bumps.
  *
  * Implementation notes worth keeping:
  *
@@ -37,7 +32,7 @@ export interface FlyToCartProductInfo {
  *
  * The whole thing is decorative, so it is skipped outright when the visitor has
  * asked for reduced motion. They still get the toast, the cart prompt, and the
- * tab's own bump.
+ * new count.
  */
 
 const BAG_WIDTH = 64;
@@ -100,27 +95,17 @@ const place = (
   el.style.willChange = "transform, opacity";
 };
 
-/**
- * Where the cart tab is, in viewport coordinates.
- *
- * The tab answers `cartIconPositionRequest` from inside the dispatch, which is
- * synchronous, so the reply is in hand before this returns. Pages without the
- * tab (the bare landing pages) never answer, and get a sensible spot on the
- * right edge instead.
- */
-const readCartTabPosition = (): { x: number; y: number } => {
-  let position: { x: number; y: number } | null = null;
-  const receive = (event: Event) => {
-    position = (event as CustomEvent<{ x: number; y: number }>).detail;
-  };
-
-  window.addEventListener("cartIconPosition", receive);
-  window.dispatchEvent(new CustomEvent("cartIconPositionRequest"));
-  window.removeEventListener("cartIconPosition", receive);
-
-  return (
-    position ?? { x: window.innerWidth - 36, y: window.innerHeight * 0.45 }
+/** The cart icon on show: the header's, or the bottom bar's on a phone. */
+const findCartIcon = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[data-cart-target]")).find(
+    (element) => element.getClientRects().length > 0,
   );
+
+/** Its centre; a page without a cart icon gets the top right corner. */
+const centreOf = (icon?: HTMLElement) => {
+  if (!icon) return { x: window.innerWidth - 36, y: 40 };
+  const box = icon.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
 };
 
 export function flyToCartAnimation({
@@ -132,8 +117,8 @@ export function flyToCartAnimation({
    * an image — the product page passes the button when the photo is off screen. */
   imgRef: HTMLElement | null;
   product: FlyToCartProductInfo;
-  /** Optional override for the destination. Normally omitted — the cart tab is
-   * asked where it is. */
+  /** Optional override for the destination. Normally omitted — the cart icon
+   * on show is used. */
   cartPosition?: { x: number; y: number };
 }) {
   if (!imgRef || typeof window === "undefined") return;
@@ -149,7 +134,8 @@ export function flyToCartAnimation({
   // Both measurements happen back to back with nothing written in between, so
   // they share a single layout. Everything after this is arithmetic.
   const productRect = imgRef.getBoundingClientRect();
-  const target = cartPosition ?? readCartTabPosition();
+  const cartIcon = findCartIcon();
+  const target = cartPosition ?? centreOf(cartIcon);
   const viewportWidth = window.innerWidth;
   const viewportHeight = window.innerHeight;
 
@@ -159,7 +145,7 @@ export function flyToCartAnimation({
   const startX = startLeft + size / 2;
   const startY = startTop + size / 2;
 
-  // The bag sits just inside the tab, kept fully on screen.
+  // The bag sits by the icon, kept fully on screen.
   const bagCenterX = clamp(
     target.x - 6,
     BAG_WIDTH / 2 + 6,
@@ -287,9 +273,6 @@ export function flyToCartAnimation({
   stage.append(bagBack, flyer, bagFront, flaps, ring, ...sparkles);
   document.body.appendChild(stage);
 
-  // Tell the tab to hold its own count bump until the product lands.
-  window.dispatchEvent(new CustomEvent(CART_FLIGHT_START_EVENT));
-
   // ── The flyer: lift, arc, hop ────────────────────────────────────────────
   const frameCount = Math.min(120, Math.ceil(total / 16));
   const flyerFrames: Keyframe[] = [];
@@ -337,7 +320,7 @@ export function flyToCartAnimation({
     fill: "forwards",
   });
 
-  // ── The bag pops out of the tab ──────────────────────────────────────────
+  // ── The bag pops out ──────────────────────────────────────────
   const bagIn: Keyframe[] = [
     { transform: "translate3d(26px,0,0) scale(0.2)", opacity: 0 },
     { transform: "translate3d(-2px,0,0) scale(1.08)", opacity: 1, offset: 0.7 },
@@ -440,22 +423,20 @@ export function flyToCartAnimation({
   });
 
   // ── Hand-off and teardown ────────────────────────────────────────────────
-  // Landing is announced exactly once: on time normally, or from cleanup if
-  // the tab was backgrounded and timers were throttled past it. Either way the
-  // tab never waits forever for a product that is not coming.
-  let landed = false;
-  const announceLanding = () => {
-    if (landed) return;
-    landed = true;
-    window.dispatchEvent(new CustomEvent(CART_FLIGHT_LANDED_EVENT));
-  };
-  window.setTimeout(announceLanding, timings.land);
+  // The cart icon bumps as the product lands.
+  cartIcon?.animate(
+    [
+      { transform: "none" },
+      { transform: "scale(1.22)", offset: 0.4 },
+      { transform: "none" },
+    ],
+    { duration: 420, delay: timings.land, easing: "ease-out" },
+  );
 
   let cleaned = false;
   const cleanup = () => {
     if (cleaned) return;
     cleaned = true;
-    announceLanding();
     stage.remove();
   };
 
