@@ -89,7 +89,7 @@ const SingleProductDetailsOverview = ({
             />
           ) : null}
 
-          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:gap-x-10 min-[1600px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:gap-x-5 min-[1600px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="min-w-0">
               {/* Stays in view while the longer column beside it scrolls. */}
               <div className="md:sticky md:top-24">

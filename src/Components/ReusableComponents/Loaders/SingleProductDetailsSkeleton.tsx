@@ -29,7 +29,7 @@ const SingleProductDetailsSkeleton = () => (
         <Bone className="h-4 w-40" />
       </div>
 
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:gap-x-10 min-[1600px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:gap-x-5 min-[1600px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* gallery */}
         <div className="flex min-w-0 flex-col gap-3 lg:flex-row-reverse lg:gap-4">
           <Bone className="aspect-saree min-w-0 !rounded-2xl max-lg:w-full lg:flex-1" />
