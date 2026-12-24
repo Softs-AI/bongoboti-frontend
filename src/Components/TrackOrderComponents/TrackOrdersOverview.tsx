@@ -34,7 +34,7 @@ const SearchForm = ({ orderId, phone }: { orderId: string; phone: string }) => {
     setTypedPhone(phone);
   }, [orderId, phone]);
 
-  const isEmpty = !typedId.trim() && !typedPhone.trim();
+  const isIncomplete = !typedId.trim() || !typedPhone.trim();
 
   return (
     <form
@@ -42,10 +42,11 @@ const SearchForm = ({ orderId, phone }: { orderId: string; phone: string }) => {
       className={styles.search}
       onSubmit={(event) => {
         event.preventDefault();
-        if (isEmpty) return;
-        const query = new URLSearchParams();
-        if (typedId.trim()) query.set("orderId", typedId.trim());
-        if (typedPhone.trim()) query.set("phone", typedPhone.trim());
+        if (isIncomplete) return;
+        const query = new URLSearchParams({
+          orderId: typedId.trim(),
+          phone: typedPhone.trim(),
+        });
         router.push(`/track?${query}`);
       }}
     >
@@ -73,7 +74,7 @@ const SearchForm = ({ orderId, phone }: { orderId: string; phone: string }) => {
       </label>
       <button
         type="submit"
-        disabled={isEmpty}
+        disabled={isIncomplete}
         className={`${cart.main} menu-arrow-host flex pl-7`}
       >
         Track
@@ -123,7 +124,7 @@ const TrackOrdersOverview = ({
   const { categories }: ContextDataType = useContext(LocalDataContext);
 
   if (!orderDetails?.orderId) {
-    const isSearched = Boolean(orderId || phone);
+    const isSearched = Boolean(orderId && phone);
     return (
       <div data-fits-content className="pb-4 pt-4 lg:pt-5">
         <PhotoCard
@@ -143,7 +144,7 @@ const TrackOrdersOverview = ({
           >
             {isSearched
               ? "Check the order number and the phone number you ordered with, then try again."
-              : "অর্ডার নাম্বার অথবা মোবাইল নাম্বার দিয়ে আপনার অর্ডারটি খুঁজুন।"}
+              : "অর্ডার নাম্বার আর অর্ডারের সময় দেওয়া মোবাইল নাম্বার, দুটোই দিন।"}
           </p>
           <SearchForm orderId={orderId} phone={phone} />
         </PhotoCard>
