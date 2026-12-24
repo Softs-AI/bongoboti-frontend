@@ -18,10 +18,9 @@
   border-radius: 999px;
   color: #f9e7c4;
   transition:
-    background-color 0.2s,
-    opacity 0.2s,
-    filter 0.2s,
-    transform 0.2s;
+    background-color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* The finger gets a little more than the eye sees. */
@@ -55,10 +54,6 @@
   display: block;
 }
 
-.step:active {
-  transform: scale(0.92);
-}
-
 .step:focus-visible {
   outline: 2px solid #8a1538;
   outline-offset: 2px;
@@ -66,11 +61,11 @@
 
 @media (hover: hover) {
   .step:not(.more, [data-spent]):hover {
-    background: rgba(243, 217, 164, 0.2);
+    background-color: rgba(243, 217, 164, 0.2);
   }
 
   .more:not([data-spent]):hover {
-    filter: brightness(1.07);
+    transform: scale(1.08);
   }
 }
 
@@ -85,4 +80,9 @@
     opacity: 0;
     transform: translateY(60%);
   }
+}
+
+.step:active,
+.more:not([data-spent]):active {
+  transform: scale(0.92);
 }

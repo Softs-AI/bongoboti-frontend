@@ -150,9 +150,6 @@
   width: 44px;
 }
 
-.photoCheck .box {
-}
-
 .quiet {
   min-height: 44px;
   font-size: 15px;
@@ -166,6 +163,9 @@
 
 /* The small buttons: solid blush, with the icon on a burgundy disc. */
 .pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   align-items: center;
   gap: 10px;
   min-height: 44px;
@@ -175,9 +175,21 @@
   font-weight: 600;
   color: #6b1030;
   background: #f7e1e6;
-  transition:
-    color 0.25s,
-    background-color 0.25s;
+  transition: color 0.35s ease;
+}
+
+/* The disc under the icon; pointed at, it spreads until it fills the button. */
+.pill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 17px);
+  left: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #7a1232;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 .pillIcon {
@@ -188,10 +200,6 @@
   height: 34px;
   border-radius: 999px;
   color: #f9e7c4;
-  background: linear-gradient(145deg, #8f1a40, #5f0e27);
-  transition:
-    color 0.25s,
-    background 0.25s;
 }
 
 .lid {
@@ -211,6 +219,9 @@
   border-radius: 999px;
   color: #7a1232;
   background: #f7e1e6;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
 }
 
 .remove::after {
@@ -267,9 +278,9 @@ a.quiet {
   border-radius: 999px;
   font-size: 17px;
   font-weight: 600;
+  isolation: isolate;
   color: #4a0a1e;
   background: linear-gradient(115deg, #fff0cd, #ecca86 55%, #d9ab58);
-  transition: filter 0.25s;
 }
 
 .gold:disabled {
@@ -289,6 +300,7 @@ a.quiet {
   border-radius: 999px;
   color: #6b1030;
   background: linear-gradient(145deg, #fff0cd, #e6bf76);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .gold .seal {
@@ -300,18 +312,24 @@ a.quiet {
   background: linear-gradient(145deg, #8f1a40, #4a0a1e);
 }
 
-/* A band of light that crosses the gold when it is pointed at. */
-.gold::before {
+/* A lighter coat that fades in when pointed at: gradients cannot be animated,
+   their opacity can. */
+.gold::before,
+.main::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.65) 50%,
-    transparent 65%
-  );
-  transform: translateX(-110%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gold::before {
+  background: linear-gradient(115deg, #fff8e6, #f6dca3 55%, #e8c178);
+}
+
+.main::before {
+  background: linear-gradient(115deg, #a51d47, #861639 55%, #651030);
 }
 
 .gold:disabled .seal,
@@ -330,8 +348,8 @@ a.quiet {
   font-weight: 500;
   color: #f9e7c4;
   transition:
-    background-color 0.2s,
-    border-color 0.2s;
+    background-color 0.35s ease,
+    border-color 0.35s ease;
 }
 
 @media (min-width: 1280px) {
@@ -342,6 +360,9 @@ a.quiet {
 
 /* Burgundy in a fine gold rim, like the cart button in the header. */
 .main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   align-items: center;
   justify-content: center;
   gap: 14px;
@@ -355,7 +376,6 @@ a.quiet {
   background:
     linear-gradient(115deg, #8a1538, #6b1030 55%, #4a0a1e) padding-box,
     linear-gradient(120deg, #f3d9a4, #c9973f 45%, #f3d9a4) border-box;
-  transition: filter 0.25s;
 }
 
 .main:disabled {
@@ -401,27 +421,32 @@ a.quiet {
 }
 
 @media (hover: hover) {
-  .main:hover:not(:disabled) {
-    filter: brightness(1.14);
-  }
-
-  .gold:hover:not(:disabled) {
-    filter: brightness(1.06);
-  }
-
   .pill:hover {
     color: #fff;
-    background: #7a1232;
   }
 
-  .pill:hover .pillIcon {
-    color: #5f0e27;
-    background: linear-gradient(145deg, #fff0cd, #e6bf76);
+  .pill:hover::before {
+    transform: scale(9);
+  }
+
+  .main:hover:not(:disabled)::before,
+  .gold:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+
+  .main:hover:not(:disabled) .seal,
+  .gold:hover:not(:disabled) .seal {
+    transform: scale(1.08);
+  }
+
+  .remove:hover {
+    color: #fff;
+    background-color: #7a1232;
   }
 
   .ghost:hover {
     border-color: #f3d9a4;
-    background: rgba(243, 217, 164, 0.12);
+    background-color: rgba(243, 217, 164, 0.14);
   }
 
   .line:not([data-off]):hover {
@@ -434,17 +459,12 @@ a.quiet {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .line:hover .photo img {
+  .photo:hover img {
     transform: scale(1.04);
   }
 
   .pill:hover .lid {
-    transform: rotate(14deg);
-  }
-
-  .gold:hover:not(:disabled)::before {
-    transform: translateX(110%);
-    transition: transform 0.8s ease-out;
+    transform: rotate(10deg);
   }
 }
 
@@ -462,4 +482,11 @@ a.quiet {
 
 .summary :focus-visible {
   outline-color: #f3d9a4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill::before,
+  .seal {
+    transition: none;
+  }
 }
