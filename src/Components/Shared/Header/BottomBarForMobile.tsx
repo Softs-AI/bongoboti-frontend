@@ -5,222 +5,170 @@ import { ROUTES } from "@/Routes";
 import { signOut } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect, usePathname, useRouter } from "next/navigation";
-import React, { useContext } from "react";
-import {
-  AiFillHome,
-  AiOutlineHeart,
-  AiOutlineShoppingCart,
-} from "react-icons/ai";
-import { FaUserCircle } from "react-icons/fa";
+import { redirect, usePathname } from "next/navigation";
+import { ReactNode, useContext, useEffect, useState } from "react";
 import {
   HiOutlineChartBar,
   HiOutlineClipboardList,
   HiOutlineLogout,
   HiOutlineUser,
 } from "react-icons/hi";
-import { IoStorefrontSharp } from "react-icons/io5";
+import {
+  AccountIcon,
+  CartIcon,
+  HomeIcon,
+  ShopIcon,
+  WishlistIcon,
+} from "./HeaderIcons";
 
+const ITEM =
+  "relative flex h-[58px] w-full flex-col items-center justify-center gap-[3px] rounded-2xl text-xs leading-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8a1538]";
+const tone = (active: boolean) =>
+  active
+    ? "font-semibold text-[#8a1538] [&_.body]:fill-[#fbdfe6]"
+    : "font-medium text-[#4a3d41]";
+
+/** The gold thread over the page you are on. */
+const Thread = () => (
+  <span
+    aria-hidden
+    className="absolute top-0 h-[3px] w-7 rounded-b-full bg-[linear-gradient(to_right,#c9973f,#f3d9a4,#c9973f)]"
+  />
+);
+
+const Count = ({ value, gold }: { value: number; gold?: boolean }) =>
+  value > 0 ? (
+    <span
+      className={`absolute flex h-[19px] min-w-[19px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none shadow-[0_0_0_2px_#fff] ${
+        gold
+          ? "-right-1 -top-1 bg-[#f3d9a4] text-[#5f0e27]"
+          : "left-[calc(50%+5px)] top-[5px] bg-[#8a1538] text-white"
+      }`}
+    >
+      {value > 99 ? "99+" : value}
+    </span>
+  ) : null;
+
+const BarLink = ({
+  href,
+  name,
+  active,
+  count = 0,
+  children,
+}: {
+  href: string;
+  name: string;
+  active: boolean;
+  count?: number;
+  children: ReactNode;
+}) => (
+  <Link
+    href={href}
+    aria-current={active ? "page" : undefined}
+    className={`${ITEM} ${tone(active)}`}
+  >
+    {active ? <Thread /> : null}
+    {children}
+    <Count value={count} />
+    {name}
+  </Link>
+);
+
+/**
+ * The phone's main navigation. What stands here is left out of the header and
+ * the side menu at the same width.
+ */
 const BottomBarForMobile = () => {
-  const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const { localCartItems, userHeaderDetails }: ContextDataType =
     useContext(LocalDataContext);
-  const [showBrandsModal, setShowBrandsModal] = React.useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
-  const isActive = (path: string) => pathname === path;
+  const user = userHeaderDetails?.userDetails;
+  const cartCount = userHeaderDetails
+    ? (userHeaderDetails.cartCount ?? 0)
+    : (localCartItems?.length ?? 0);
+  const inAccount =
+    pathname.startsWith("/auth") || pathname.startsWith(ROUTES.DASHBOARD.HOME);
+
   return (
-    <div className="w-full rounded-full bg-[#1B1B1B] px-5 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.25)] ring-1 ring-white/10">
-      <div className="grid grid-cols-5 items-center gap-x-1">
-        <Link href={ROUTES.HOME} className="flex justify-start">
+    <nav
+      aria-label="Main"
+      className="grid grid-cols-5 items-center rounded-[22px] border border-solid border-[#e6cfa3] bg-white px-1.5 shadow-[0_10px_30px_rgba(50,10,24,0.22)]"
+    >
+      <BarLink href={ROUTES.HOME} name="Home" active={pathname === ROUTES.HOME}>
+        <HomeIcon />
+      </BarLink>
+      <BarLink
+        href={ROUTES.PRODUCTS.HOME}
+        name="Shop"
+        active={pathname === ROUTES.PRODUCTS.HOME}
+      >
+        <ShopIcon />
+      </BarLink>
+
+      <Link
+        href={ROUTES.CART}
+        aria-current={pathname === ROUTES.CART ? "page" : undefined}
+        className={`${ITEM} justify-end pb-[9px] font-semibold text-[#8a1538]`}
+      >
+        <span className="absolute -top-[20px] flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[linear-gradient(150deg,#8a1538,#5f0e27)] text-white shadow-[0_0_0_2px_#d9b26a,0_0_0_6px_#fff,0_10px_18px_rgba(50,10,24,0.3)]">
+          <CartIcon />
+          <Count value={cartCount} gold />
+        </span>
+        Cart
+      </Link>
+
+      <BarLink
+        href={ROUTES.WISHLIST}
+        name="Wishlist"
+        active={pathname === ROUTES.WISHLIST}
+        count={userHeaderDetails?.wishlistCount ?? 0}
+      >
+        <WishlistIcon />
+      </BarLink>
+
+      {user?.name ? (
+        <div className="relative">
           <button
-            className="flex flex-col items-center gap-0.5"
-            aria-label="homePageButton"
+            type="button"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className={`${ITEM} ${tone(inAccount || menuOpen)}`}
           >
-            <AiFillHome
-              className={`text-xl ${isActive(ROUTES.HOME) ? "text-[#ee6385]" : "text-slate-200"}`}
-            />
-            <span
-              className={`text-[10px] font-medium ${isActive(ROUTES.HOME) ? "text-[#ee6385]" : "text-slate-200"}`}
-            >
-              Home
-            </span>
-          </button>
-        </Link>
-        <Link href={ROUTES.PRODUCTS.HOME} className="flex justify-start">
-          <div className="flex flex-col items-center">
-            <button
-              className="relative flex flex-col items-center gap-0.5"
-              aria-label="wishListButton"
-            >
-              <IoStorefrontSharp
-                className={`text-xl ${isActive("/products") ? "text-[#ee6385]" : "text-slate-200"}`}
+            {inAccount ? <Thread /> : null}
+            {user.profilePicture ? (
+              <Image
+                src={
+                  user.profilePicture.includes("http")
+                    ? user.profilePicture
+                    : generateProductImage(user.profilePicture)
+                }
+                alt=""
+                className="h-[26px] w-[26px] rounded-full object-cover"
+                height={26}
+                width={26}
               />
-              <span
-                className={`text-[10px] font-medium ${isActive("/products") ? "text-[#ee6385]" : "text-slate-200"}`}
-              >
-                Shop
+            ) : (
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#8a1538] text-[13px] font-bold text-white">
+                {user.name.slice(0, 1)}
               </span>
-            </button>
-          </div>
-        </Link>
-
-        {/* <Link href={ROUTES.WISHLIST} className="flex justify-start">
-          <div className="flex flex-col items-center">
-            <button
-              className="relative flex flex-col items-center gap-0.5"
-              aria-label="wishListButton"
-            >
-              <AiOutlineHeart
-                className={`text-xl ${isActive(ROUTES.WISHLIST) ? "text-[#ee6385]" : "text-slate-200"}`}
-              />
-              <span
-                className={`text-[10px] font-medium ${isActive(ROUTES.WISHLIST) ? "text-[#ee6385]" : "text-slate-200"}`}
-              >
-                Wishlist
-                {userHeaderDetails?.wishlistCount ? (
-                  <span className="bg-primary absolute -right-4 -top-2 rounded-full px-1.5 py-0.5 text-[10px] text-white">
-                    ({userHeaderDetails?.wishlistCount})
-                  </span>
-                ) : (
-                  ""
-                )}
-              </span>
-            </button>
-          </div>
-        </Link> */}
-
-        <Link
-          href={ROUTES.CART}
-          className={`mx-auto flex w-[60px] justify-center rounded-lg px-2 py-0.5 transition ${
-            isActive(ROUTES.CART)
-              ? "bg-[#8a1538] text-white"
-              : "hover:bg-white/15 bg-white/10 text-slate-100"
-          }`}
-        >
-          <div className="flex flex-col items-center">
-            <button
-              className="flex flex-col items-center gap-0.5"
-              aria-label="cartButton"
-            >
-              <AiOutlineShoppingCart className="text-xl" />
-              <span className="text-[10px] font-medium">
-                Cart{" "}
-                <span>
-                  {userHeaderDetails?.cartCount ? (
-                    <span>({userHeaderDetails?.cartCount})</span>
-                  ) : !userHeaderDetails && localCartItems?.length ? (
-                    <span>({localCartItems?.length})</span>
-                  ) : (
-                    ""
-                  )}
-                </span>
-              </span>
-            </button>
-          </div>
-        </Link>
-
-        {/* <Link
-          href="http://m.me/bongoboti"
-          target="_blank"
-          className="flex justify-end"
-        >
-          <button
-            className="flex flex-col items-center gap-0.5"
-            aria-label="messangerButton"
-          >
-            <BiMessageRounded
-              className={`text-xl ${isActive("http://m.me/bongoboti") ? "text-[#ee6385]" : "text-slate-200"}`}
-            />
-            <span
-              className={`text-[10px] font-medium ${isActive("http://m.me/bongoboti") ? "text-[#ee6385]" : "text-slate-200"}`}
-            >
-              Message
-            </span>
-          </button>
-        </Link> */}
-        <Link href={ROUTES.WISHLIST} className="flex justify-end">
-          <div className="flex flex-col items-center">
-            <button
-              className="relative flex flex-col items-center gap-0.5"
-              aria-label="wishListButton"
-            >
-              <AiOutlineHeart
-                className={`text-xl ${isActive(ROUTES.WISHLIST) ? "text-[#ee6385]" : "text-slate-200"}`}
-              />
-              <span
-                className={`text-[10px] font-medium ${isActive(ROUTES.WISHLIST) ? "text-[#ee6385]" : "text-slate-200"}`}
-              >
-                Wishlist
-                {userHeaderDetails?.wishlistCount ? (
-                  <span className="bg-primary absolute -right-4 -top-2 rounded-full px-1.5 py-0.5 text-[10px] text-white">
-                    ({userHeaderDetails?.wishlistCount})
-                  </span>
-                ) : (
-                  ""
-                )}
-              </span>
-            </button>
-          </div>
-        </Link>
-
-        <Link href="#" className="ml-auto flex justify-center">
-          <button
-            className="relative flex flex-col items-center gap-0.5"
-            onClick={() => {
-              if (userHeaderDetails?.userDetails?.name) {
-                setShowBrandsModal(!showBrandsModal);
-              } else {
-                router.push(ROUTES.LOG_IN(""));
-              }
-            }}
-            aria-label="UserButton"
-          >
-            <div className="text-white">
-              {userHeaderDetails?.userDetails?.profilePicture ? (
-                <Image
-                  src={
-                    userHeaderDetails?.userDetails?.profilePicture?.includes(
-                      "http",
-                    )
-                      ? userHeaderDetails?.userDetails?.profilePicture
-                      : generateProductImage(
-                          userHeaderDetails?.userDetails?.profilePicture,
-                        )
-                  }
-                  alt="profile"
-                  className="rounded-full"
-                  height={22}
-                  width={22}
-                  style={{ height: "22px", width: "22px" }}
-                />
-              ) : (
-                <>
-                  {userHeaderDetails?.userDetails?.name ? (
-                    <div className="flex flex-col items-center">
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[11px] font-bold text-black">
-                        {userHeaderDetails?.userDetails?.name.slice(0, 1)}
-                      </span>
-                      <span className="text-[10px] text-white">
-                        {userHeaderDetails?.userDetails?.name?.split(" ")[0]}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center">
-                      <FaUserCircle className="text-xl text-white" />
-                      <span className="text-[10px] text-white">Account</span>
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
-            {showBrandsModal && (
-              <UserMenuDropdownSmall userDetails={userHeaderDetails} />
             )}
+            <span className="max-w-full truncate px-1 leading-[1.15]">
+              {user.name.split(" ")[0]}
+            </span>
           </button>
-        </Link>
-      </div>
-    </div>
+          {menuOpen ? (
+            <UserMenuDropdownSmall userDetails={userHeaderDetails} />
+          ) : null}
+        </div>
+      ) : (
+        <BarLink href={ROUTES.LOG_IN("")} name="Account" active={inAccount}>
+          <AccountIcon />
+        </BarLink>
+      )}
+    </nav>
   );
 };
 
@@ -231,13 +179,15 @@ const UserMenuDropdownSmall = ({ userDetails }: { userDetails: any }) => {
   const email: string = userDetails?.userDetails?.email ?? "";
 
   return (
-    <div className="absolute bottom-[44px] right-[-8px] w-52 overflow-hidden rounded-xl border border-[#edcfd6] bg-white shadow-xl">
+    <div className="absolute bottom-[calc(100%+14px)] right-0 w-60 overflow-hidden rounded-2xl border border-solid border-[#e6cfa3] bg-white shadow-xl">
       {/* Header strip */}
       {name && (
         <div className="bg-gradient-to-r from-[#f9e7ec] to-[#f3ced7] px-4 py-3">
-          <p className="truncate text-xs font-semibold text-gray-900">{name}</p>
+          <p className="m-0 truncate text-[15px] font-semibold text-gray-900">
+            {name}
+          </p>
           {email && (
-            <p className="truncate text-[10px] text-gray-500">{email}</p>
+            <p className="m-0 truncate text-[13px] text-[#4a3d41]">{email}</p>
           )}
         </div>
       )}
@@ -246,23 +196,23 @@ const UserMenuDropdownSmall = ({ userDetails }: { userDetails: any }) => {
       <nav className="flex flex-col py-1">
         <Link
           href={ROUTES.DASHBOARD.HOME}
-          className="flex items-center gap-3 px-4 py-2.5 text-xs text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
+          className="flex min-h-[46px] items-center gap-3 px-4 text-[15px] text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
         >
-          <HiOutlineChartBar className="flex-shrink-0 text-base text-[#8a1538]" />
+          <HiOutlineChartBar className="flex-shrink-0 text-xl text-[#8a1538]" />
           Dashboard
         </Link>
         <Link
           href={ROUTES.DASHBOARD.ORDERS.HOME}
-          className="flex items-center gap-3 px-4 py-2.5 text-xs text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
+          className="flex min-h-[46px] items-center gap-3 px-4 text-[15px] text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
         >
-          <HiOutlineClipboardList className="flex-shrink-0 text-base text-[#8a1538]" />
+          <HiOutlineClipboardList className="flex-shrink-0 text-xl text-[#8a1538]" />
           My Orders
         </Link>
         <Link
           href={ROUTES.DASHBOARD.PROFILE}
-          className="flex items-center gap-3 px-4 py-2.5 text-xs text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
+          className="flex min-h-[46px] items-center gap-3 px-4 text-[15px] text-gray-700 transition hover:bg-[#fcf5f7] hover:text-[#8a1538]"
         >
-          <HiOutlineUser className="flex-shrink-0 text-base text-[#8a1538]" />
+          <HiOutlineUser className="flex-shrink-0 text-xl text-[#8a1538]" />
           Profile
         </Link>
 
@@ -270,20 +220,20 @@ const UserMenuDropdownSmall = ({ userDetails }: { userDetails: any }) => {
 
         {email ? (
           <button
-            className="flex w-full items-center gap-3 px-4 py-2.5 text-xs text-red-500 transition hover:bg-red-50"
+            className="flex min-h-[46px] w-full items-center gap-3 px-4 text-[15px] text-red-500 transition hover:bg-red-50"
             onClick={() => {
               document.cookie = `GMK=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
               signOut();
               redirect(ROUTES.HOME);
             }}
           >
-            <HiOutlineLogout className="flex-shrink-0 text-base" />
+            <HiOutlineLogout className="flex-shrink-0 text-xl" />
             Log Out
           </button>
         ) : (
           <Link
             href={ROUTES.LOG_IN("")}
-            className="flex items-center gap-3 px-4 py-2.5 text-xs font-medium text-[#8a1538] transition hover:bg-[#fcf5f7]"
+            className="flex min-h-[46px] items-center gap-3 px-4 text-[15px] font-medium text-[#8a1538] transition hover:bg-[#fcf5f7]"
           >
             Log In
           </Link>

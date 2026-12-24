@@ -19,10 +19,16 @@ import React, {
   useState,
 } from "react";
 import { FiChevronDown } from "react-icons/fi";
-import { PiListLight, PiUserLight, PiXLight } from "react-icons/pi";
+import { PiUserLight, PiXLight } from "react-icons/pi";
 import logo from "../../../dummyImages/logo.png";
 import BottomBarForMobile from "./BottomBarForMobile";
-import { AccountIcon, CartIcon, SearchIcon, WishlistIcon } from "./HeaderIcons";
+import {
+  AccountIcon,
+  CartIcon,
+  MenuIcon,
+  SearchIcon,
+  WishlistIcon,
+} from "./HeaderIcons";
 import HeaderSearch from "./HeaderSearch";
 import Sidebar from "./Sidebar";
 import UserMenuDropdown from "./UserMenuDropdown";
@@ -244,10 +250,10 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
             <button
               type="button"
               aria-label="Open menu"
-              className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-200 hover:bg-[#fbeef1] lg:hidden"
+              className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full text-[#5f0e27] transition-colors duration-200 hover:bg-[#fbeef1] lg:hidden"
               onClick={() => setDrawerOpen(true)}
             >
-              <PiListLight className="text-[26px]" />
+              <MenuIcon />
             </button>
             <nav
               aria-label="Shop"
@@ -391,7 +397,13 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 <WishlistIcon />
               </ActionLink>
 
-              <ActionLink href={ROUTES.CART} name="Cart" count={cartCount}>
+              {/* On a phone these three stand in the bar at the bottom. */}
+              <ActionLink
+                href={ROUTES.CART}
+                name="Cart"
+                count={cartCount}
+                className="max-md:hidden"
+              >
                 <CartIcon />
               </ActionLink>
             </div>

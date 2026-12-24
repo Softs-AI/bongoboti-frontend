@@ -1,24 +1,55 @@
 "use client";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import {
   SingleBrand,
   SingleCategory,
 } from "@/services/bannerBrandCategoryServices";
+import { displayFont } from "@/utils/displayFont";
 import { Dialog, Transition } from "@headlessui/react";
-import Link from "next/link";
 import Image from "next/image";
-import { Fragment, useContext, useMemo, useState } from "react";
-import { MdClose } from "react-icons/md";
-import { useRouter } from "next/navigation";
-import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import Link from "next/link";
+import { Fragment, ReactNode, useContext } from "react";
+import { PiXLight } from "react-icons/pi";
+import logo from "../../../dummyImages/logo-white.png";
+import { LongArrow } from "../LowerNavbar/menuParts";
 
 type Props = {
   openFilterSlider: boolean;
   setOpenFilterSlider: (v: boolean) => void;
 };
 
+const MAIN_LINKS = [
+  // On a phone the bottom bar's "Shop" already leads there.
+  { label: "Collection", href: ROUTES.PRODUCTS.HOME, notOnPhone: true },
+  { label: "Categories", href: ROUTES.CATEGORIES },
+  { label: "Offers", href: "/offers" },
+  { label: "Combo deals", href: "/combo" },
+];
+
+const WEAVES = [
+  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
+  { label: "Tangail Taant", href: "/origin/tangail" },
+  { label: "Benarasi Silk", href: "/origin/benarasi" },
+];
+
+const MORE_LINKS = [
+  { label: "Track order", href: "/track" },
+  { label: "Compare", href: ROUTES.COMPARE() },
+  { label: "Reviews", href: ROUTES.REVIEWS },
+  { label: "Videos", href: ROUTES.VIDEOS },
+  { label: "Journal", href: ROUTES.BLOGS.HOME },
+  { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
+];
+
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538]";
+
+/** The header's navigation, for screens too narrow to show it in the bar. */
 const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
+  const close = () => setOpenFilterSlider(false);
+
   return (
     <Transition.Root show={openFilterSlider} as={Fragment}>
       <Dialog
@@ -29,58 +60,55 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
       >
         <Transition.Child
           as={Fragment}
-          enter="ease-in-out duration-300"
+          enter="ease-out duration-300"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in-out duration-300"
+          leave="ease-in duration-200"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-gray-600 bg-opacity-40 transition-opacity" />
+          <div className="fixed inset-0 bg-[rgba(43,8,20,0.55)]" />
         </Transition.Child>
 
-        <div className="fixed inset-0 overflow-hidden">
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="pointer-events-none fixed inset-y-0 flex max-w-[360px]">
-              <Transition.Child
-                as={Fragment}
-                enter="transform transition ease-in-out duration-300"
-                enterFrom="-translate-x-96"
-                enterTo="translate-x-0"
-                leave="transform transition ease-in-out duration-300"
-                leaveFrom="translate-x-0"
-                leaveTo="-translate-x-96"
+        <Transition.Child
+          as={Fragment}
+          enter="transform transition ease-[cubic-bezier(0.22,1,0.36,1)] duration-500"
+          enterFrom="-translate-x-full"
+          enterTo="translate-x-0"
+          leave="transform transition ease-in duration-200"
+          leaveFrom="translate-x-0"
+          leaveTo="-translate-x-full"
+        >
+          <Dialog.Panel className="fixed inset-y-0 left-0 flex w-[88vw] max-w-[400px] flex-col bg-white shadow-2xl">
+            <div className="cart-drawer-head flex shrink-0 items-center justify-between pb-7 pl-5 pr-3 pt-4">
+              <Dialog.Title className="sr-only">Menu</Dialog.Title>
+              <Link
+                href={ROUTES.HOME}
+                onClick={close}
+                aria-label="Bongoboti home"
               >
-                <Dialog.Panel className="pointer-events-auto relative w-screen max-w-md">
-                  <div className="flex h-full flex-col overflow-y-auto bg-white py-4 shadow-xl">
-                    <div className="px-4">
-                      <div className="mb-4 flex items-center justify-between">
-                        <Dialog.Title className="text-lg font-semibold text-gray-900">
-                          Menu
-                        </Dialog.Title>
-                        <button
-                          onClick={() => setOpenFilterSlider(false)}
-                          className="rounded p-1 text-gray-600 hover:bg-gray-100"
-                          aria-label="close"
-                        >
-                          <MdClose size={22} />
-                        </button>
-                      </div>
-
-                      <QuickLinks
-                        handleClose={() => setOpenFilterSlider(false)}
-                      />
-
-                      <SidebarComponent
-                        handleClose={() => setOpenFilterSlider(false)}
-                      />
-                    </div>
-                  </div>
-                </Dialog.Panel>
-              </Transition.Child>
+                <Image
+                  src={logo}
+                  alt=""
+                  sizes="200px"
+                  className="h-[44px] w-auto"
+                />
+              </Link>
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close menu"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-[26px] text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <PiXLight />
+              </button>
             </div>
-          </div>
-        </div>
+
+            <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10 pt-3">
+              <SidebarLinks onNavigate={close} />
+            </div>
+          </Dialog.Panel>
+        </Transition.Child>
       </Dialog>
     </Transition.Root>
   );
@@ -88,238 +116,116 @@ const Sidebar = ({ openFilterSlider, setOpenFilterSlider }: Props) => {
 
 export default Sidebar;
 
-const QUICK_LINKS = [
-  { label: "Shop all", href: ROUTES.PRODUCTS.HOME },
-  { label: "All categories", href: ROUTES.CATEGORIES },
-  { label: "Offers", href: "/offers", accent: true },
-  { label: "Combo deals", href: "/combo" },
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail Taant", href: "/origin/tangail" },
-  { label: "Benarasi Silk", href: "/origin/benarasi" },
-  { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
-  { label: "Compare", href: ROUTES.COMPARE() },
-  { label: "Track order", href: "/track" },
-  { label: "Reviews", href: ROUTES.REVIEWS },
-  { label: "Videos", href: ROUTES.VIDEOS },
-  { label: "Journal", href: ROUTES.BLOGS.HOME },
-];
+const Heading = ({ children }: { children: ReactNode }) => (
+  <h3
+    className={`${displayFont.className} m-0 flex items-center gap-3 text-xl font-medium text-[#8a1538] after:h-px after:flex-1 after:bg-[#e6cfa3] after:content-['']`}
+  >
+    {children}
+  </h3>
+);
 
-/** The header's navigation, for screens too narrow to show it in the bar. */
-const QuickLinks = ({ handleClose }: { handleClose: () => void }) => (
-  <nav aria-label="Quick links" className="mb-5 border-b border-gray-100 pb-5">
-    <div className="grid grid-cols-2 gap-2">
-      {QUICK_LINKS.map((link) => (
+const TextLinks = ({
+  links,
+  onNavigate,
+}: {
+  links: { label: string; href: string }[];
+  onNavigate: () => void;
+}) => (
+  <ul className="m-0 mt-1.5 grid list-none grid-cols-2 gap-x-4 p-0">
+    {links.map((link) => (
+      <li key={link.href} className="m-0">
         <Link
-          key={link.href}
           href={link.href}
-          onClick={handleClose}
-          className={`rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${
-            link.accent
-              ? "bg-primary text-white hover:bg-[#6b1030]"
-              : "bg-[#faf3f5] text-gray-800 hover:bg-[#f3e2e6] hover:text-primary"
-          }`}
+          onClick={onNavigate}
+          className={`flex min-h-[44px] items-center py-2 text-base leading-snug text-[#4a3d41] transition-colors hover:text-[#8a1538] ${FOCUS}`}
         >
           {link.label}
         </Link>
-      ))}
-    </div>
-  </nav>
+      </li>
+    ))}
+  </ul>
 );
 
-const highlightText = (text: string, query: string) => {
-  if (!query.trim()) return text;
-
-  const parts = text.split(new RegExp(`(${query})`, "gi"));
-  return parts.map((part, idx) =>
-    part.toLowerCase() === query.toLowerCase() ? (
-      <span key={idx} className="bg-yellow-200 font-semibold">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
-};
-
-const SidebarComponent = ({ handleClose }: { handleClose: () => void }) => {
+const SidebarLinks = ({ onNavigate }: { onNavigate: () => void }) => {
   const { categories, brands }: ContextDataType = useContext(LocalDataContext);
-  const router = useRouter();
-
-  const [query, setQuery] = useState("");
-  const [selectedBrands, setSelectedBrands] = useState<Record<string, boolean>>(
-    {},
-  );
-  const [expandedCat, setExpandedCat] = useState<string | null>(null);
-
-  // filter brands by search input
-  const filteredBrands = useMemo(() => {
-    if (!brands) return [];
-    return brands.filter((b: any) =>
-      b.name?.toLowerCase().includes(query.trim().toLowerCase()),
-    );
-  }, [brands, query]);
-
-  const toggleBrand = (slug: string) =>
-    setSelectedBrands((s) => ({ ...s, [slug]: !s[slug] }));
-
-  const clearFilters = () => {
-    setSelectedBrands({});
-    setQuery("");
-  };
-
-  const applyFilters = (categorySlug?: string) => {
-    const params = new URLSearchParams();
-    if (categorySlug) params.set("category", categorySlug);
-    const selected = Object.keys(selectedBrands).filter(
-      (k) => selectedBrands[k],
-    );
-    if (selected.length) params.set("brands", selected.join(","));
-    const url = `/products?${params.toString()}`;
-    handleClose();
-    router.push(url);
-  };
 
   return (
-    <div className="space-y-4">
-      {/* Categories grid */}
-      <section>
-        <h3 className="mb-2 text-sm font-medium text-gray-700">Categories</h3>
-        <div className="grid max-h-[220px] grid-cols-2 gap-3 overflow-y-auto">
-          {(categories || []).map((cat: SingleCategory) => (
-            <div
-              key={cat.slug}
-              className="group flex cursor-pointer items-center gap-3 rounded-lg border p-2 transition hover:shadow-md"
+    <nav aria-label="Menu">
+      <ul className="m-0 list-none p-0">
+        {MAIN_LINKS.map((link) => (
+          <li
+            key={link.href}
+            className={`m-0 border-0 border-b border-solid border-[#f3dfe4] last:border-b-0 ${link.notOnPhone ? "max-md:hidden" : ""}`}
+          >
+            <Link
+              href={link.href}
+              onClick={onNavigate}
+              className={`${displayFont.className} menu-arrow-host flex min-h-[58px] items-center justify-between text-[25px] font-medium text-[#5f0e27] transition-colors hover:text-[#8a1538] ${FOCUS}`}
             >
-              <Link
-                href={ROUTES.PRODUCTS.CATEGORY(cat.slug)}
-                className="flex w-full items-center gap-3"
-                onClick={() => {
-                  handleClose();
-                }}
-              >
-                <div className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-md bg-gray-50">
-                  {cat.imageUrl ? (
-                    <Image
-                      src={generateProductImage(cat.imageUrl)}
-                      alt={cat.name}
-                      width={48}
-                      height={48}
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
-                      No Image
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col overflow-hidden">
-                  <span className="truncate text-sm font-medium text-gray-800">
-                    {cat.name}
+              {link.label}
+              <span className="text-[#c9973f]">
+                <LongArrow />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      {categories?.length ? (
+        <section className="mt-5">
+          <Heading>Shop by category</Heading>
+          <ul className="m-0 mt-4 grid list-none grid-cols-3 gap-x-3 gap-y-4 p-0">
+            {categories.map((category: SingleCategory) => (
+              <li key={category.slug} className="m-0">
+                <Link
+                  href={ROUTES.PRODUCTS.CATEGORY(category.slug)}
+                  onClick={onNavigate}
+                  className={`group block text-center ${FOCUS}`}
+                >
+                  <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-[#f3dfe4]">
+                    {category.imageUrl ? (
+                      <Image
+                        src={generateProductImage(category.imageUrl)}
+                        alt=""
+                        fill
+                        sizes="130px"
+                        className="object-cover object-[50%_20%] transition-transform duration-700 motion-safe:group-hover:scale-105"
+                      />
+                    ) : null}
                   </span>
-                  {/* {cat?.banner !== undefined && (
-                    <span className="text-xs text-gray-500">
-                      {cat.count} items
-                    </span>
-                  )} */}
-                </div>
-              </Link>
-            </div>
-          ))}
-        </div>
+                  {/* Every one of them is a saree; the word only takes room. */}
+                  <span className="mt-1.5 block text-[15px] font-medium leading-tight text-[#2b1016]">
+                    {category.name.replace(/\s+sarees?$/i, "")}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mt-7">
+        <Heading>Weaves</Heading>
+        <TextLinks links={WEAVES} onNavigate={onNavigate} />
       </section>
 
-      {/* Brands filter */}
-      <section className="mt-2">
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-medium text-gray-700">
-            Filter by Brands
-          </h3>
-        </div>
-
-        <div className="mt-2 flex items-center gap-2">
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search brands..."
-            className="w-full rounded border border-gray-200 bg-gray-50 px-3 py-2 text-base focus:outline-none"
+      {brands?.length ? (
+        <section className="mt-5">
+          <Heading>Brands</Heading>
+          <TextLinks
+            links={brands.map((brand: SingleBrand) => ({
+              label: brand.name,
+              href: ROUTES.BRANDS.VIEW(brand.slug),
+            }))}
+            onNavigate={onNavigate}
           />
-        </div>
+        </section>
+      ) : null}
 
-        <div className="grid max-h-[220px] grid-cols-2 gap-3 overflow-y-auto">
-          {(filteredBrands || []).map((brand: SingleBrand) => (
-            <div
-              key={brand.slug}
-              className="group flex cursor-pointer items-center gap-3 rounded-lg border p-2 transition hover:shadow-md"
-            >
-              <Link
-                href={ROUTES.BRANDS.VIEW(brand.slug)}
-                className="flex w-full items-center gap-3"
-                onClick={() => {
-                  handleClose();
-                }}
-              >
-                <div className="relative flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-50">
-                  {brand.imageUrl ? (
-                    <Image
-                      src={generateProductImage(brand.imageUrl)}
-                      alt={brand.name}
-                      width={48}
-                      height={48}
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
-                      No Image
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col overflow-hidden">
-                  <span className="truncate text-sm font-medium text-gray-800">
-                    {highlightText(brand.name, query)}
-                  </span>
-                </div>
-              </Link>
-            </div>
-          ))}
-        </div>
+      <section className="mt-5">
+        <Heading>More</Heading>
+        <TextLinks links={MORE_LINKS} onNavigate={onNavigate} />
       </section>
-
-      {/* Actions */}
-      <div className="flex items-center gap-3 pt-2">
-        <button
-          onClick={() => applyFilters()}
-          className="flex-1 rounded-md bg-primary px-4 py-2 text-sm font-medium text-white hover:opacity-95"
-        >
-          Apply Filters
-        </button>
-        <button
-          onClick={() => {
-            clearFilters();
-            handleClose();
-          }}
-          className="rounded-md border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-        >
-          Close
-        </button>
-      </div>
-
-      {/* quick category actions */}
-      <div className="mt-2 border-t pt-3">
-        <h4 className="mb-2 text-xs font-medium text-gray-500">
-          Quick Actions
-        </h4>
-        <div className="flex flex-wrap gap-2">
-          {(categories || []).slice(0, 6).map((c: SingleCategory) => (
-            <button
-              key={c.slug}
-              onClick={() => applyFilters(c.slug)}
-              className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700 hover:bg-gray-200"
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+    </nav>
   );
 };

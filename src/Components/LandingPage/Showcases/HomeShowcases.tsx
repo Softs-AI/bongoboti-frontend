@@ -1,5 +1,4 @@
 import { ROUTES } from "@/Routes";
-import { SingleCategory } from "@/services/bannerBrandCategoryServices";
 import BridalEdit from "./BridalEdit";
 import FabricSwatches, { FabricSwatch } from "./FabricSwatches";
 import { getList, getSarees } from "./getSarees";
@@ -27,15 +26,24 @@ const FABRIC_SAREES = [
   "pink-yellow-tie-dye-chiffon-saree",
 ];
 
+/** The backend's attributes: "occasion", "fabric" and others, with their values. */
+interface Attribute {
+  slug: string;
+  values: { _id: string; name: string; brief?: string; count: number }[];
+}
+
 /**
  * The homepage's showcases below "Top Selling". Everything in them comes from
  * the admin's products, occasions and fabrics.
  */
 const HomeShowcases = async () => {
-  const [occasions, fabrics] = await Promise.all([
-    getList<SingleCategory & { brief?: string }>("/occasions/get-all"),
-    getList<SingleCategory & { brief?: string }>("/fabrics/get-all"),
-  ]);
+  const attributes = await getList<Attribute>("/attributes");
+  const valuesOf = (slug: string) =>
+    (attributes.find((a) => a.slug === slug)?.values ?? []).filter(
+      (value) => value.count > 0,
+    );
+  const occasions = valuesOf("occasion");
+  const fabrics = valuesOf("fabric");
   const [forOccasions, forFabrics] = await Promise.all([
     Promise.all(occasions.map((o) => getSarees("occasion", o.name))),
     Promise.all(fabrics.map((f) => getSarees("fabric", f.name))),
@@ -91,8 +99,10 @@ const HomeShowcases = async () => {
       <FabricSwatches fabrics={swatches} />
       <OrderJourney
         photo={
-          forOccasions.flat().find((s) => s.slug === JOURNEY_SAREE)
-            ?.mainImageUrl
+          (
+            forOccasions.flat().find((s) => s.slug === JOURNEY_SAREE) ??
+            forOccasions.flat()[0]
+          )?.mainImageUrl
         }
       />
     </>

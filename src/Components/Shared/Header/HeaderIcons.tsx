@@ -21,6 +21,29 @@ const Icon = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
+export const MenuIcon = () => (
+  <Icon>
+    <path d="M3.5 6.5h17M3.5 17.5h17" />
+    <path className="zari" pathLength="1" d="M3.5 12h11" />
+  </Icon>
+);
+
+export const HomeIcon = () => (
+  <Icon>
+    <path className="body" d="M4.5 20.5V10.6L12 4l7.5 6.6v9.9Z" />
+    <path className="zari" pathLength="1" d="M9.5 20.5v-6h5v6" />
+  </Icon>
+);
+
+/** A saree folded over its hanger. */
+export const ShopIcon = () => (
+  <Icon>
+    <path d="M12 7.2V6a1.9 1.9 0 1 0-1.9-1.9M12 7.2 3.5 12h17Z" />
+    <path className="body" d="M7.2 12v8.8h9.6V12" />
+    <path className="zari" pathLength="1" d="M7.2 17.6h9.6" />
+  </Icon>
+);
+
 export const SearchIcon = () => (
   <Icon>
     <circle className="body" cx="10.5" cy="10.5" r="7" />
