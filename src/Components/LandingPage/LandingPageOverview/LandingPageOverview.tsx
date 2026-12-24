@@ -141,7 +141,7 @@ const LandingPageOverview = ({
         alt="A smiling woman in a lavender embroidered outfit and gold jewellery"
         title="Wear your elegance"
         link={{ href: ROUTES.PRODUCTS.HOME, label: "Shop sarees" }}
-        frameClass="sm:aspect-video lg:aspect-[20/9] lg:max-h-[calc(100svh-150px)] lg:min-h-[420px]"
+        frameClass="h-[100svh] min-h-[440px]"
         filmClass="sm:object-[50%_20%]"
       />
       <NewCollectionShowcase items={newCollection} />
@@ -150,7 +150,7 @@ const LandingPageOverview = ({
         alt="A bride in a white and red laal par silk saree with gold jewellery"
         title="Every weave, up close"
         link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
-        frameClass="sm:aspect-video lg:aspect-[8/3]"
+        frameClass="aspect-[6/7] sm:aspect-video lg:aspect-[8/3]"
         filmClass="sm:object-[72%_50%]"
       />
       <BestSellersCarousel items={bestSellers} />

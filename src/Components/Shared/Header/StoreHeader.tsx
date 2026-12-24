@@ -230,6 +230,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
       <header
         className="store-header sticky top-0"
         data-scrolled={scrolled || undefined}
+        data-clear={(!scrolled && !menu && !searchOpen) || undefined}
         style={{ zIndex }}
         onMouseLeave={scheduleClose}
       >

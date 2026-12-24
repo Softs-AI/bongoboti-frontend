@@ -1844,6 +1844,7 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
     rgba(253, 240, 243, 0.56)
   );
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: opacity 0.45s ease;
 }
 .store-header[data-scrolled]::before {
   -webkit-backdrop-filter: blur(18px) saturate(1.7);
@@ -1859,6 +1860,75 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
 @media (prefers-reduced-transparency: reduce) {
   .store-header[data-scrolled]::after {
     opacity: 1 !important;
+  }
+}
+/* Over the homepage film the bar is clear, with everything on it in white and
+   gold, until the page scrolls or a menu opens. */
+.store-logo {
+  transition: filter 0.45s ease;
+}
+body:has([data-under-header]) .store-header[data-clear] {
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(43, 8, 20, 0.55);
+  box-shadow: inset 0 -1px 0 rgba(243, 217, 164, 0.38);
+}
+body:has([data-under-header]) .store-header[data-clear]::before,
+body:has([data-under-header]) .store-header[data-clear]::after {
+  opacity: 0;
+}
+body:has([data-under-header]) .store-header[data-clear] .store-logo {
+  filter: brightness(0) invert(1);
+}
+body:has([data-under-header]) .store-header[data-clear] .store-nav-item,
+body:has([data-under-header]) .store-header[data-clear] button {
+  color: #fff;
+}
+body:has([data-under-header]) .store-header[data-clear] .store-nav-item:hover,
+body:has([data-under-header])
+  .store-header[data-clear]
+  .store-nav-item[data-current] {
+  color: #f3d9a4;
+}
+body:has([data-under-header]) .store-header[data-clear] .nav-thread {
+  background: #f3d9a4;
+}
+body:has([data-under-header]) .store-header[data-clear] .zari-icon .zari {
+  stroke: #f3d9a4;
+}
+body:has([data-under-header]) .store-header[data-clear] .header-action {
+  color: #fff;
+}
+body:has([data-under-header]) .store-header[data-clear] .header-action__name {
+  color: #fff;
+}
+@media (min-width: 768px) {
+  body:has([data-under-header])
+    .store-header[data-clear]
+    .header-action:not(:hover) {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(243, 217, 164, 0.6);
+  }
+}
+/* As the glass forms, light crosses it once. */
+@media (prefers-reduced-motion: no-preference) {
+  .store-header[data-scrolled]::before {
+    background:
+      linear-gradient(
+          105deg,
+          transparent 42%,
+          rgba(255, 255, 255, 0.85) 50%,
+          transparent 58%
+        )
+        0 0 / 300% 100% no-repeat,
+      linear-gradient(rgba(255, 255, 255, 0.72), rgba(253, 240, 243, 0.56));
+    animation: glassSheen 1.3s cubic-bezier(0.3, 0.5, 0.3, 1) 0.1s backwards;
+  }
+}
+@keyframes glassSheen {
+  from {
+    background-position:
+      100% 0,
+      0 0;
   }
 }
 .store-header svg[stroke-width="2"] {

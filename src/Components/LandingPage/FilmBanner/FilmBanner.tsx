@@ -27,10 +27,13 @@ interface Props {
   title: string;
   /** The whole banner leads here; the label is for screen readers. */
   link: { href: string; label: string };
-  /** The frame's shape from `sm` up, and how the film sits in it. */
+  /** The frame's shape, and how the film sits in it from `sm` up. */
   frameClass: string;
   filmClass?: string;
-  /** First thing on the page: its still loads at once. */
+  /**
+   * First thing on the page: its still loads at once, and it runs up behind
+   * the header, which stays clear until the page scrolls (globals.css).
+   */
   priority?: boolean;
 }
 
@@ -121,8 +124,9 @@ const FilmBanner = ({
     <section
       ref={sectionRef}
       aria-label={title}
-      className={`relative aspect-[6/7] w-full overflow-hidden bg-[#2b0814] ${styles.banner} ${
-        priority ? styles.opening : ""
+      data-under-header={priority || undefined}
+      className={`relative w-full overflow-hidden bg-[#2b0814] ${styles.banner} ${
+        priority ? `-mt-16 lg:-mt-20 ${styles.opening}` : ""
       } ${frameClass}`}
     >
       <div className={`absolute inset-0 ${styles.shaded}`}>
@@ -160,8 +164,13 @@ const FilmBanner = ({
         ) : null}
       </div>
 
-      {/* On phones the title stays clear of the edges. */}
-      <Lively className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-28 text-center sm:pb-12 lg:pb-14">
+      {/* The hero fills the screen, but the offer bar can push its foot below
+          it (and a phone has the menu bar there): its title stands higher. */}
+      <Lively
+        className={`absolute inset-x-0 bottom-0 flex flex-col items-center px-4 text-center ${
+          priority ? "pb-52 md:pb-28" : "pb-28 sm:pb-12 lg:pb-14"
+        }`}
+      >
         <h2
           className={`${filmFont.className} m-0 text-[clamp(42px,12vw,80px)] leading-none tracking-[-0.015em] text-white [text-wrap:balance] lg:text-[clamp(80px,8.4vw,150px)]`}
         >

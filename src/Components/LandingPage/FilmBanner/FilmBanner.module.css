@@ -27,6 +27,18 @@
   }
 }
 
+/* The hero also darkens towards the top, for the white header over it. */
+.opening .shaded {
+  -webkit-mask-image:
+    var(--shade),
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55) 80px, #000 220px);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    var(--shade),
+    linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.55) 80px, #000 220px);
+  mask-composite: intersect;
+}
+
 /* A gold zari thread under the title, fading into the film at both ends. */
 .thread {
   position: relative;
