@@ -61,25 +61,78 @@
     animation: glint 6s ease-in-out 1.8s infinite;
   }
 
-  /* On the hero the words rise one after another, then the thread is drawn. */
-  .opening .word {
-    animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-    animation-delay: calc(0.15s + var(--i) * 0.13s);
+  /*
+   * The title is written in from left to right, coming into focus word by word,
+   * and the thread is drawn under it: on the hero as the page opens, on a banner
+   * further down each time it scrolls into view (data-live, see Lively.tsx).
+   * After that a gold light passes through the letters now and then.
+   */
+  .word {
+    -webkit-mask: linear-gradient(to right, #000 40%, transparent 60%) 0 0 /
+      250% 100% no-repeat;
+    mask: linear-gradient(to right, #000 40%, transparent 60%) 0 0 / 250% 100%
+      no-repeat;
   }
 
-  .opening .drawn {
-    animation: draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.65s backwards;
+  .opening .word,
+  .banner :global([data-live]) .word {
+    animation:
+      write 1.5s cubic-bezier(0.3, 0.6, 0.2, 1) calc(0.2s + var(--i) * 0.42s)
+        backwards,
+      gleam 7s ease-in-out calc(3s + var(--i) * 0.45s) infinite;
+  }
+
+  .opening .drawn,
+  .banner :global([data-live]) .drawn {
+    animation: draw 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s backwards;
+  }
+
+  .banner :global([data-wait]) .word,
+  .banner :global([data-wait]) .drawn {
+    opacity: 0;
   }
 }
 
+/* White letters with a band of gold waiting beyond their edge. The padding
+   gives the italic's long strokes room, or they would be cut off. */
 .word {
   display: inline-block;
+  margin: -0.3em -0.2em;
+  padding: 0.3em 0.2em;
+  color: transparent;
+  background: linear-gradient(
+      105deg,
+      #fff 40%,
+      #f3d9a4 47%,
+      #dba84a 50%,
+      #f3d9a4 53%,
+      #fff 60%
+    )
+    100% 0 / 320% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
-@keyframes rise {
+@keyframes write {
   from {
     opacity: 0;
-    transform: translateY(0.45em);
+    filter: blur(10px);
+    transform: translateY(0.14em);
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  60% {
+    filter: blur(0);
+  }
+}
+
+@keyframes gleam {
+  0% {
+    background-position: 100% 0;
+  }
+  38%,
+  100% {
+    background-position: 0 0;
   }
 }
 
