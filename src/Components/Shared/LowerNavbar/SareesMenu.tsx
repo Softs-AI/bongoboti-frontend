@@ -1,5 +1,6 @@
 "use client";
 
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { attributesFor, valuePath } from "@/services/attributeServices";
@@ -33,6 +34,10 @@ const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
     })
     .sort((a, b) => b.photos - a.photos)[0];
   if (!folded) return null;
+  const inFolds = folded.folds.map((fold) => fold.photo);
+  const promoPhoto = categories?.find(
+    (c) => c.imageUrl && !inFolds.includes(generateProductImage(c.imageUrl)),
+  )?.imageUrl;
 
   return (
     <div className={MENU_GRID}>
@@ -64,7 +69,7 @@ const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
 
       <MenuPromo
         title="The new collection"
-        photo={categories?.filter((c) => c.imageUrl)[3]?.imageUrl}
+        photo={promoPhoto}
         text="Fresh handloom sarees, straight from the loom."
         main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Combo deals", href: "/combo" }}

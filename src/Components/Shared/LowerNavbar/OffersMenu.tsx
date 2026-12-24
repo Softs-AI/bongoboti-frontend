@@ -3,6 +3,7 @@
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { useContext } from "react";
+import { OffersIcon } from "../Header/HeaderIcons";
 import {
   MENU_GRID,
   MenuFolds,
@@ -47,6 +48,7 @@ const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
           items={(navbarOffers ?? []).map((offer) => ({
             label: offer.navbarLabel || offer.title,
             href: `/offers/${offer.slug}`,
+            icon: <OffersIcon />,
           }))}
           onNavigate={onNavigate}
         />

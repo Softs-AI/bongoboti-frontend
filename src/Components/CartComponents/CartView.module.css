@@ -1,0 +1,492 @@
+/* A gold thread running out from the page title. */
+.thread {
+  width: clamp(48px, 14vw, 220px);
+  height: 1px;
+  background: linear-gradient(90deg, #d9b26a, rgba(217, 178, 106, 0));
+}
+
+/* Each saree is a card: its photo runs to the edges, the words sit beside it. */
+.line {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #ead2a4;
+  border-radius: 20px;
+  background: linear-gradient(100deg, #fdf1f4, #fff 62%);
+  transition: border-color 0.3s;
+}
+
+.photo {
+  position: relative;
+  flex: none;
+  width: 104px;
+  overflow: hidden;
+  background: #fbeaee;
+}
+
+.photo img {
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s,
+    opacity 0.3s;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 150px;
+  padding: 14px 12px 12px 14px;
+}
+
+/* Two lines of a name share their words evenly. */
+.body h2 {
+  text-wrap: balance;
+}
+
+/* What this saree comes to, behind a gold thread that fades at both ends. */
+.sum {
+  position: relative;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  width: 168px;
+}
+
+.sum::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: linear-gradient(transparent, #d9b26a 25% 75%, transparent);
+}
+
+/* A saree left out of this order stays, but steps back. */
+.line[data-off] {
+  border-color: #eadfe1;
+  background: #fff;
+}
+
+.line[data-off] .photo img {
+  filter: saturate(0.35);
+  opacity: 0.6;
+}
+
+@media (min-width: 768px) {
+  .photo {
+    width: 168px;
+  }
+
+  .body {
+    min-height: 196px;
+    padding: 24px 28px 22px 26px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .photo {
+    width: 184px;
+  }
+
+  .body {
+    padding: 26px 32px 24px 30px;
+  }
+
+  .sum {
+    width: 200px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .photo {
+    width: 148px;
+  }
+
+  .body {
+    padding: 20px 20px 18px;
+  }
+
+  .sum {
+    width: 128px;
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #b98a93;
+  border-radius: 999px;
+  color: transparent;
+  background: #fff;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+
+.check[aria-checked="true"] .box {
+  border-color: #f3d9a4;
+  color: #fff;
+  background: #7a1232;
+}
+
+/* A comfortable target in the photo's corner. */
+.photoCheck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  justify-content: center;
+  width: 44px;
+}
+
+.quiet {
+  min-height: 44px;
+  font-size: 15px;
+  color: #6b1030;
+  text-decoration: underline;
+  text-decoration-color: #d9b26a;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.2s;
+}
+
+/* The small buttons: solid blush, with the icon on a burgundy disc. */
+.pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px 0 5px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #6b1030;
+  background: #f7e1e6;
+  transition: color 0.35s ease;
+}
+
+/* The disc under the icon; pointed at, it spreads until it fills the button. */
+.pill::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(50% - 17px);
+  left: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #7a1232;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.pillIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: #f9e7c4;
+}
+
+.lid {
+  transform-origin: 14px 5px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The phone's cross; its target is larger than the disc. */
+.remove {
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin: -3px 0 0;
+  border-radius: 999px;
+  color: #7a1232;
+  background: #f7e1e6;
+  transition:
+    color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.remove::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+a.quiet {
+  display: inline-flex;
+  align-items: center;
+}
+
+.summary {
+  padding: 32px 28px 22px;
+  border-radius: 22px;
+  color: #fff;
+  background:
+    radial-gradient(90% 60% at 100% 0, rgba(190, 48, 88, 0.55), transparent),
+    linear-gradient(160deg, #7d1637, #5a0d25 52%, #3a0714);
+}
+
+/* The thin gold frame just inside the edge, as on the menus' photo card. */
+.summary::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(217, 178, 106, 0.55);
+  border-radius: 15px;
+  pointer-events: none;
+}
+
+.summary > * {
+  position: relative;
+}
+
+.saved {
+  margin: 16px 0 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 15px;
+  color: #f9e7c4;
+  background: rgba(243, 217, 164, 0.13);
+}
+
+.gold {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+  min-height: 58px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  isolation: isolate;
+  color: #4a0a1e;
+  background: linear-gradient(115deg, #fff0cd, #ecca86 55%, #d9ab58);
+}
+
+.gold:disabled {
+  cursor: not-allowed;
+  color: #eccdd4;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* The arrow's disc at the end of a main button. */
+.seal {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  color: #6b1030;
+  background: linear-gradient(145deg, #fff0cd, #e6bf76);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.gold .seal {
+  position: absolute;
+  right: 8px;
+  width: 42px;
+  height: 42px;
+  color: #f9e7c4;
+  background: linear-gradient(145deg, #8f1a40, #4a0a1e);
+}
+
+/* A lighter coat that fades in when pointed at: gradients cannot be animated,
+   their opacity can. */
+.gold::before,
+.main::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gold::before {
+  background: linear-gradient(115deg, #fff8e6, #f6dca3 55%, #e8c178);
+}
+
+.main::before {
+  background: linear-gradient(115deg, #a51d47, #861639 55%, #651030);
+}
+
+.gold:disabled .seal,
+.main:disabled .seal {
+  opacity: 0.35;
+}
+
+/* The second choice on burgundy: only its gold rim. */
+.ghost {
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border: 1px solid rgba(217, 178, 106, 0.6);
+  border-radius: 999px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #f9e7c4;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+@media (min-width: 1280px) {
+  .summary {
+    padding: 36px 36px 24px;
+  }
+}
+
+/* Burgundy in a fine gold rim, like the cart button in the header. */
+.main {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 54px;
+  padding-right: 7px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 500;
+  color: #fff;
+  background:
+    linear-gradient(115deg, #8a1538, #6b1030 55%, #4a0a1e) padding-box,
+    linear-gradient(120deg, #f3d9a4, #c9973f 45%, #f3d9a4) border-box;
+}
+
+.main:disabled {
+  cursor: not-allowed;
+  color: #6d5a60;
+  background: #f1e4e7;
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid #e6cfa3;
+  background: rgba(255, 255, 255, 0.95);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+@media (min-width: 1024px) {
+  .bar {
+    display: none;
+  }
+}
+
+.wait {
+  border-radius: 16px;
+  background: #fbeaee;
+}
+
+.check:focus-visible,
+.quiet:focus-visible,
+.remove:focus-visible,
+.pill:focus-visible,
+.ghost:focus-visible,
+.main:focus-visible,
+.gold:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .pill:hover {
+    color: #fff;
+  }
+
+  .pill:hover::before {
+    transform: scale(9);
+  }
+
+  .main:hover:not(:disabled)::before,
+  .gold:hover:not(:disabled)::before {
+    opacity: 1;
+  }
+
+  .main:hover:not(:disabled) .seal,
+  .gold:hover:not(:disabled) .seal {
+    transform: scale(1.08);
+  }
+
+  .remove:hover {
+    color: #fff;
+    background-color: #7a1232;
+  }
+
+  .ghost:hover {
+    border-color: #f3d9a4;
+    background-color: rgba(243, 217, 164, 0.14);
+  }
+
+  .line:not([data-off]):hover {
+    border-color: #d3a853;
+  }
+
+  .quiet:hover {
+    text-decoration-color: #8a1538;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo:hover img {
+    transform: scale(1.04);
+  }
+
+  .pill:hover .lid {
+    transform: rotate(10deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wait {
+    animation: wait 1.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes wait {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.summary :focus-visible {
+  outline-color: #f3d9a4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill::before,
+  .seal {
+    transition: none;
+  }
+}

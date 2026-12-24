@@ -4,6 +4,7 @@ import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { useContext } from "react";
+import { CategoriesIcon } from "../Header/HeaderIcons";
 import {
   MENU_GRID,
   MenuFolds,
@@ -11,10 +12,13 @@ import {
   MenuList,
   MenuPromo,
   rise,
+  shortName,
 } from "./menuParts";
 
-/** Categories shown as photos; the rest are listed by name. */
+/** Categories shown as large photos. */
 const FOLDS = 3;
+/** The others, as rows in two columns; "All categories" has the rest. */
+const ROWS = 10;
 
 /** The navbar's "Categories" panel. */
 export const CategoryMegaMenu = ({
@@ -27,10 +31,13 @@ export const CategoryMegaMenu = ({
 
   const list = categories ?? [];
   const folds = list.filter((c) => c.imageUrl).slice(0, FOLDS);
-  const rest = list
-    .filter((c) => !folds.includes(c))
-    .map((c) => ({ label: c.name, href: ROUTES.PRODUCTS.CATEGORY(c.slug) }));
-  const half = Math.ceil(rest.length / 2);
+  const others = list.filter((c) => !folds.includes(c));
+  // The card's photo is one that nothing else in the menu shows, if there is one.
+  const promoPhoto = (
+    others.slice(ROWS).find((c) => c.imageUrl) ??
+    others.filter((c) => c.imageUrl).at(-1) ??
+    folds.at(-1)
+  )?.imageUrl;
 
   return (
     <div className={MENU_GRID}>
@@ -38,7 +45,7 @@ export const CategoryMegaMenu = ({
         <MenuFolds
           title="Shop by category"
           items={folds.map((c) => ({
-            label: c.name,
+            label: shortName(c.name),
             href: ROUTES.PRODUCTS.CATEGORY(c.slug),
             photo: generateProductImage(c.imageUrl),
           }))}
@@ -58,23 +65,24 @@ export const CategoryMegaMenu = ({
       )}
 
       <section className="lg:col-span-2">
-        {rest.length ? (
+        {others.length ? (
           <>
             <div className="menu-rise" style={rise(1)}>
               <MenuHeading>More categories</MenuHeading>
             </div>
-            <div className="grid grid-cols-2 gap-x-10">
-              <MenuList
-                start={2}
-                items={rest.slice(0, half)}
-                onNavigate={onNavigate}
-              />
-              <MenuList
-                start={3}
-                items={rest.slice(half)}
-                onNavigate={onNavigate}
-              />
-            </div>
+            <MenuList
+              start={2}
+              className="grid grid-cols-2 gap-x-3 xl:gap-x-5"
+              items={others.slice(0, ROWS).map((c) => ({
+                label: shortName(c.name),
+                href: ROUTES.PRODUCTS.CATEGORY(c.slug),
+                photo: c.imageUrl
+                  ? generateProductImage(c.imageUrl)
+                  : undefined,
+                icon: <CategoriesIcon />,
+              }))}
+              onNavigate={onNavigate}
+            />
           </>
         ) : null}
       </section>
@@ -82,7 +90,7 @@ export const CategoryMegaMenu = ({
       <MenuPromo
         title="Find your saree"
         text="Every category, with its photo, on one page."
-        photo={categories?.filter((c) => c.imageUrl)[0]?.imageUrl}
+        photo={promoPhoto}
         main={{ label: "All categories", href: ROUTES.CATEGORIES }}
         other={{ label: "See the offers", href: "/offers" }}
         onNavigate={onNavigate}

@@ -1,5 +1,23 @@
 import { ReferralAndPoints } from "@/hooks/useReferralAndPoints";
-import { FiGift, FiStar } from "react-icons/fi";
+import styles from "./Checkout.module.css";
+
+/** What came of trying a code, under its field. */
+export const CodeMessage = ({
+  text,
+  isError,
+}: {
+  text: string;
+  isError: boolean;
+}) => (
+  <p
+    role="status"
+    className={`m-0 pl-[18px] pt-1.5 text-sm leading-5 empty:hidden ${
+      isError ? "text-[#ffc9c4]" : "text-[#f3d9a4]"
+    }`}
+  >
+    {text}
+  </p>
+);
 
 const ReferralAndPointsBox = ({ wallet }: { wallet: ReferralAndPoints }) => {
   const {
@@ -20,40 +38,42 @@ const ReferralAndPointsBox = ({ wallet }: { wallet: ReferralAndPoints }) => {
     setUseRedeem,
     redeemPoints,
   } = wallet;
+  const canApply = referralInput.length === 6 && !isCheckingReferral;
+  const pointsToUse = useRedeem ? redeemPoints : walletPoints;
 
   return (
-    <div className="mt-5 space-y-4">
-      {/* Referral code */}
+    <>
       <div>
-        <label
-          htmlFor="referralCode"
-          className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-gray-700"
-        >
-          <FiGift className="text-[#8a1538]" /> Have a referral code?
-        </label>
         {linkedReferrerName ? (
-          <div className="rounded-xl border border-[#8a1538]/20 bg-[#fcf3f5] px-3 py-2.5 text-xs text-gray-700">
+          <p className={`${styles.points} m-0 leading-6`}>
             You joined with{" "}
-            <span className="font-semibold text-[#6b1030]">
+            <span className="font-semibold text-[#f9e7c4]">
               {linkedReferrerName}
             </span>
-            &apos;s referral — they earn points on this order too. 💛
-          </div>
+            &apos;s referral, so they earn points on this order too.
+          </p>
         ) : appliedReferral ? (
-          <div className="flex items-center justify-between rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 text-sm">
-            <span className="font-medium text-green-700">
-              {appliedReferral.code} · {appliedReferral.percent}% off
+          <div className={styles.code}>
+            <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-[#f9e7c4]">
+              {appliedReferral.code}, {appliedReferral.percent}% off
             </span>
             <button
               type="button"
               onClick={removeReferral}
-              className="text-xs font-semibold text-gray-500 hover:text-red-600"
+              aria-label="Remove referral code"
+              className={styles.apply}
             >
               Remove
             </button>
           </div>
         ) : (
-          <div className="flex items-center gap-2">
+          <form
+            className={styles.code}
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (canApply) applyReferral();
+            }}
+          >
             <input
               type="text"
               autoCapitalize="characters"
@@ -62,72 +82,62 @@ const ReferralAndPointsBox = ({ wallet }: { wallet: ReferralAndPoints }) => {
               maxLength={6}
               id="referralCode"
               name="referralCode"
-              placeholder="e.g. GLW7K2"
+              aria-label="Referral code"
+              placeholder="Referral code"
               value={referralInput}
               onChange={(e) =>
                 setReferralInput(
                   e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase(),
                 )
               }
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3 py-2.5 font-mono text-base uppercase tracking-widest outline-none placeholder:font-sans placeholder:normal-case placeholder:tracking-normal transition-colors placeholder:text-gray-400 focus:border-[#8a1538] focus:bg-white focus:ring-2 focus:ring-[#8a1538]/20"
             />
             <button
-              className="shrink-0 rounded-xl bg-[#8a1538] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:bg-gray-300"
-              onClick={applyReferral}
-              disabled={referralInput.length !== 6 || isCheckingReferral}
-              type="button"
+              type="submit"
+              disabled={!canApply}
+              aria-label="Apply referral code"
+              className={styles.apply}
             >
-              {isCheckingReferral ? "..." : "Apply"}
+              {isCheckingReferral ? "Checking" : "Apply"}
             </button>
-          </div>
+          </form>
         )}
-        {referralBlockedByCoupon ? (
-          <span className="mt-1.5 block text-xs font-medium text-red-600">
-            A referral code can&apos;t be combined with a coupon. Remove the
-            coupon to use it.
-          </span>
-        ) : referralMessage ? (
-          <span
-            className={`mt-1.5 block text-xs font-medium ${
-              referralMessage.isError ? "text-red-600" : "text-green-600"
-            }`}
-          >
-            {referralMessage.text}
-          </span>
-        ) : null}
+        <CodeMessage
+          text={
+            referralBlockedByCoupon
+              ? "A referral code can't be combined with a coupon. Remove the coupon to use it."
+              : (referralMessage?.text ?? "")
+          }
+          isError={referralBlockedByCoupon || Boolean(referralMessage?.isError)}
+        />
       </div>
 
-      {/* Wallet points */}
-      {isLoggedIn && (
-        <div className="rounded-xl border border-gray-100 bg-gray-50/60 p-3">
-          <div className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-1.5 font-medium text-gray-700">
-              <FiStar className="text-[#8a1538]" /> Wallet points
-            </span>
-            <span className="font-semibold text-gray-900">
-              {walletPoints} pts
+      {isLoggedIn ? (
+        <div className={styles.points}>
+          <div className="flex items-center justify-between gap-4">
+            <span>Wallet points</span>
+            <span className="font-semibold tabular-nums text-[#f9e7c4]">
+              {walletPoints}
             </span>
           </div>
           {canRedeem ? (
-            <label className="mt-2 flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+            <label className="mt-1 flex min-h-[44px] cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
                 checked={useRedeem}
                 onChange={(e) => setUseRedeem(e.target.checked)}
-                className="h-4 w-4 accent-[#8a1538]"
+                className="h-5 w-5 accent-[#d9b26a]"
               />
-              Use {useRedeem ? redeemPoints : walletPoints} points (৳
-              {useRedeem ? redeemPoints : walletPoints} off)
+              Use {pointsToUse} points (৳{pointsToUse} off)
             </label>
           ) : (
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="m-0 mt-1 text-sm leading-5 text-[#eccdd4]">
               Collect {minRedeemPoints} points to start redeeming (
               {Math.max(0, minRedeemPoints - walletPoints)} to go).
             </p>
           )}
         </div>
-      )}
-    </div>
+      ) : null}
+    </>
   );
 };
 

@@ -18,7 +18,7 @@ export default async function ShopLayout({
       <div
         // Same side padding as the store header, so page content lines up
         // with the logo on the left and the header icons on the right.
-        className="w-100 mx-auto min-h-[95vh] bg-white px-4 py-2 text-black sm:px-6 lg:px-10 xl:px-16"
+        className="shop-content w-100 mx-auto min-h-[95vh] bg-white px-4 py-2 text-black sm:px-6 lg:px-10 xl:px-16"
       >
         {children}
       </div>

@@ -12,9 +12,14 @@ import {
 } from "@/config/payment";
 import { useContactInfo } from "@/hooks/useContactInfo";
 import { whatsappHref } from "@/utils/contactInfo";
+import { Seal, taka } from "@/Components/CartComponents/CartView";
+import cart from "@/Components/CartComponents/CartView.module.css";
+import form from "@/Components/ReusableComponents/CheckoutPageComponents/Checkout.module.css";
+import { displayFont } from "@/utils/displayFont";
 import { useEffect, useState, useTransition } from "react";
 import { FiAlertCircle, FiCheck, FiCopy } from "react-icons/fi";
 import { IoLogoWhatsapp } from "react-icons/io5";
+import styles from "./OrderSuccess.module.css";
 
 /**
  * Offers bKash / Nagad / bank (NPSB) details so a customer can pay the delivery
@@ -43,8 +48,6 @@ interface Props {
   deliveryCharge?: number;
   totalAmount?: number;
 }
-
-const taka = (value: number) => `৳${value.toLocaleString("en-US")}`;
 
 /** Remembers that this order was already reported, so a reload or a second
  * visit to the success page does not invite a duplicate submission. */
@@ -75,19 +78,12 @@ const CopyButton = ({
       type="button"
       onClick={handleCopy}
       aria-label={ariaLabel}
-      className="flex shrink-0 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 transition hover:border-gray-400 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className={`${cart.pill} inline-flex shrink-0`}
     >
-      {isCopied ? (
-        <>
-          <FiCheck className="text-sm text-green-600" aria-hidden="true" />
-          Copied
-        </>
-      ) : (
-        <>
-          <FiCopy className="text-sm" aria-hidden="true" />
-          Copy
-        </>
-      )}
+      <span className={cart.pillIcon}>
+        {isCopied ? <FiCheck aria-hidden /> : <FiCopy aria-hidden />}
+      </span>
+      {isCopied ? "Copied" : "Copy"}
     </button>
   );
 };
@@ -96,16 +92,13 @@ const CopyButton = ({
 const MethodDetails = ({ method }: { method: ManualPaymentMethod }) => {
   if (isWalletMethod(method)) {
     return (
-      <div
-        className="rounded-xl border bg-white p-3"
-        style={{ borderColor: `${method.color}33` }}
-      >
-        <div className="flex items-center justify-between gap-3">
+      <div className={styles.account}>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-[18px] py-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+            <p className="m-0 text-sm leading-5 text-[#6d5a60]">
               {method.label} merchant number
             </p>
-            <p className="mt-0.5 font-mono text-[17px] font-bold tabular-nums text-gray-900">
+            <p className="m-0 mt-1 text-[22px] font-semibold tabular-nums leading-7 text-[#2b1016]">
               {method.number}
             </p>
           </div>
@@ -114,77 +107,53 @@ const MethodDetails = ({ method }: { method: ManualPaymentMethod }) => {
             ariaLabel={`Copy ${method.label} merchant number`}
           />
         </div>
-
         {/* The single most expensive mistake a customer can make here. */}
-        <p
-          className="mt-2.5 flex items-start gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold leading-4"
-          style={{ backgroundColor: `${method.color}14`, color: method.color }}
-        >
-          <FiAlertCircle className="mt-0.5 shrink-0" aria-hidden="true" />
-          <span>
-            This is a merchant number — choose{" "}
-            <strong>&ldquo;{method.actionLabel}&rdquo;</strong> in the{" "}
-            {`${method.label} app`}, not &ldquo;Send Money&rdquo;.
-          </span>
+        <p className={styles.warning}>
+          This is a merchant number. Choose{" "}
+          <strong>&ldquo;{method.actionLabel}&rdquo;</strong> in the{" "}
+          {`${method.label} app`}, not &ldquo;Send Money&rdquo;.
         </p>
       </div>
     );
   }
 
+  const rows = [
+    ["Account name", method.accountName],
+    ["Account no.", method.accountNumber],
+    ["Bank", method.bankName],
+    ["Branch", method.branch],
+  ];
+
   return (
-    <div
-      className="rounded-xl border bg-white p-3"
-      style={{ borderColor: `${method.color}33` }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <dl className="min-w-0 space-y-1 text-[13px]">
-          <div className="flex gap-2">
-            <dt className="w-[92px] shrink-0 text-gray-500">Account name</dt>
-            <dd className="font-semibold text-gray-900">
-              {method.accountName}
-            </dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-[92px] shrink-0 text-gray-500">Account no.</dt>
-            <dd className="font-mono font-bold tabular-nums text-gray-900">
-              {method.accountNumber}
-            </dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-[92px] shrink-0 text-gray-500">Bank</dt>
-            <dd className="font-semibold text-gray-900">{method.bankName}</dd>
-          </div>
-          <div className="flex gap-2">
-            <dt className="w-[92px] shrink-0 text-gray-500">Branch</dt>
-            <dd className="font-semibold text-gray-900">{method.branch}</dd>
-          </div>
+    <div className={styles.account}>
+      <div className="flex flex-wrap items-start justify-between gap-3 px-[18px] py-4">
+        <dl className="m-0 min-w-0 space-y-1.5 text-[15px] leading-6">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex gap-3">
+              <dt className="w-[104px] shrink-0 font-normal text-[#6d5a60]">
+                {label}
+              </dt>
+              <dd className="m-0 break-all font-semibold tabular-nums text-[#2b1016]">
+                {value}
+              </dd>
+            </div>
+          ))}
         </dl>
         <CopyButton
           value={method.accountNumber}
           ariaLabel="Copy bank account number"
         />
       </div>
-
-      <p
-        className="mt-2.5 flex items-start gap-1.5 rounded-lg px-2.5 py-2 text-[12px] font-semibold leading-4"
-        style={{ backgroundColor: `${method.color}14`, color: method.color }}
-      >
-        <FiAlertCircle className="mt-0.5 shrink-0" aria-hidden="true" />
-        <span>
-          Transfer from any bank using <strong>NPSB</strong>, and put your Order
-          ID in the reference field.
-        </span>
+      <p className={styles.warning}>
+        Transfer from any bank using <strong>NPSB</strong>, and put your order
+        number in the reference field.
       </p>
     </div>
   );
 };
 
-const fieldClasses = (hasError: boolean) =>
-  `w-full rounded-lg border bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
-    hasError
-      ? "border-red-400 focus:ring-red-300"
-      : "border-gray-200 focus:ring-primary/40"
-  }`;
+const labelClass =
+  "mb-2 block text-[15px] font-semibold leading-6 text-[#3a0b1a]";
 
 const AdvancePaymentCard = ({
   orderId,
@@ -260,38 +229,46 @@ const AdvancePaymentCard = ({
 
   const errorField = result && !result.ok ? result.field : undefined;
 
-  return (
-    <section
-      aria-labelledby="advance-payment-heading"
-      className="rounded-2xl border border-gray-200 bg-gradient-to-br from-[#faf0f2] to-white p-4 shadow-sm sm:p-5"
+  const whatsappButton = whatsappLink ? (
+    <a
+      href={whatsappLink}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${cart.pill} ${styles.whatsapp} inline-flex`}
     >
-      <h2
-        id="advance-payment-heading"
-        className="text-base font-bold text-gray-900"
-      >
-        Want to pay in advance?
-      </h2>
-      <p className="mt-1 text-[13px] leading-5 text-gray-600">
-        Optional — your order is confirmed and you can still pay on delivery. To
-        pay the delivery charge or the full amount now, use any of the options
-        below.
-      </p>
+      <span className={cart.pillIcon}>
+        <IoLogoWhatsapp className="text-xl" aria-hidden />
+      </span>
+      Send on WhatsApp
+    </a>
+  ) : null;
 
-      {/* Method selector. Doubles as the form's payment method, so choosing how
-          to pay and reporting how you paid can never disagree. */}
-      <div
-        role="tablist"
-        aria-label="Payment method"
-        className="mt-3 flex flex-wrap gap-1.5"
-      >
-        {MANUAL_PAYMENT_METHODS.map((entry) => {
-          const isSelected = entry.id === methodId;
-          return (
+  return (
+    <section aria-labelledby="advance-payment-heading" className={form.card}>
+      <div className={form.part}>
+        <h2
+          id="advance-payment-heading"
+          className={`${displayFont.className} m-0 text-[23px] font-semibold leading-tight text-[#5f0e27]`}
+        >
+          Want to pay in advance?
+        </h2>
+        <p className="m-0 mt-2 text-[15px] leading-6 text-[#5c474e]">
+          This is optional. Your order is already placed and you can still pay
+          on delivery.
+        </p>
+
+        {/* Doubles as the form's payment method, so choosing how to pay and
+            reporting how you paid can never disagree. */}
+        <div
+          role="group"
+          aria-label="Payment method"
+          className="mt-5 flex flex-wrap gap-2.5"
+        >
+          {MANUAL_PAYMENT_METHODS.map((entry) => (
             <button
               key={entry.id}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
+              aria-pressed={entry.id === methodId}
               onClick={() => {
                 setMethodId(entry.id);
                 // The previous account number belongs to a different kind of
@@ -299,206 +276,196 @@ const AdvancePaymentCard = ({
                 setAccountNumber("");
                 setResult(null);
               }}
-              className={`rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
-                isSelected
-                  ? "border-transparent text-white"
-                  : "border-gray-200 bg-white text-gray-700 hover:border-gray-400"
-              }`}
-              style={isSelected ? { backgroundColor: entry.color } : undefined}
+              className={styles.method}
             >
+              <i aria-hidden style={{ backgroundColor: entry.color }} />
               {entry.label}
             </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-2.5">
-        <MethodDetails method={method} />
-      </div>
-
-      {/* What they might send. Tapping one fills the amount field. */}
-      {quickAmounts.length ? (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {quickAmounts.map((quick) => (
-            <button
-              key={quick.label}
-              type="button"
-              onClick={() => setAmount(String(quick.value))}
-              disabled={isSubmitted}
-              className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-700 transition hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:border-gray-200"
-            >
-              {quick.label}:{" "}
-              <span className="tabular-nums text-primary">
-                {taka(quick.value)}
-              </span>
-            </button>
           ))}
         </div>
-      ) : null}
 
-      {/* Collapsed by default so the form stays above the fold. The one warning
-          that actually costs money is in the details panel, always visible. */}
-      <details className="group mt-3">
-        <summary className="cursor-pointer list-none text-[13px] font-semibold text-primary marker:hidden">
-          <span className="group-open:hidden">How to pay, step by step ▾</span>
-          <span className="hidden group-open:inline">Hide steps ▴</span>
-        </summary>
-        <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13px] leading-5 text-gray-600">
-          {method.steps.map((step) => (
-            <li key={step}>{step}</li>
-          ))}
-          {orderId ? (
-            <li>
-              Your Order ID is{" "}
-              <span className="font-semibold text-gray-900">{orderId}</span>.
-            </li>
-          ) : null}
-        </ol>
-      </details>
+        <div className="mt-4">
+          <MethodDetails method={method} />
+        </div>
+
+        <details className={`${styles.steps} mt-2`}>
+          <summary>
+            How to pay, step by step
+            <svg
+              viewBox="0 0 12 8"
+              width="12"
+              height="8"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden
+            >
+              <path d="m1.5 1.5 4.5 4.5 4.5-4.5" />
+            </svg>
+          </summary>
+          <ol className="m-0 list-decimal space-y-2 pb-2 pl-5 text-[15px] leading-6 text-[#4a3d41]">
+            {method.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+            {orderId ? (
+              <li>
+                Your order number is{" "}
+                <span className="font-semibold text-[#2b1016]">{orderId}</span>.
+              </li>
+            ) : null}
+          </ol>
+        </details>
+      </div>
 
       {/* ── Report the payment ────────────────────────────────────────────── */}
-      {isSubmitted ? (
-        <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4">
-          <p className="flex items-center gap-2 text-sm font-semibold text-green-800">
-            <FiCheck className="text-base" aria-hidden="true" />
-            Payment details received
-          </p>
-          <p className="mt-1 text-[13px] leading-5 text-green-800/80">
-            We are checking it against our account and will confirm it shortly.
-            Nothing else is needed from you — if anything does not match, we
-            will call you on your order number.
-          </p>
-        </div>
-      ) : orderId ? (
-        <form onSubmit={handleSubmit} className="mt-4" noValidate>
-          <h3 className="text-sm font-bold text-gray-900">
-            Already paid by {method.label}? Submit your details
-          </h3>
-
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="advance-account-number"
-                className="mb-1 block text-xs font-semibold text-gray-700"
-              >
-                {method.payerFieldLabel}
-              </label>
-              <input
-                id="advance-account-number"
-                name="accountNumber"
-                type={isWalletMethod(method) ? "tel" : "text"}
-                inputMode="numeric"
-                autoComplete={isWalletMethod(method) ? "tel" : "off"}
-                placeholder={method.payerFieldPlaceholder}
-                value={accountNumber}
-                onChange={(event) => setAccountNumber(event.target.value)}
-                disabled={isPending}
-                className={fieldClasses(errorField === "accountNumber")}
-              />
-              <p className="mt-1 text-[11px] text-gray-500">
-                {method.payerFieldHint}
-              </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="advance-amount"
-                className="mb-1 block text-xs font-semibold text-gray-700"
-              >
-                Amount sent (৳)
-              </label>
-              <input
-                id="advance-amount"
-                name="amount"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step="1"
-                placeholder="0"
-                value={amount}
-                onChange={(event) => setAmount(event.target.value)}
-                disabled={isPending}
-                className={fieldClasses(errorField === "amount")}
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="advance-transaction-id"
-                className="mb-1 block text-xs font-semibold text-gray-700"
-              >
-                {isWalletMethod(method)
-                  ? "Transaction ID (TrxID)"
-                  : "Transaction / reference number"}
-              </label>
-              <input
-                id="advance-transaction-id"
-                name="transactionId"
-                type="text"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={
-                  isWalletMethod(method) ? "e.g. 9F7A2B1C4D" : "e.g. NPSB123456"
-                }
-                value={transactionId}
-                onChange={(event) => setTransactionId(event.target.value)}
-                disabled={isPending}
-                className={`${fieldClasses(
-                  errorField === "transactionId",
-                )} font-mono uppercase tracking-wide`}
-              />
-            </div>
-          </div>
-
-          {result && !result.ok ? (
-            <p
-              role="alert"
-              className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 p-2.5 text-[13px] leading-5 text-red-700"
-            >
-              <FiAlertCircle
-                className="mt-0.5 shrink-0 text-sm"
-                aria-hidden="true"
-              />
-              {result.message}
+      <div className={form.part}>
+        {isSubmitted ? (
+          <div role="status" className={form.note}>
+            <span aria-hidden className={form.noteIcon}>
+              <FiCheck className="text-xl" />
+            </span>
+            <p className="m-0 text-base font-semibold leading-6 text-[#3a0b1a]">
+              Payment details received
+              <span className="mt-0.5 block text-[15px] font-normal text-[#5c474e]">
+                We are checking it against our account and will confirm it
+                shortly. If anything does not match, we will call you.
+              </span>
             </p>
-          ) : null}
-
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <button
-              type="submit"
-              disabled={isPending}
-              className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
-            >
-              {isPending ? "Submitting..." : "Submit payment details"}
-            </button>
-
-            {whatsappLink ? (
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#25D366] px-4 py-2.5 text-sm font-semibold text-[#128C4A] transition hover:bg-[#25D366]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2"
-              >
-                <IoLogoWhatsapp className="text-base" aria-hidden="true" />
-                Send on WhatsApp
-              </a>
-            ) : null}
           </div>
-        </form>
-      ) : // No order id means nothing to attach a payment to, so the form would
-      // only collect details we could not act on. WhatsApp still reaches us.
-      whatsappLink ? (
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 sm:w-auto"
-        >
-          <IoLogoWhatsapp className="text-base" aria-hidden="true" />
-          Send Transaction ID on WhatsApp
-        </a>
-      ) : null}
+        ) : orderId ? (
+          <form onSubmit={handleSubmit} noValidate>
+            <h3
+              className={`${displayFont.className} m-0 text-xl font-semibold leading-tight text-[#5f0e27]`}
+            >
+              Already paid by {method.label}?
+            </h3>
+
+            <div className="mt-4 grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="advance-account-number" className={labelClass}>
+                  {method.payerFieldLabel}
+                </label>
+                <input
+                  id="advance-account-number"
+                  name="accountNumber"
+                  type={isWalletMethod(method) ? "tel" : "text"}
+                  inputMode="numeric"
+                  autoComplete={isWalletMethod(method) ? "tel" : "off"}
+                  placeholder={method.payerFieldPlaceholder}
+                  value={accountNumber}
+                  onChange={(event) => setAccountNumber(event.target.value)}
+                  disabled={isPending}
+                  aria-invalid={errorField === "accountNumber"}
+                  aria-describedby="advance-account-hint"
+                  className={form.field}
+                />
+                <p
+                  id="advance-account-hint"
+                  className="m-0 mt-1.5 text-sm leading-5 text-[#6d5a60]"
+                >
+                  {method.payerFieldHint}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="advance-transaction-id" className={labelClass}>
+                  {isWalletMethod(method)
+                    ? "Transaction ID (TrxID)"
+                    : "Reference number"}
+                </label>
+                <input
+                  id="advance-transaction-id"
+                  name="transactionId"
+                  type="text"
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={
+                    isWalletMethod(method)
+                      ? "e.g. 9F7A2B1C4D"
+                      : "e.g. NPSB123456"
+                  }
+                  value={transactionId}
+                  onChange={(event) =>
+                    setTransactionId(event.target.value.toUpperCase())
+                  }
+                  disabled={isPending}
+                  aria-invalid={errorField === "transactionId"}
+                  className={form.field}
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="advance-amount" className={labelClass}>
+                  Amount sent (৳)
+                </label>
+                <input
+                  id="advance-amount"
+                  name="amount"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  step="1"
+                  placeholder="0"
+                  value={amount}
+                  onChange={(event) => setAmount(event.target.value)}
+                  disabled={isPending}
+                  aria-invalid={errorField === "amount"}
+                  className={form.field}
+                />
+                {/* What they might have sent. Tapping one fills the field. */}
+                {quickAmounts.length ? (
+                  <div className="mt-2.5 flex flex-wrap gap-2.5">
+                    {quickAmounts.map((quick) => (
+                      <button
+                        key={quick.label}
+                        type="button"
+                        aria-pressed={amount === String(quick.value)}
+                        onClick={() => setAmount(String(quick.value))}
+                        disabled={isPending}
+                        className={styles.amount}
+                      >
+                        {quick.label}
+                        <span className="font-semibold tabular-nums text-[#7a1232]">
+                          {taka(quick.value)}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {result && !result.ok ? (
+              <p
+                role="alert"
+                className="m-0 mt-4 flex items-start gap-2 text-[15px] leading-6 text-[#b42020]"
+              >
+                <FiAlertCircle className="mt-1 shrink-0" aria-hidden />
+                {result.message}
+              </p>
+            ) : null}
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <button
+                type="submit"
+                disabled={isPending}
+                className={`${cart.main} menu-arrow-host inline-flex pl-7`}
+              >
+                {isPending ? "Sending" : "Send payment details"}
+                <Seal />
+              </button>
+              {whatsappButton}
+            </div>
+          </form>
+        ) : (
+          // No order id means nothing to attach a payment to, so the form would
+          // only collect details we could not act on. WhatsApp still reaches us.
+          whatsappButton
+        )}
+      </div>
     </section>
   );
 };

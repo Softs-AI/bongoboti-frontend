@@ -1,0 +1,88 @@
+/* Solid burgundy, with "more" as a small gold seal. */
+.picker {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 5px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #861639, #5f0e27);
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: #f9e7c4;
+  transition:
+    background-color 0.3s ease,
+    opacity 0.3s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The finger gets a little more than the eye sees. */
+.step::after {
+  content: "";
+  position: absolute;
+  inset: -5px -3px;
+}
+
+.more {
+  color: #5f0e27;
+  background: linear-gradient(145deg, #fff0cd, #e6bf76);
+}
+
+.step[data-spent] {
+  opacity: 0.45;
+}
+
+.window {
+  overflow: hidden;
+  min-width: 36px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.number {
+  display: block;
+}
+
+.step:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .step:not(.more, [data-spent]):hover {
+    background-color: rgba(243, 217, 164, 0.2);
+  }
+
+  .more:not([data-spent]):hover {
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .number {
+    animation: rise 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(60%);
+  }
+}
+
+.step:active,
+.more:not([data-spent]):active {
+  transform: scale(0.92);
+}

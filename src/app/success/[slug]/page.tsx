@@ -27,6 +27,8 @@ const SuccessPage = async ({ params }: Props) => {
 
   const accessToken = (await cookies()).get("GMK")?.value;
   const data: OrdersDetailsResponse = await getData(slug);
+  // An unknown order number comes back as 200 with an empty result.
+  if (!data?.result) notFound();
   return (
     <ShopLayout>
       {/* Keyed by order, so each new order is celebrated once. */}

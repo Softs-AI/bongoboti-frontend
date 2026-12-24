@@ -6,6 +6,17 @@ import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { useContext } from "react";
 import {
+  PiArrowUUpLeftLight,
+  PiChatCircleLight,
+  PiGiftLight,
+  PiHeartLight,
+  PiPackageLight,
+  PiScalesLight,
+  PiStorefrontLight,
+  PiTagLight,
+  PiTruckLight,
+} from "react-icons/pi";
+import {
   MENU_GRID,
   MenuFolds,
   MenuHeading,
@@ -60,7 +71,9 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
           </div>
           <MenuList
             start={2}
-            items={[{ label: "Combo deals", href: "/combo" }]}
+            items={[
+              { label: "Combo deals", href: "/combo", icon: <PiTagLight /> },
+            ]}
             onNavigate={onNavigate}
           />
         </div>
@@ -70,15 +83,32 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
         <MenuList
           start={2}
           items={[
-            { label: "Track order", href: "/track" },
+            {
+              label: "Track order",
+              note: "See where it is",
+              href: "/track",
+              icon: <PiPackageLight />,
+            },
             {
               label: compareList.length
                 ? `Compare (${compareList.length})`
                 : "Compare",
+              note: "Side by side",
               href: ROUTES.COMPARE(compareList),
+              icon: <PiScalesLight />,
             },
-            { label: "Wishlist", href: ROUTES.WISHLIST },
-            { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
+            {
+              label: "Wishlist",
+              note: "Your favourites",
+              href: ROUTES.WISHLIST,
+              icon: <PiHeartLight />,
+            },
+            {
+              label: "Refer & Earn",
+              note: "Earn points",
+              href: ROUTES.REFER_AND_EARN,
+              icon: <PiGiftLight />,
+            },
           ]}
           onNavigate={onNavigate}
         />
@@ -91,13 +121,30 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
         <MenuList
           start={3}
           items={[
-            { label: "Questions & answers", href: ROUTES.FAQ },
             {
-              label: "Shipping & delivery",
-              href: ROUTES.SHIPPING_AND_DELIVERY,
+              label: "Questions",
+              note: "Quick answers",
+              href: ROUTES.FAQ,
+              icon: <PiChatCircleLight />,
             },
-            { label: "Return & refund", href: ROUTES.RETURN_AND_REFUND },
-            { label: "About us", href: ROUTES.ABOUT_US },
+            {
+              label: "Delivery",
+              note: "Time and charges",
+              href: ROUTES.SHIPPING_AND_DELIVERY,
+              icon: <PiTruckLight />,
+            },
+            {
+              label: "Returns",
+              note: "And refunds",
+              href: ROUTES.RETURN_AND_REFUND,
+              icon: <PiArrowUUpLeftLight />,
+            },
+            {
+              label: "About us",
+              note: "Who we are",
+              href: ROUTES.ABOUT_US,
+              icon: <PiStorefrontLight />,
+            },
           ]}
           onNavigate={onNavigate}
         />
@@ -106,7 +153,7 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="Need help choosing?"
         text="Ask us about a saree, a colour or your order."
-        photo={categories?.filter((c) => c.imageUrl)[1]?.imageUrl}
+        photo={categories?.filter((c) => c.imageUrl).at(-1)?.imageUrl}
         main={{ label: "Contact us", href: ROUTES.CONTACT_US }}
         other={{ label: "Track your order", href: "/track" }}
         onNavigate={onNavigate}

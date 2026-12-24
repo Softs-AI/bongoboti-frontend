@@ -23,7 +23,7 @@ export const ROUTES = {
   CART: "/cart",
   CHECKOUT: "/checkout",
   WISHLIST: "/wishlist",
-  TRACK_ORDER: "/track-order",
+  TRACK_ORDER: "/track",
   COMPARE: (slugs: string[] = []) =>
     slugs.length ? `/compare?products=${slugs.join(",")}` : "/compare",
   SUCCESS: (id: string) => `/success/${id}`,

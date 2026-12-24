@@ -169,6 +169,11 @@
     transform: translateX(-100%);
     animation: glint 6s ease-in-out 2s infinite;
   }
+
+  /* See markOnScreen. */
+  .section:not([data-on-screen]) .thread::after {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes glint {

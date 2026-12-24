@@ -28,7 +28,8 @@ const TrackOrderPage = async ({
 }) => {
   const { orderId, phone } = await searchParams;
   const data: OrdersDetailsResponse | null =
-    orderId?.length || phone?.length
+    // The API shows an order only to someone who knows both numbers.
+    orderId?.length && phone?.length
       ? await getOrderDetails({ orderId, phone })
       : null;
 
@@ -47,12 +48,7 @@ const TrackOrderPage = async ({
 export default TrackOrderPage;
 
 async function getOrderDetails({ orderId, phone }: SearchParams) {
-  const queryParams = new URLSearchParams();
-
-  if (orderId) queryParams.append("orderId", orderId);
-  if (phone) queryParams.append("phone", phone);
-
-  const filter = queryParams.toString();
+  const filter = new URLSearchParams({ orderId, phone }).toString();
   const res = await fetch(`${BASE_URL}/orders/track?${filter}`, {
     // cache: "no-cache",
     next: { revalidate: 0 },

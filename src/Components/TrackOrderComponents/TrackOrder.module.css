@@ -1,0 +1,232 @@
+/* One bar for both fields; on a phone they stack into a card. */
+.search {
+  display: grid;
+  padding: 8px;
+  border: 1px solid #e2c58c;
+  border-radius: 22px;
+  background: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.search:focus-within {
+  border-color: #8a1538;
+}
+
+.search label {
+  display: block;
+  padding: 8px 14px 6px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #6d5a60;
+}
+
+.search label + label {
+  border-top: 1px solid #ecd9b4;
+}
+
+/* 16px text is deliberate: anything smaller makes iOS Safari zoom on focus. */
+.search input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  font-size: 16px;
+  font-weight: 500;
+  color: #2b1016;
+  background: transparent;
+}
+
+.search input::placeholder {
+  font-weight: 400;
+  color: #85707a;
+}
+
+.search button {
+  margin-top: 6px;
+}
+
+@media (min-width: 640px) {
+  .search {
+    grid-template-columns: 1fr 1fr auto;
+    align-items: center;
+    padding: 6px 7px 6px 12px;
+    border-radius: 999px;
+  }
+
+  .search label {
+    padding: 2px 16px;
+  }
+
+  .search label + label {
+    border-top: 0;
+    border-left: 1px solid #e2c58c;
+  }
+
+  .search button {
+    margin: 0;
+  }
+}
+
+/* The journey: a gold thread from the order to the door. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #dcb3bf;
+}
+
+.steps li[data-done] {
+  font-weight: 500;
+  color: #fff;
+}
+
+.steps li[data-stopped] {
+  color: #ffc9c4;
+}
+
+.dot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(243, 217, 164, 0.5);
+  border-radius: 999px;
+  color: transparent;
+  background: #5a0d25;
+}
+
+li[data-done] .dot {
+  border-color: transparent;
+  color: #5f0e27;
+  background: linear-gradient(145deg, #fff0cd, #dcb266);
+}
+
+li[data-now] .dot {
+  box-shadow:
+    0 0 0 4px #5a0d25,
+    0 0 0 5px #f3d9a4;
+}
+
+li[data-stopped] .dot {
+  color: #7a1232;
+  background: #ffd9d5;
+}
+
+/* The thread to the next step, and the part of it already travelled. */
+.steps li:not(:last-child)::before,
+.steps li[data-passed]::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 32px;
+  right: 0;
+  height: 2px;
+  background: rgba(243, 217, 164, 0.28);
+}
+
+.steps li[data-passed]::after {
+  background: linear-gradient(90deg, #dcb266, #f3d9a4);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .steps li[data-passed]::after {
+    animation: travel 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: calc(0.3s + var(--step) * 0.45s);
+  }
+}
+
+@keyframes travel {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (min-width: 768px) {
+  .steps li {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .dot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .steps li:not(:last-child)::before,
+  .steps li[data-passed]::after {
+    top: 18px;
+    left: 38px;
+  }
+}
+
+/* What happened so far, newest first. */
+.updates {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.updates li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 26px 34px;
+  list-style: none;
+}
+
+.updates li:last-child {
+  padding-bottom: 0;
+}
+
+.updates li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 5px;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid #d3a853;
+  border-radius: 999px;
+  background: #fff8f9;
+}
+
+.updates li:first-child::before {
+  border-color: #7a1232;
+  background: #7a1232;
+  box-shadow: 0 0 0 4px rgba(138, 21, 56, 0.13);
+}
+
+.updates li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  bottom: -5px;
+  left: 6.5px;
+  width: 1px;
+  background: #dfbd7c;
+}
+
+/* On a phone the order's state comes first; its sarees are listed just below. */
+@media (max-width: 1023px) {
+  .wideOnly {
+    display: none;
+  }
+}

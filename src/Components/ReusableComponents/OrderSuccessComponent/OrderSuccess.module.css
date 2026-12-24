@@ -1,0 +1,313 @@
+/* The thank-you card: burgundy in its gold frame, like the order summary, with
+   the ordered sarees standing at its right edge. */
+.hero {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+}
+
+.text {
+  padding: 34px 28px 32px;
+}
+
+.photos {
+  display: flex;
+  gap: 3px;
+  height: 220px;
+  margin: 9px 9px 0;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: #d9b26a;
+}
+
+.photo {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #6b1030;
+}
+
+.photo img {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo:hover img {
+    transform: scale(1.04);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) 40%;
+  }
+
+  .text {
+    padding: 44px 40px 42px 44px;
+  }
+
+  .photos {
+    order: 1;
+    height: auto;
+    margin: 9px 9px 9px 0;
+    border-radius: 0 14px 14px 0;
+  }
+}
+
+/* The gold seal, stamped once, then its tick is drawn. */
+.stamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  color: #6b1030;
+  background: linear-gradient(145deg, #fff0cd, #dcb266);
+  box-shadow:
+    0 0 0 5px rgba(243, 217, 164, 0.12),
+    0 0 0 6px rgba(243, 217, 164, 0.5);
+}
+
+.stamp path {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stamp {
+    animation: stamp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .stamp path {
+    animation: draw 0.6s 0.45s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Order number, date and amount, parted by gold threads. */
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 0;
+  margin: 28px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid rgba(217, 178, 106, 0.5);
+}
+
+.facts dt {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: #eccdd4;
+}
+
+.facts dd {
+  margin: 3px 0 0;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 26px;
+  font-variant-numeric: tabular-nums;
+  color: #f9e7c4;
+}
+
+.facts > div + div {
+  padding-left: 22px;
+  border-left: 1px solid rgba(217, 178, 106, 0.4);
+}
+
+.facts > div:nth-child(3) {
+  grid-column: 1 / -1;
+  padding-left: 0;
+  border-left: 0;
+}
+
+@media (min-width: 640px) {
+  .facts dd {
+    font-size: 18px;
+  }
+
+  .facts {
+    grid-template-columns: auto auto 1fr;
+    gap: 0 26px;
+  }
+
+  .facts > div + div,
+  .facts > div:nth-child(3) {
+    grid-column: auto;
+    padding-left: 26px;
+    border-left: 1px solid rgba(217, 178, 106, 0.4);
+  }
+}
+
+/* How to pay: one choice, burgundy when chosen. */
+.method {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #dcc3ca;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #3a0b1a;
+  background-color: #fff;
+  transition:
+    color 0.3s ease,
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+/* The app's own colour, to know it by. */
+.method i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.method[aria-pressed="true"] {
+  border-color: #d9b26a;
+  color: #fff;
+  background-color: #7a1232;
+}
+
+.account {
+  overflow: hidden;
+  border: 1px solid #e2c58c;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.warning {
+  margin: 0;
+  padding: 11px 18px;
+  font-size: 15px;
+  line-height: 23px;
+  color: #5f0e27;
+  background: #f9e8ec;
+}
+
+.amount {
+  display: flex;
+  flex: 1 1 190px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #dcc3ca;
+  border-radius: 12px;
+  font-size: 15px;
+  color: #4a3d41;
+  background-color: #fff;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.amount[aria-pressed="true"] {
+  border-color: #8a1538;
+  background-color: #f9e8ec;
+}
+
+@media (hover: hover) {
+  .method:not([aria-pressed="true"]):hover,
+  .amount:not(:disabled):not([aria-pressed="true"]):hover {
+    border-color: #d3a853;
+  }
+}
+
+.steps summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #7a1232;
+  cursor: pointer;
+  list-style: none;
+}
+
+.steps summary::-webkit-details-marker {
+  display: none;
+}
+
+.steps summary svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.steps[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.method:focus-visible,
+.amount:focus-visible,
+.steps summary:focus-visible {
+  outline: 2px solid #8a1538;
+  outline-offset: 3px;
+}
+
+/* Petals in the brand's colours, once, over the thank-you card. */
+.petals {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petals span {
+  position: absolute;
+  top: 0;
+  border-radius: 100% 0 100% 0;
+  animation: petal both cubic-bezier(0.3, 0.2, 0.6, 1);
+}
+
+@keyframes petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, -20px) rotate(0);
+  }
+  12%,
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(46px, 620px) rotate(320deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petals {
+    display: none;
+  }
+}
+
+/* The same small button, as tall as the main one it stands beside. */
+.whatsapp {
+  min-height: 54px;
+  padding: 0 24px 0 10px;
+}
+
+.whatsapp::before {
+  left: 10px;
+}

@@ -1,9 +1,7 @@
 "use client";
 import { playOrderErrorSound } from "@/Components/utils/orderErrorSound";
 import { useOfferTotals } from "@/hooks/useActiveOffers";
-import CheckoutOrOrderedProducts from "@/Components/ReusableComponents/CheckoutOrOrderedProducts/CheckoutOrOrderedProducts";
-import CartSummery from "@/Components/ReusableComponents/CheckoutPageComponents/CartSummery";
-import DeliveryDetailsForm from "@/Components/ReusableComponents/CheckoutPageComponents/DeliveryDetailsForm";
+import CheckoutView from "@/Components/ReusableComponents/CheckoutPageComponents/CheckoutView";
 import { divisionsWithDistrict } from "@/Components/utils/divisionData";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
@@ -25,6 +23,7 @@ import {
 } from "@/Components/utils/bongobotikaOrigin";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAutoDeliveryZone } from "@/hooks/useAutoDeliveryZone";
+import { deliveryChargeOf } from "@/utils/deliveryCharges";
 import { useFormik } from "formik";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
@@ -41,6 +40,9 @@ const NoUserCheckoutOverview = () => {
     handleClearLocalCart,
     handleClearLocalCheckout,
   }: ContextDataType = useContext(LocalDataContext);
+  // The order is kept in the browser, so it is only known after the first paint.
+  const [isRead, setIsRead] = useState(false);
+  useEffect(() => setIsRead(true), []);
   const [districts, setDistricts] = useState<string[]>([]);
   const [deliveryCharge, setDeliveryCharge] = useState<number>(150);
   const [totalQuantity, setTotalQuantity] = useState<number>(0);
@@ -59,11 +61,13 @@ const NoUserCheckoutOverview = () => {
     useState<boolean>(false);
 
   const validationSchema = Yup.object().shape({
-    name: Yup.string().required("Name is required"),
-    email: Yup.string().email("Invalid email"),
-    phone: Yup.string().required("Phone number is required").min(11).max(11),
+    name: Yup.string().required("Enter your name"),
+    email: Yup.string().email("Check this email address"),
+    phone: Yup.string()
+      .required("Enter your phone number")
+      .length(11, "Enter all 11 digits, like 01712345678"),
     zipCode: Yup.string(),
-    deliveryAddress: Yup.string().required("Address is required"),
+    deliveryAddress: Yup.string().required("Enter your delivery address"),
   });
 
   const formik = useFormik({
@@ -342,11 +346,7 @@ const NoUserCheckoutOverview = () => {
   }, [formik?.values.division]);
 
   useEffect(() => {
-    if (delivery === "inside dhaka") {
-      setDeliveryCharge(80);
-    } else {
-      setDeliveryCharge(150);
-    }
+    setDeliveryCharge(deliveryChargeOf(delivery));
   }, [delivery]);
 
   useEffect(() => {
@@ -365,49 +365,28 @@ const NoUserCheckoutOverview = () => {
   }, [localCheckoutItems]);
 
   return (
-    <div className="mt-2 pb-28 md:pb-0">
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        {/* Left Part: User Details */}
-        <DeliveryDetailsForm
-          delivery={delivery}
-          setDelivery={chooseDelivery}
-          paymentMethod={paymentMethod}
-          setPaymentMethod={setPaymentMethod}
-          deliveryCharge={offerTotals.deliveryCharge}
-          formik={formik}
-          isOrderCreating={isCreatingOrder}
-          totalProductPrice={totalProductPrice}
-          totalDiscount={totalDiscount}
-          couponDetails={couponData}
-          couponDiscount={couponDiscount}
-          offerDiscount={offerTotals.offerDiscount}
-          walletDiscount={wallet.walletDiscount}
-        />
-
-        {/* Right Part: Order Details and Payment */}
-        {/*  */}
-        <CartSummery
-          totalQuantity={totalQuantity}
-          totalProductPrice={totalProductPrice}
-          totalDiscount={totalDiscount}
-          deliveryCharge={offerTotals.deliveryCharge}
-          formik={formik}
-          isOrderCreating={isCreatingOrder}
-          couponCode={couponCode}
-          setCouponCode={setCouponCode}
-          setIsApiEnabled={setIsApiEnabled}
-          refetch={refetch}
-          couponDetails={couponData}
-          couponDiscount={couponDiscount}
-          couponValidationError={couponValidationError}
-          offerTotals={offerTotals}
-          wallet={wallet}
-        />
-      </div>
-      <div>
-        <CheckoutOrOrderedProducts products={localCheckoutItems} />
-      </div>
-    </div>
+    <CheckoutView
+      products={localCheckoutItems}
+      isWaiting={!isRead || orderPlacedSuccessfully}
+      delivery={delivery}
+      setDelivery={chooseDelivery}
+      formik={formik}
+      isOrderCreating={isCreatingOrder}
+      totalQuantity={totalQuantity}
+      totalProductPrice={totalProductPrice}
+      totalDiscount={totalDiscount}
+      couponCode={couponCode}
+      setCouponCode={setCouponCode}
+      onApplyCoupon={() => {
+        setIsApiEnabled(true);
+        refetch();
+      }}
+      couponDetails={couponData}
+      couponDiscount={couponDiscount}
+      couponValidationError={couponValidationError}
+      offerTotals={offerTotals}
+      wallet={wallet}
+    />
   );
 };
 

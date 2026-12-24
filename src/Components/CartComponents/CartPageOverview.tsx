@@ -1,5 +1,4 @@
 "use client";
-import { useOfferTotals } from "@/hooks/useActiveOffers";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { SingleCartItem } from "@/Types/cartPageTypes";
@@ -11,13 +10,8 @@ import { invalidateUserData } from "@/services/invalidateUserData";
 import { useRouter } from "next/navigation";
 import { useContext, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { FiTrash2 } from "react-icons/fi";
-import { NoCartItemFound } from "../ReusableComponents/NoResultFound/NoResultFound";
-import SpinnerLoader from "../ReusableComponents/SpinnerLoader/SpinnerLoader";
-import TitleViewer from "../ReusableComponents/TitleViewer/TitleViewer";
 import { deleteModal, notLoggedInModal } from "../utils/commonModal";
-import CartSummary from "./CartSummary";
-import { SingleItemOfCartCard } from "./SingleItemOfCart";
+import CartView, { CartLoading } from "./CartView";
 
 interface Props {
   accessToken: string;
@@ -31,20 +25,13 @@ const CartPageOverview = ({ accessToken }: Props) => {
     SingleCartItem[]
   >([]);
 
-  const [totalQuantity, setTotalQuantity] = useState<number>(0);
-  const [totalProductPrice, setTotalProductPrice] = useState<number>(0);
-  const [totalDiscount, setTotalDiscount] = useState<number>(0);
   const [updatedCartItems, setUpdatedCartItems] = useState<SingleCartItem[]>();
   const [changedCount, setChangedCount] = useState<number>(0);
   const [updateTotalCount, setUpdateTotalCount] = useState<number>(0);
   const [isInitialLoad, setIsInitialLoad] = useState<boolean>(true);
 
-  const {
-    isCartLoading,
-    cartItems,
-    userHeaderDetails,
-    shopSettings,
-  }: ContextDataType = useContext(LocalDataContext);
+  const { isCartLoading, cartItems, userHeaderDetails }: ContextDataType =
+    useContext(LocalDataContext);
 
   const handleSelectOrUnselectAll = (type: string) => {
     if (type === "select") {
@@ -182,18 +169,20 @@ const CartPageOverview = ({ accessToken }: Props) => {
 
   const handleDeleteAllFromCart = () => {
     if (accessToken) {
-      deleteModal("Cart", () =>
-        toast.promise(
-          removeAllFromCartMutateAsync(),
-          {
-            success: "Cart cleared Successful",
-            error: "Error removing cart",
-            loading: "Clearing cart",
-          },
-          {
-            id: "remove-all-from-checkout",
-          },
-        ),
+      deleteModal(
+        "Cart",
+        () =>
+          toast.promise(
+            removeAllFromCartMutateAsync(),
+            {
+              success: "Cart cleared Successful",
+              error: "Error removing cart",
+              loading: "Clearing cart",
+            },
+            {
+              id: "remove-all-from-checkout",
+            },
+          ),
         true,
       );
     } else {
@@ -202,7 +191,8 @@ const CartPageOverview = ({ accessToken }: Props) => {
   };
 
   useEffect(() => {
-    if (cartItems?.length) {
+    // An empty list counts too, or the last saree removed would stay on screen.
+    if (cartItems) {
       setUpdatedCartItems(cartItems);
     }
   }, [cartItems]);
@@ -223,19 +213,14 @@ const CartPageOverview = ({ accessToken }: Props) => {
   }, [updatedCartItems, changedCount]);
 
   useEffect(() => {
-    let quantity = 0;
     let price = 0;
     let discount = 0;
     selectedForCheckout?.map((singleItem: SingleCartItem) => {
-      ((quantity += singleItem.quantity),
-        (price += singleItem.price * singleItem.quantity));
+      price += singleItem.price * singleItem.quantity;
       discount +=
         (singleItem.price - singleItem.discountPrice) * singleItem.quantity;
     });
 
-    setTotalQuantity(quantity);
-    setTotalProductPrice(price);
-    setTotalDiscount(discount);
     if (selectedForCheckout?.length) {
       const data = {
         event: "view_cart",
@@ -269,93 +254,43 @@ const CartPageOverview = ({ accessToken }: Props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedForCheckout, updateTotalCount]);
 
-  const allSelected =
-    !!updatedCartItems?.length &&
-    selectedForCheckout?.length === updatedCartItems?.length;
+  if (isCartLoading) return <CartLoading />;
 
-  // Delivery zone isn't chosen yet, so only the discounts and thresholds matter.
-  const offerTotals = useOfferTotals(selectedForCheckout ?? [], 0);
-
-  if (isCartLoading) {
-    return (
-      <div className="mt-2">
-        <TitleViewer titleTwo="Cart" titleOne="" seeAllButton={false} />
-        <SpinnerLoader />
-      </div>
-    );
-  }
+  const items = updatedCartItems ?? cartItems ?? [];
 
   return (
-    <div className="mt-2">
-      <TitleViewer titleTwo="Cart" titleOne="" seeAllButton={false} />
-      {updatedCartItems?.length ? (
-        <div className="grid grid-cols-1 gap-5 pb-28 lg:grid-cols-3 lg:pb-0">
-          {/* Items column */}
-          <div className="lg:col-span-2">
-            <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
-              <div className="flex items-center justify-between gap-3 border-b border-gray-100 pb-4">
-                <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-800">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 cursor-pointer accent-[#8a1538]"
-                    checked={allSelected}
-                    onChange={() =>
-                      handleSelectOrUnselectAll(
-                        allSelected ? "unselect" : "select",
-                      )
-                    }
-                  />
-                  {allSelected ? "Unselect All" : "Select All"}
-                  <span className="text-gray-400">
-                    ({selectedForCheckout?.length}/{updatedCartItems.length})
-                  </span>
-                </label>
-                <button
-                  className="flex items-center gap-1.5 text-sm font-medium text-red-500 transition-colors hover:text-red-600"
-                  onClick={() => handleDeleteAllFromCart()}
-                  type="button"
-                >
-                  <FiTrash2 /> Clear cart
-                </button>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                {updatedCartItems?.map(
-                  (product: SingleCartItem, index: number) => (
-                    <SingleItemOfCartCard
-                      key={product._id}
-                      product={product}
-                      selectedForCheckout={selectedForCheckout}
-                      handleSelectOrUnselectSingle={
-                        handleSelectOrUnselectSingle
-                      }
-                      handleUpdateQuantity={handleUpdateQuantity}
-                      handleDeleteFromCart={handleDeleteFromCart}
-                      isLastItem={updatedCartItems?.length === index + 1}
-                    />
-                  ),
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Summary column */}
-          <div className="lg:col-span-1">
-            <CartSummary
-              totalQuantity={totalQuantity}
-              totalProductPrice={totalProductPrice}
-              totalDiscount={totalDiscount}
-              selectedCount={selectedForCheckout.length}
-              shopSettings={shopSettings}
-              onCheckout={handleCheckout}
-              offerTotals={offerTotals}
-            />
-          </div>
-        </div>
-      ) : (
-        <NoCartItemFound />
-      )}
-    </div>
+    <CartView
+      lines={items.map((item) => ({
+        key: item.productId,
+        name: item.name,
+        variantLabel: item.variantLabel,
+        image: item.image,
+        price: item.price,
+        discountPrice: item.discountPrice,
+        quantity: item.quantity,
+        isPreOrder: item.isPreOrder,
+        selected: selectedForCheckout.some(
+          (single) => single.productId === item.productId,
+        ),
+      }))}
+      onToggle={(key) => {
+        const item = items.find((single) => single.productId === key);
+        if (item) handleSelectOrUnselectSingle(item);
+      }}
+      onToggleAll={(select) =>
+        handleSelectOrUnselectAll(select ? "select" : "unselect")
+      }
+      onQuantity={(key, quantity) => {
+        const item = items.find((single) => single.productId === key);
+        if (item) handleUpdateQuantity(item, quantity);
+      }}
+      onRemove={(key) => {
+        const item = items.find((single) => single.productId === key);
+        if (item) handleDeleteFromCart(item._id);
+      }}
+      onClear={handleDeleteAllFromCart}
+      onCheckout={handleCheckout}
+    />
   );
 };
 

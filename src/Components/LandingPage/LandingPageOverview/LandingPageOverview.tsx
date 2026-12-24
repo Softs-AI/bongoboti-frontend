@@ -140,7 +140,6 @@ const LandingPageOverview = ({
         film="saree-models-*-v3"
         alt="A smiling woman in a lavender embroidered outfit and gold jewellery"
         title="Wear your elegance"
-        link={{ href: ROUTES.PRODUCTS.HOME, label: "Shop sarees" }}
         frameClass="h-[100svh] min-h-[440px]"
         filmClass="sm:object-[50%_20%]"
       />
@@ -149,7 +148,6 @@ const LandingPageOverview = ({
         film="saree-hero-*-v1"
         alt="A bride in a white and red saree with gold jewellery"
         title="Every weave, up close"
-        link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
         frameClass="aspect-[6/7] sm:aspect-video lg:aspect-[8/3]"
         filmClass="sm:object-[72%_50%]"
       />

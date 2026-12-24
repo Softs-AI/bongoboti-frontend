@@ -8,7 +8,7 @@ interface Props {
 }
 const OrderDetailsOverview = ({ orderDetails }: Props) => {
   return (
-    <div>
+    <div className="grid grid-cols-1 gap-5">
       <SuccessOrderDetailsViewer orderDetails={orderDetails} />
       <Tracking orderDetails={orderDetails!} />
     </div>

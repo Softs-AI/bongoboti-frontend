@@ -9,14 +9,28 @@ import { type CSSProperties, type ReactNode } from "react";
 /** How many values the menus show as photos. */
 const FOLDS = 3;
 
-/** A category whose name or address mentions the value lends it a photo. */
+/** "Katan Saree" reads as "Katan" where everything is a saree. */
+export const shortName = (name: string) =>
+  name.trim().replace(/\s+sarees?$/i, "");
+
+/**
+ * The category of the same name lends a value its photo; failing that, one
+ * that mentions it ("Silk" must not take the photo of "Half Silk").
+ */
 export const categoryPhoto = (
   categories: SingleCategory[] | undefined,
   name: string,
-) =>
-  categories?.find((c) =>
-    `${c.name} ${c.slug}`.toLowerCase().includes(name.toLowerCase()),
+) => {
+  const wanted = name.trim().toLowerCase();
+  return (
+    categories?.find(
+      (c) => c.imageUrl && shortName(c.name).toLowerCase() === wanted,
+    ) ??
+    categories?.find((c) =>
+      `${c.name} ${c.slug}`.toLowerCase().includes(wanted),
+    )
   )?.imageUrl;
+};
 
 /** An attribute's most used values as folds for `MenuFolds`. */
 export const valueFolds = (
@@ -39,11 +53,12 @@ export const valueFolds = (
 /** Place in the order the menu's parts rise into view. */
 export const rise = (order: number) => ({ "--rise": order }) as CSSProperties;
 
+/** A title with a gold thread running out to the end of its column. */
 export const MenuHeading = ({ children }: { children: ReactNode }) => (
   <p
-    className={`${displayFont.className} m-0 text-[21px] font-semibold leading-7 text-[#5f0e27]`}
+    className={`${displayFont.className} menu-heading m-0 flex items-center gap-4 text-[21px] font-semibold leading-7 text-[#5f0e27]`}
   >
-    {children}
+    <span>{children}</span>
   </p>
 );
 
@@ -65,27 +80,75 @@ export const LongArrow = ({ className = "" }: { className?: string }) => (
   </svg>
 );
 
-/** Plain list of links; a gold thread draws out before the one pointed at. */
+export interface MenuItem {
+  label: string;
+  href: string;
+  note?: string;
+  photo?: string;
+  icon?: ReactNode;
+}
+
+/**
+ * A list of links. Items with a photo or an icon are rows with a picture; the
+ * rest are plain lines, where a gold thread draws out before the word.
+ */
 export const MenuList = ({
   items,
   start = 0,
+  className = "",
   onNavigate,
 }: {
-  items: { label: string; href: string }[];
+  items: MenuItem[];
   /** Where its first line comes in the menu's order of rising. */
   start?: number;
+  className?: string;
   onNavigate?: () => void;
 }) => (
-  <ul className="m-0 mt-3 list-none p-0">
+  <ul className={`m-0 mt-3 list-none p-0 ${className}`}>
     {items.map((item, index) => (
       <li key={item.href} className="menu-rise m-0" style={rise(start + index)}>
-        <Link
-          href={item.href}
-          onClick={onNavigate}
-          className="menu-thread block py-[5px] text-[15px] leading-6 text-[#4a3d41]"
-        >
-          <span>{item.label}</span>
-        </Link>
+        {item.photo || item.icon ? (
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            className="menu-row menu-arrow-host"
+          >
+            <span className="menu-row__picture">
+              {item.photo ? (
+                <Image
+                  src={item.photo}
+                  alt=""
+                  fill
+                  sizes="56px"
+                  className="object-cover object-[50%_12%]"
+                />
+              ) : (
+                item.icon
+              )}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span
+                className={`${displayFont.className} block text-[17px] font-medium leading-6`}
+              >
+                {item.label}
+              </span>
+              {item.note ? (
+                <span className="hidden text-[13.5px] leading-5 text-[#6d5a60] xl:block">
+                  {item.note}
+                </span>
+              ) : null}
+            </span>
+            <LongArrow className="menu-row__arrow" />
+          </Link>
+        ) : (
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            className={`${displayFont.className} menu-thread block py-[6px] text-[16.5px] font-medium leading-6 text-[#3a0b1a]`}
+          >
+            <span>{item.label}</span>
+          </Link>
+        )}
       </li>
     ))}
   </ul>
@@ -99,13 +162,13 @@ export const MenuFolds = ({
   onNavigate,
 }: {
   title: string;
-  items: { label: string; href: string; note?: string; photo?: string }[];
+  items: MenuItem[];
   sizes?: string;
   onNavigate?: () => void;
 }) => (
   <section className="menu-rise flex flex-col" style={rise(0)}>
     <MenuHeading>{title}</MenuHeading>
-    <div className="weave-folds mt-4 min-h-[336px] flex-1">
+    <div className="weave-folds mt-4 min-h-[348px] flex-1">
       {items.map((item) => (
         <Link
           key={item.href}
@@ -124,7 +187,7 @@ export const MenuFolds = ({
           ) : null}
           <span className="weave-fold__text">
             <span
-              className={`${displayFont.className} block text-[17px] font-semibold leading-tight xl:text-xl`}
+              className={`${displayFont.className} block text-[15px] font-medium leading-tight xl:text-[17.5px] min-[1440px]:text-xl 2xl:text-[23px]`}
             >
               {item.label}
             </span>
@@ -139,8 +202,8 @@ export const MenuFolds = ({
 );
 
 /**
- * The panel every menu ends with: a woman in a saree, fading into burgundy
- * under the words, with one main link and one quieter.
+ * The card every menu ends with: a woman in a saree inside a thin gold frame,
+ * the words at her feet, with one main link and one quieter.
  */
 export const MenuPromo = ({
   title,
@@ -159,49 +222,47 @@ export const MenuPromo = ({
   onNavigate?: () => void;
 }) => (
   <section
-    className="menu-rise group/promo relative isolate flex min-h-[384px] flex-col justify-end overflow-hidden rounded-2xl bg-[linear-gradient(to_bottom,#5a0d25_64%,#4d0a1f)] p-6 text-white"
+    className="menu-promo menu-rise group/promo relative isolate flex min-h-[392px] flex-col justify-end overflow-hidden rounded-2xl bg-[linear-gradient(#6b1130,#4a0a1e)] p-7 text-white"
     style={rise(4)}
   >
     {photo ? (
       // Only the upper part, so that the words never cover her face.
-      <span className="absolute inset-x-0 top-0 -z-10 block h-[64%] overflow-hidden">
+      <span className="menu-promo__photo">
         <Image
           src={generateProductImage(photo)}
           alt=""
           fill
-          sizes="(min-width: 1024px) 380px, 100vw"
-          className="object-cover object-[50%_10%] transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/promo:scale-[1.04]"
-        />
-        <span
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(to_top,#5a0d25,rgba(90,13,37,0.75)_22%,transparent_50%)]"
+          sizes="(min-width: 1024px) 460px, 100vw"
+          className="object-cover object-[50%_8%] transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/promo:scale-[1.05]"
         />
       </span>
     ) : null}
     <p
-      className={`${displayFont.className} m-0 text-[28px] font-medium leading-[1.15] [text-wrap:balance]`}
+      className={`${displayFont.className} m-0 text-[30px] font-medium leading-[1.12] [text-wrap:balance]`}
     >
       {title}
     </p>
-    <p className="m-0 mt-2 text-[15px] leading-6 text-[#f8ecef]">{text}</p>
-    <Link
-      href={main.href}
-      onClick={onNavigate}
-      className="menu-arrow-host mt-4 inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-[#f3d9a4] text-[15px] font-semibold text-[#5f0e27] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3d9a4]"
-    >
-      {main.label}
-      <LongArrow />
-    </Link>
-    <Link
-      href={other.href}
-      onClick={onNavigate}
-      className="-mb-2 mt-1 inline-flex h-10 items-center justify-center text-[15px] font-medium text-[#f3d9a4] decoration-[#d9b26a] underline-offset-[6px] transition-colors hover:text-white hover:underline"
-    >
-      {other.label}
-    </Link>
+    <p className="m-0 mt-2 text-[15px] leading-6 text-[#fbeef1]">{text}</p>
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <Link
+        href={main.href}
+        onClick={onNavigate}
+        className="menu-arrow-host inline-flex h-11 items-center gap-2.5 rounded-full bg-[linear-gradient(120deg,#fbe9c3,#ecca86)] px-5 text-[15px] font-semibold text-[#5f0e27] transition-[filter] hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3d9a4]"
+      >
+        {main.label}
+        <LongArrow />
+      </Link>
+      <Link
+        href={other.href}
+        onClick={onNavigate}
+        className="inline-flex h-10 items-center text-[15px] font-medium text-[#f3d9a4] underline decoration-[#d9b26a]/60 decoration-1 underline-offset-[6px] transition-colors hover:text-white"
+      >
+        {other.label}
+      </Link>
+    </div>
   </section>
 );
 
 /** Photos, two lists, panel: the columns the menus share. */
 export const MENU_GRID =
-  "grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,1.7fr)_minmax(0,1.7fr)_minmax(0,3fr)] lg:gap-10";
+  "grid gap-8 lg:grid-cols-[minmax(0,4.2fr)_minmax(0,1.9fr)_minmax(0,1.9fr)_minmax(0,3fr)] lg:gap-8 xl:gap-10";
