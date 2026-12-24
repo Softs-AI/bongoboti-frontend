@@ -62,7 +62,7 @@ const BestSellersCarousel = ({ items }: Props) => {
           id="bestsellers-heading"
           className={`${displayFont.className} m-0 text-center text-[clamp(25px,7.6vw,36px)] font-medium leading-[1.15] tracking-[-0.01em] text-[#5f0e27] md:text-[42px] lg:text-[clamp(44px,3.7vw,60px)]`}
         >
-          Bestselling sarees
+          Best Selling sarees
         </h2>
         <span
           aria-hidden
