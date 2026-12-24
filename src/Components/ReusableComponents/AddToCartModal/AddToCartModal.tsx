@@ -222,7 +222,7 @@ const AddToCartModal = ({
           id: activeProduct?.id,
           name: activeProduct?.name,
           brand: activeProduct?.brand,
-          size: activeProduct?.size ?? "20ML",
+          variantLabel: activeProduct?.variantLabel ?? "",
           image: activeProduct?.mainImageUrl,
           discountPrice: activeProduct?.discountPrice,
           price: activeProduct?.price,
@@ -534,7 +534,7 @@ const AddToCartModal = ({
           </h2>
           <p className="mt-1 truncate text-xs text-gray-500">
             {activeProduct.brand}
-            {activeProduct.size ? ` · ${activeProduct.size}` : ""}
+            {activeProduct.variantLabel ? ` · ${activeProduct.variantLabel}` : ""}
           </p>
           <span
             className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${

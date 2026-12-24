@@ -10,6 +10,7 @@ interface Props {
   pageType: string;
   brandName?: string;
   categoryName?: string;
+  fixed?: { attribute: string; value: string };
 }
 
 /** Mobile filter drawer: slides in from the left with the chip filters. */
@@ -19,6 +20,7 @@ const LeftSideFilterSlider = ({
   pageType,
   brandName,
   categoryName,
+  fixed,
 }: Props) => {
   return (
     <Transition.Root show={openFilterSlider} as={Fragment}>
@@ -70,6 +72,7 @@ const LeftSideFilterSlider = ({
                   pageType={pageType}
                   brandName={brandName}
                   categoryName={categoryName}
+                  fixed={fixed}
                 />
               </div>
               <div className="border-t border-gray-100 p-4">

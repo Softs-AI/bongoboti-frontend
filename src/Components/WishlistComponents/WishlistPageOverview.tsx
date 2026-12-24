@@ -153,7 +153,7 @@ const WishlistPageOverview = ({ accessToken }: Props) => {
   );
 };
 
-/** One saved saree: portrait photo, remove button, price and add-to-bag. */
+/** One saved product: portrait photo, remove button, price and add-to-bag. */
 const WishlistCard = ({
   item,
   onAddToCart,
@@ -209,7 +209,7 @@ const WishlistCard = ({
 
       <div className="flex flex-1 flex-col pt-3">
         <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
-          {product?.productCategory || product?.brand || "Saree"}
+          {product?.productCategory || product?.brand || "Product"}
         </p>
         <Link
           href={href}

@@ -8,14 +8,14 @@ import { notFound } from "next/navigation";
 export const metadata: Metadata = {
   title: "Combo Deals | Bongoboti",
   description:
-    "Shop curated saree combo deals at Bongoboti and save more on authentic sarees in Bangladesh.",
+    "Shop curated combo deals at Bongoboti and save more in Bangladesh.",
   alternates: {
     canonical: "https://bongoboti.com/combo",
   },
   openGraph: {
     title: "Combo Deals | Bongoboti",
     description:
-      "Shop curated saree combo deals at Bongoboti and save more on authentic sarees in Bangladesh.",
+      "Shop curated combo deals at Bongoboti and save more in Bangladesh.",
     url: "https://bongoboti.com/combo",
     images: ["https://bongoboti.com/images/offers-banner.jpg"],
     type: "website",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Combo Deals | Bongoboti",
     description:
-      "Shop curated saree combo deals at Bongoboti and save more on authentic sarees in Bangladesh.",
+      "Shop curated combo deals at Bongoboti and save more in Bangladesh.",
     images: ["https://bongoboti.com/images/offers-banner.jpg"],
   },
 };
@@ -34,9 +34,9 @@ interface SearchParams {
   page: string;
 }
 
-const ComboPage = async ({ searchParams }: { searchParams: SearchParams }) => {
+const ComboPage = async ({ searchParams }: { searchParams: Promise<SearchParams> }) => {
   const accessToken = (await cookies()).get("GMK")?.value;
-  const data = await getProductList(searchParams);
+  const data = await getProductList(await searchParams);
 
   const products = data?.result?.products || [];
 

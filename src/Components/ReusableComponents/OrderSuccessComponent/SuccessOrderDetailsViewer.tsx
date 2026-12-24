@@ -147,7 +147,7 @@ const SuccessOrderDetailsViewer = ({
                     </p>
                     <p className="text-xs text-gray-400">
                       Qty: {product.quantity}
-                      {product.size ? ` · ${product.size}` : ""}
+                      {product.variantLabel ? ` · ${product.variantLabel}` : ""}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm font-semibold text-gray-800">

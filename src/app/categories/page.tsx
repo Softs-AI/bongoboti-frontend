@@ -8,25 +8,25 @@ import { getCollectionPageSchema } from "@/utils/seoSchema";
 import CategoriesList from "./CategoriesList";
 
 export const metadata: Metadata = {
-  title: "Saree Categories in Bangladesh | Bongoboti",
+  title: "Categories in Bangladesh | Bongoboti",
   description:
-    "Browse all saree categories on Bongoboti. Find Dhakai Jamdani, Tangail, Benarasi, silk, cotton and katan sarees at the best price in Bangladesh.",
+    "Browse all categories on Bongoboti at the best price in Bangladesh.",
   alternates: {
     canonical: "https://bongoboti.com/categories",
   },
   openGraph: {
-    title: "Saree Categories in Bangladesh | Bongoboti",
+    title: "Categories in Bangladesh | Bongoboti",
     description:
-      "Browse all saree categories on Bongoboti. Find Dhakai Jamdani, Tangail, Benarasi, silk, cotton and katan sarees at the best price in Bangladesh.",
+      "Browse all categories on Bongoboti at the best price in Bangladesh.",
     url: "https://bongoboti.com/categories",
     images: ["https://bongoboti.com/images/og-image.jpg"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Saree Categories in Bangladesh | Bongoboti",
+    title: "Categories in Bangladesh | Bongoboti",
     description:
-      "Browse all saree categories on Bongoboti. Find Dhakai Jamdani, Tangail, Benarasi, silk, cotton and katan sarees at the best price in Bangladesh.",
+      "Browse all categories on Bongoboti at the best price in Bangladesh.",
     images: ["https://bongoboti.com/images/og-image.jpg"],
   },
 };
@@ -36,9 +36,9 @@ const CategoriesPage = async () => {
   const categories = data?.results || [];
 
   const schema = getCollectionPageSchema({
-    title: "Saree Categories in Bangladesh | Bongoboti",
+    title: "Categories in Bangladesh | Bongoboti",
     description:
-      "Browse all saree categories on Bongoboti. Find Dhakai Jamdani, Tangail, Benarasi, silk, cotton and katan sarees at the best price in Bangladesh.",
+      "Browse all categories on Bongoboti at the best price in Bangladesh.",
     url: "https://bongoboti.com/categories",
     items: categories
       .filter((c) => c?.slug && c?.name?.toLowerCase() !== "all")

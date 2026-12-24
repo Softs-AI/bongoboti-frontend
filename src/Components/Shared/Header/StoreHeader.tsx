@@ -3,7 +3,8 @@ import { useCompareList } from "@/Components/Compare/compareList";
 import { NavbarOffer } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
 import { OfferCountdownBar } from "@/Components/ReusableComponents/OfferPrice/OfferCountdown";
 import CategoryMegaMenu from "@/Components/Shared/LowerNavbar/CategoryMegaMenu";
-import SareesMenu from "@/Components/Shared/LowerNavbar/SareesMenu";
+import AttributeMenu from "@/Components/Shared/LowerNavbar/AttributeMenu";
+import { attributesFor } from "@/services/attributeServices";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
@@ -27,21 +28,14 @@ import Sidebar from "./Sidebar";
 import UserMenuDropdown from "./UserMenuDropdown";
 
 type MenuKey =
-  | "sarees"
+  | "attributes"
   | "categories"
-  | "weaves"
   | "offers"
   | "more"
   | "account";
 
 /** Panels that span the full width of the header. */
-const MEGA_MENUS: MenuKey[] = ["sarees", "categories"];
-
-const WEAVES = [
-  { label: "Dhakai Jamdani", slug: "dhakai", note: "Dhaka" },
-  { label: "Tangail Taant", slug: "tangail", note: "Tangail" },
-  { label: "Benarasi Silk", slug: "benarasi", note: "Benaras" },
-];
+const MEGA_MENUS: MenuKey[] = ["attributes", "categories"];
 
 /** Scrolled this far (px), the header turns solid. */
 const SOLID_AFTER = 16;
@@ -70,6 +64,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     userHeaderDetails,
     navbarOffers,
     prefetchTaxonomyFilters,
+    attributes,
   }: ContextDataType = useContext(LocalDataContext);
   const compareList = useCompareList();
 
@@ -78,6 +73,8 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
   const [menu, setMenu] = useState<MenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const hasMenuAttributes =
+    attributesFor(attributes, "showInMenu").length > 0;
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** When the current menu was opened by hover; see `toggleMenu`. */
@@ -131,7 +128,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
 
   const openMenu = (key: MenuKey) => {
     cancelClose();
-    if (key === "sarees") prefetchTaxonomyFilters();
+    if (key === "attributes") prefetchTaxonomyFilters();
     setMenu((current) => {
       if (current !== key) openedAt.current = Date.now();
       return key;
@@ -227,39 +224,18 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 Shop All
               </NavLink>
 
-              <NavTrigger
-                label="Sarees"
-                open={menu === "sarees"}
-                {...triggerProps("sarees")}
-              />
+              {hasMenuAttributes && (
+                <NavTrigger
+                  label="Shop by"
+                  open={menu === "attributes"}
+                  {...triggerProps("attributes")}
+                />
+              )}
               <NavTrigger
                 label="Categories"
                 open={menu === "categories"}
                 {...triggerProps("categories")}
               />
-
-              {/* Weaves and Combo fold into "More" below xl, where they don't fit. */}
-              <div className="relative hidden xl:flex">
-                <NavTrigger
-                  label="Weaves"
-                  open={menu === "weaves"}
-                  active={pathname?.startsWith("/origin")}
-                  {...triggerProps("weaves")}
-                />
-                {menu === "weaves" && (
-                  <Dropdown align="center">
-                    {WEAVES.map((weave) => (
-                      <DropdownLink
-                        key={weave.slug}
-                        href={`/origin/${weave.slug}`}
-                        hint={weave.note}
-                      >
-                        {weave.label}
-                      </DropdownLink>
-                    ))}
-                  </Dropdown>
-                )}
-              </div>
 
               <NavLink
                 href="/combo"
@@ -316,15 +292,6 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 {menu === "more" && (
                   <Dropdown align="right">
                     <div className="xl:hidden">
-                      <DropdownHeading>Weaves</DropdownHeading>
-                      {WEAVES.map((weave) => (
-                        <DropdownLink
-                          key={weave.slug}
-                          href={`/origin/${weave.slug}`}
-                        >
-                          {weave.label}
-                        </DropdownLink>
-                      ))}
                       <DropdownLink href="/combo">Combo deals</DropdownLink>
                       <DropdownDivider />
                     </div>
@@ -435,7 +402,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
             onMouseEnter={cancelClose}
           >
             <div className="max-h-[calc(100vh-120px)] overflow-y-auto px-4 py-8 sm:px-6 lg:px-10 xl:px-16">
-              {menu === "sarees" && <SareesMenu onNavigate={closeAll} />}
+              {menu === "attributes" && <AttributeMenu onNavigate={closeAll} />}
               {menu === "categories" && (
                 <CategoryMegaMenu onNavigate={closeAll} />
               )}
@@ -581,12 +548,6 @@ const DropdownLink = ({
     <span>{children}</span>
     {hint ? <span className="text-xs text-gray-400">{hint}</span> : null}
   </Link>
-);
-
-const DropdownHeading = ({ children }: { children: React.ReactNode }) => (
-  <p className="px-5 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-gray-400">
-    {children}
-  </p>
 );
 
 const DropdownDivider = () => <div className="mx-5 my-2 h-px bg-gray-100" />;

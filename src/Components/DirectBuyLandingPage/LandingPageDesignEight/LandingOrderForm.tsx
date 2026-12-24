@@ -351,7 +351,7 @@ const LandingOrderForm = ({
                           <FiCheck className="absolute right-2 top-2 h-3.5 w-3.5 text-[var(--lp-accent)]" />
                         ) : null}
                         <span className="block text-xs font-bold text-gray-900">
-                          {variant.size || variant.name}
+                          {variant.variantLabel || variant.name}
                         </span>
                         <span className="text-[11px] text-gray-500">
                           {available

@@ -12,7 +12,7 @@ export interface LandingOrderableProduct {
   id: string;
   slug: string;
   name: string;
-  size: string;
+  variantLabel?: string;
   brand: string;
   productCategory: string;
   price: number;

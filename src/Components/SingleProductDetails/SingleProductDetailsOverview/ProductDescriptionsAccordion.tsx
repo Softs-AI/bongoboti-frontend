@@ -3,18 +3,16 @@ import { SingleProductResponse } from "@/Types/productTypes";
 import { ReactNode, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import { productSerif } from "../serifFont";
-import AdditionalInfoTab from "../SingleProductDetailsWidgets/AdditionalInfoTab";
 import ProductReviewsPanel from "../SingleProductDetailsWidgets/ProductReviewsPanel";
 
 interface Props {
   productDetails: SingleProductResponse;
 }
 
-type SectionKey = "description" | "ingredients" | "howToUse" | "faq";
+type SectionKey = "description" | "howToUse" | "faq";
 
 const SECTIONS: { key: SectionKey; kicker: string; title: string }[] = [
   { key: "description", kicker: "About this product", title: "Description" },
-  { key: "ingredients", kicker: "Fabric & weave", title: "Fabric & weave details" },
   { key: "howToUse", kicker: "Look after it", title: "Care instructions" },
   { key: "faq", kicker: "Good to know", title: "Questions & answers" },
 ];
@@ -28,7 +26,7 @@ const RichText = ({ html, empty }: { html?: string; empty: string }) => (
 
 /**
  * The product's details as an accordion (left) beside its reviews (right):
- * description, ingredients, how to use and FAQ, then customer voices.
+ * description, how to use and FAQ, then customer voices.
  */
 const ProductDescriptionsAccordion = ({ productDetails }: Props) => {
   const [open, setOpen] = useState<SectionKey[]>([]);
@@ -50,18 +48,16 @@ const ProductDescriptionsAccordion = ({ productDetails }: Props) => {
     },
   ];
 
-  // Sarees often have no fabric or care text yet: show a section only when it
+  // Products may have no care text yet: show a section only when it
   // has something to say, instead of an empty "No instructions yet." panel.
   const hasText = (html?: string) => Boolean(html?.replace(/<[^>]*>/g, "").trim());
   const visibleSections = SECTIONS.filter(
     (section) =>
-      (section.key !== "ingredients" || hasText(product?.ingredients)) &&
       (section.key !== "howToUse" || hasText(product?.howToUse)),
   );
 
   const content: Record<SectionKey, ReactNode> = {
     description: <RichText html={product?.productDescription} empty="No description yet." />,
-    ingredients: <AdditionalInfoTab productDetails={product} />,
     howToUse: <RichText html={product?.howToUse} empty="No instructions yet." />,
     faq: (
       <div className="divide-y divide-[#eedde1] rounded-2xl border border-[#eedde1]">

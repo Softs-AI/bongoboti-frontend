@@ -37,7 +37,7 @@ const taka = (n: number) => `৳${Math.round(n).toLocaleString("en-US")}`;
 const BUFFER = 10;
 
 /**
- * "Bestselling Sarees": a coverflow carousel. The middle card is the biggest
+ * "Bestselling Products": a coverflow carousel. The middle card is the biggest
  * and the ones beside it shrink and tuck behind it, so the eye lands on the
  * centre card while the rest still read as a row. Arrows, dots, drag and the
  * auto-advance (paused on hover) all move it.
@@ -50,7 +50,7 @@ const BUFFER = 10;
  * in the middle copy; the cards are identical, so the jump can't be seen.
  *
  * Products flagged "Best Seller" in the admin panel come first; the server tops
- * the list up with other sarees when fewer than a full row are flagged, so the
+ * the list up with other products when fewer than a full row are flagged, so the
  * carousel never looks empty (see `getBestSellers` in `app/page.tsx`).
  */
 const BestSellersCarousel = ({ items }: Props) => {
@@ -84,10 +84,10 @@ const BestSellersCarousel = ({ items }: Props) => {
           id="bestsellers-heading"
           className="text-2xl font-bold text-[#200f13] md:text-4xl"
         >
-          Bestselling <span className="text-[#6b1030]">Sarees</span>
+          Bestselling <span className="text-[#6b1030]">Products</span>
         </h2>
         <p className="mt-2 text-sm text-gray-600 md:text-base">
-          Our most loved weaves, chosen by you
+          Our most loved, chosen by you
         </p>
         <div className="mx-auto mt-4 h-0.5 w-12 rounded-full bg-[#8a1538]" />
       </div>
@@ -168,7 +168,7 @@ const BestSellersCarousel = ({ items }: Props) => {
                   </div>
                   <div className="p-4">
                     <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">
-                      {item.productCategory || item.brand || "Saree"}
+                      {item.productCategory || item.brand || "Product"}
                     </p>
                     <p className="mt-1 line-clamp-2 min-h-[2.6rem] text-[15px] font-semibold leading-snug text-[#200f13]">
                       {item.name}

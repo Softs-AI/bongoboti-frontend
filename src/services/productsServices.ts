@@ -13,9 +13,7 @@ interface filters {
   page?: number;
   productCategory?: string;
   productType?: string;
-  occasion?: string;
   brand?: string;
-  fabric?: string;
   isTopSelling?: string;
   isFeatured?: string;
   isCombo?: string;
@@ -25,9 +23,7 @@ interface filters {
 export const getProductListApi = ({
   productCategory,
   productType,
-  occasion,
   brand,
-  fabric,
   isTopSelling,
   isFeatured,
   isCombo,
@@ -42,9 +38,7 @@ export const getProductListApi = ({
   if (page) queryParams.append("page", page.toString());
   if (productCategory) queryParams.append("productCategory", productCategory);
   if (productType) queryParams.append("productType", productType);
-  if (occasion) queryParams.append("occasion", occasion);
   if (brand) queryParams.append("brand", brand);
-  if (fabric) queryParams.append("fabric", fabric);
   if (isTopSelling) queryParams.append("isTopSelling", isTopSelling);
   if (isFeatured) queryParams.append("isFeatured", isFeatured);
   if (isCombo) queryParams.append("isCombo", isCombo);
@@ -64,9 +58,7 @@ export const getProductListApi = ({
         `getProductList`,
         productCategory,
         productType,
-        occasion,
         brand,
-        fabric,
         isTopSelling,
         isFeatured,
         isCombo,

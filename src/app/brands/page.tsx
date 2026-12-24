@@ -6,25 +6,25 @@ import { Metadata } from "next";
 import BrandList from "./BrandList";
 
 export const metadata: Metadata = {
-  title: "Saree Brands & Weavers in Bangladesh | Bongoboti",
+  title: "Brands in Bangladesh | Bongoboti",
   description:
-    "Browse every saree brand and weaver at Bongoboti, with prices and delivery across Bangladesh.",
+    "Browse every brand at Bongoboti, with prices and delivery across Bangladesh.",
   alternates: {
     canonical: "https://bongoboti.com/brands",
   },
   openGraph: {
-    title: "Saree Brands & Weavers in Bangladesh | Bongoboti",
+    title: "Brands in Bangladesh | Bongoboti",
     description:
-      "Browse every saree brand and weaver at Bongoboti, with prices and delivery across Bangladesh.",
+      "Browse every brand at Bongoboti, with prices and delivery across Bangladesh.",
     url: "https://bongoboti.com/brands",
     images: ["https://bongoboti.com/images/og-image.jpg"],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Saree Brands & Weavers in Bangladesh | Bongoboti",
+    title: "Brands in Bangladesh | Bongoboti",
     description:
-      "Browse every saree brand and weaver at Bongoboti, with prices and delivery across Bangladesh.",
+      "Browse every brand at Bongoboti, with prices and delivery across Bangladesh.",
     images: ["https://bongoboti.com/images/og-image.jpg"],
   },
 };
@@ -37,9 +37,9 @@ const Brands = async () => {
   const brands = await getBrandsServer();
 
   const schema = getCollectionPageSchema({
-    title: "Saree Brands & Weavers in Bangladesh | Bongoboti",
+    title: "Brands in Bangladesh | Bongoboti",
     description:
-      "Browse every saree brand and weaver at Bongoboti, with prices and delivery across Bangladesh.",
+      "Browse every brand at Bongoboti, with prices and delivery across Bangladesh.",
     url: "https://bongoboti.com/brands",
     itemType: "Brand",
     items: brands
@@ -58,7 +58,7 @@ const Brands = async () => {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <h1 className="mt-4 text-xl font-semibold text-gray-900 md:text-2xl">
-        Saree Brands &amp; Weavers in Bangladesh
+        Brands in Bangladesh
       </h1>
       <BrandList />
     </ShopLayout>

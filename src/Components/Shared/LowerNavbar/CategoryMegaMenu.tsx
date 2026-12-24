@@ -8,7 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useContext } from "react";
 import { FiArrowRight } from "react-icons/fi";
-import { MenuHeading } from "./SareesMenu";
+import { MenuHeading } from "./AttributeMenu";
 
 /**
  * The navbar's "Categories" panel: one tall photo card per category, in a row

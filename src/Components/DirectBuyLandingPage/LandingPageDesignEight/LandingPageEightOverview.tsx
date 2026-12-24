@@ -90,7 +90,7 @@ const LandingPageEightOverview = ({ productDetails: page }: Props) => {
         id: product.id,
         slug: product.slug,
         name: product.name,
-        size: product.size,
+        variantLabel: product.variantLabel,
         brand: product.brand,
         productCategory: product.productCategory,
         price: product.price,

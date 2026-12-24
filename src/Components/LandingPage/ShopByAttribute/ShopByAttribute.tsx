@@ -3,44 +3,61 @@
 import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
-import { ROUTES } from "@/Routes";
+import {
+  attributesFor,
+  StoreAttribute,
+  valuePath,
+} from "@/services/attributeServices";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext, useMemo, useRef } from "react";
+import { useContext, useRef } from "react";
 import { FiArrowRight, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 
-/**
- * "Shop by Occasion" on the homepage: one picture card per admin-managed
- * occasion (wedding, Eid, Puja, party, daily wear), linking to the products
- * filtered by it.
- *
- * Reads the list the layout already loads for the navbar's Sarees menu, so the
- * section costs no extra request. It is a horizontal snap scroller rather than
- * a grid because the admin can add or remove occasions, and any count fits a
- * row without leaving a ragged last line. An "All ..." entry, if one exists,
- * goes last: it is the least specific way in.
- */
-const ShopByOccasion = () => {
-  const { occasions, isOccasionsLoading }: ContextDataType =
-    useContext(LocalDataContext);
+/** One homepage section per attribute the admin switched "show on home" for. */
+const ShopByAttribute = () => {
+  const { attributes }: ContextDataType = useContext(LocalDataContext);
+  return (
+    <>
+      {attributesFor(attributes, "showOnHome").map((attribute) => (
+        <div key={attribute._id} className="mt-8 md:mt-12">
+          {attribute.values.some((value) => value.imageUrl) ? (
+            <Cards attribute={attribute} />
+          ) : (
+            <Pills attribute={attribute} />
+          )}
+        </div>
+      ))}
+    </>
+  );
+};
+
+/** For values without pictures. */
+const Pills = ({ attribute }: { attribute: StoreAttribute }) => (
+  <section>
+    <TitleViewer titleOne="Shop by" titleTwo={attribute.name} seeAllButton={false} />
+    <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0 md:gap-3">
+      {attribute.values.map((value) => (
+        <li key={value._id} className="m-0">
+          <Link
+            href={valuePath(attribute.slug, value.slug)}
+            className="inline-block rounded-full border border-[#e7cad1] bg-white px-5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-[#8a1538] hover:bg-[#fbeff2] hover:text-[#6b1030] md:px-7 md:py-2.5 md:text-base"
+          >
+            {value.name}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
+
+/** A snap scroller, so any number of values fits one row. */
+const Cards = ({ attribute }: { attribute: StoreAttribute }) => {
   const scroller = useRef<HTMLUListElement>(null);
-
-  const types = useMemo(() => {
-    const list = (occasions ?? []).filter((type) => type?.name?.trim());
-    const isAll = (name: string) => /^all\b/i.test(name.trim());
-    return [
-      ...list.filter((type) => !isAll(type.name)),
-      ...list.filter((type) => isAll(type.name)),
-    ];
-  }, [occasions]);
-
   const scrollBy = (direction: 1 | -1) => {
     const el = scroller.current;
     if (!el) return;
     el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
   };
-
-  if (!isOccasionsLoading && !types.length) return null;
 
   return (
     <section>
@@ -48,49 +65,36 @@ const ShopByOccasion = () => {
         <div className="min-w-0 flex-1">
           <TitleViewer
             titleOne="Shop by"
-            titleTwo="Occasion"
+            titleTwo={attribute.name}
             seeAllButton={false}
           />
         </div>
         <div className="hidden shrink-0 gap-2 pb-8 md:flex">
-          <ArrowButton label="Previous occasions" onClick={() => scrollBy(-1)}>
+          <ArrowButton label="Previous" onClick={() => scrollBy(-1)}>
             <FiChevronLeft />
           </ArrowButton>
-          <ArrowButton label="More occasions" onClick={() => scrollBy(1)}>
+          <ArrowButton label="More" onClick={() => scrollBy(1)}>
             <FiChevronRight />
           </ArrowButton>
         </div>
       </div>
-      <p className="-mt-2 mb-4 text-sm text-gray-500 md:-mt-5 md:mb-6 md:text-base">
-        Wedding, Eid, Puja or every day: start with the occasion and see the sarees that suit it.
-      </p>
-
       <ul
         ref={scroller}
         className="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth p-0 pb-3 pt-1 [scrollbar-width:none] md:gap-5 [&::-webkit-scrollbar]:hidden"
       >
-        {isOccasionsLoading
-          ? Array.from({ length: 6 }).map((_, i) => (
-              <li
-                key={i}
-                className="m-0 aspect-[4/5] w-[42%] shrink-0 animate-pulse rounded-3xl bg-[#f1e0e4] sm:w-[30%] md:w-[22%] lg:w-[17%]"
-              />
-            ))
-          : types.map((type) => (
+        {attribute.values.map((type) => (
               <li
                 key={type._id}
                 className="m-0 w-[42%] shrink-0 snap-start sm:w-[30%] md:w-[22%] lg:w-[17%]"
               >
                 <Link
-                  href={ROUTES.PRODUCTS.OCCASION(
-                    encodeURIComponent(type.name),
-                  )}
+                  href={valuePath(attribute.slug, type.slug)}
                   className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-[#f5e4e8] shadow-[0_6px_20px_-8px_rgba(107, 16, 48,0.35)] ring-1 ring-[#e8cbd2] transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_-10px_rgba(107, 16, 48,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b1030]"
                 >
                   {type.imageUrl ? (
                     <Image
                       src={generateProductImage(type.imageUrl)}
-                      alt={`${type.name} sarees`}
+                      alt={type.name}
                       fill
                       sizes="(min-width: 1024px) 17vw, (min-width: 768px) 22vw, (min-width: 640px) 30vw, 42vw"
                       className="object-cover transition duration-700 ease-out group-hover:scale-110"
@@ -144,4 +148,4 @@ const ArrowButton = ({
   </button>
 );
 
-export default ShopByOccasion;
+export default ShopByAttribute;

@@ -1,4 +1,5 @@
 import { ROUTES } from "@/Routes";
+import { valuePath } from "@/services/attributeServices";
 import { SingleProductDetailsType } from "@/Types/productTypes";
 import Link from "next/link";
 
@@ -22,31 +23,9 @@ const TRUST_ICONS: Record<string, string> = {
   returns: "✓",
 };
 
-function slugify(value: string) {
-  return value.toLowerCase().replace(/\s+/g, "-");
-}
-
-function normalizeText(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  if (typeof value === "number" || typeof value === "boolean") {
-    return String(value);
-  }
-  if (Array.isArray(value)) {
-    return (
-      value
-        .map((item) => normalizeText(item))
-        .find((item) => item.length > 0) ?? ""
-    );
-  }
-  return "";
-}
-
 // ─── Sub-components (all server-rendered) ────────────────────────────────────
 
 function QuickAnswer({ product }: { product: SingleProductDetailsType }) {
-  const occasions = product.occasion ?? [];
-  const fabric = normalizeText(product.fabric);
-
   return (
     <div className="mb-8">
       <h2 className="mb-3 text-xl font-bold text-gray-900 md:text-2xl">
@@ -71,40 +50,10 @@ function QuickAnswer({ product }: { product: SingleProductDetailsType }) {
             >
               {product.brand}
             </Link>
-            , a saree brand
           </>
         )}
         {". "}
-        {occasions.length > 0 && (
-          <>
-            It is ideal for{" "}
-            {occasions.map((st, i) => (
-              <span key={st}>
-                {i > 0 && (i === occasions.length - 1 ? " and " : ", ")}
-                <Link
-                  href={ROUTES.PRODUCTS.OCCASION(st)}
-                  className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-                >
-                  {st.toLowerCase()}
-                </Link>
-              </span>
-            ))}{" "}
-            .{" "}
-          </>
-        )}
-        {fabric && (
-          <>
-            It is made in{" "}
-            <Link
-              href={ROUTES.PRODUCTS.FABRIC(fabric)}
-              className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-            >
-              {fabric.toLowerCase()}
-            </Link>
-            .{" "}
-          </>
-        )}
-        Available at Bongoboti — Bangladesh&apos;s online saree shop — at{" "}
+        Available at Bongoboti — Bangladesh&apos;s online shop — at{" "}
         <strong className="text-gray-900">৳{product.discountPrice} BDT</strong>,
         with delivery across all districts of Bangladesh.
       </p>
@@ -126,16 +75,11 @@ function ProductSpecs({ product }: { product: SingleProductDetailsType }) {
         ? ROUTES.PRODUCTS.CATEGORY(product.categorySlug)
         : null,
     },
-    {
-      label: "Weave / Region",
-      value: product.origin,
+    ...(product.attributes ?? []).map((attribute) => ({
+      label: attribute.name,
+      value: attribute.values.map((v) => v.name).join(", "),
       href: null,
-    },
-    {
-      label: "Size",
-      value: product.size,
-      href: null,
-    },
+    })),
     {
       label: "SKU",
       value: product.id,
@@ -190,45 +134,29 @@ function ProductSpecs({ product }: { product: SingleProductDetailsType }) {
   );
 }
 
-function BestForOccasions({ product }: { product: SingleProductDetailsType }) {
-  const occasions = product.occasion ?? [];
-  const fabric = normalizeText(product.fabric);
-
-  if (!occasions.length && !fabric) return null;
-
+function BestForAndTrust({ product }: { product: SingleProductDetailsType }) {
   return (
     <div>
-      {occasions.length > 0 && (
-        <>
-          <h2 className="mb-3 text-lg font-bold text-gray-900">Best For</h2>
+      {(product.attributes ?? []).map((attribute) => (
+        <div key={attribute.slug} className="mb-4">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            {attribute.name}
+          </p>
           <div className="flex flex-wrap gap-2">
-            {occasions.map((st) => (
+            {attribute.values.map((value) => (
               <Link
-                key={st}
-                href={ROUTES.PRODUCTS.OCCASION(st)}
+                key={value._id}
+                href={valuePath(attribute.slug, value.slug)}
                 className="rounded-full border border-[#8a1538] bg-[#fcf3f5] px-3 py-1 text-sm font-medium text-[#8a1538] transition-colors duration-150 hover:bg-[#8a1538] hover:text-white"
               >
-                {st}
+                {value.name}
               </Link>
             ))}
           </div>
-        </>
-      )}
-      {fabric && (
-        <div className={occasions.length > 0 ? "mt-4" : ""}>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Fabric
-          </p>
-          <Link
-            href={ROUTES.PRODUCTS.FABRIC(fabric)}
-            className="inline-block rounded-full border border-[#8a1538] bg-[#fcf3f5] px-3 py-1 text-sm font-medium text-[#8a1538] transition-colors duration-150 hover:bg-[#8a1538] hover:text-white"
-          >
-            {fabric}
-          </Link>
         </div>
-      )}
+      ))}
 
-      {/* Trust signals directly below occasion — same column */}
+      {/* Trust signals directly below the attributes — same column */}
       <div className="mt-6">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
           Bongoboti Guarantee
@@ -237,7 +165,7 @@ function BestForOccasions({ product }: { product: SingleProductDetailsType }) {
           {[
             {
               key: "authentic",
-              text: "100% Authentic Saree — checked before shipping",
+              text: "100% Authentic — checked before shipping",
             },
             {
               key: "delivery",
@@ -311,120 +239,41 @@ function FaqSection({
   );
 }
 
-function SareeContext({
-  product,
-}: {
-  product: SingleProductDetailsType;
-}) {
-  const fabric = normalizeText(product.fabric);
-
+function ExploreMore({ product }: { product: SingleProductDetailsType }) {
+  const links = [
+    { label: "All Products", href: ROUTES.PRODUCTS.HOME },
+    { label: "All Brands", href: ROUTES.BRANDS.HOME },
+    { label: "Guides & Articles", href: ROUTES.BLOGS.HOME },
+    { label: "FAQs", href: ROUTES.FAQ },
+    ...(product.categorySlug
+      ? [{ label: product.productCategory ?? "This Category", href: ROUTES.PRODUCTS.CATEGORY(product.categorySlug) }]
+      : []),
+    ...(product.brandSlug
+      ? [{ label: `All ${product.brand} Products`, href: ROUTES.BRANDS.VIEW(product.brandSlug) }]
+      : []),
+  ];
   return (
-    <div className="mt-8 rounded-xl border border-[#e8d7db] bg-[#f9f2f4] p-5">
-      <h2 className="mb-3 text-base font-bold text-gray-900 md:text-lg">
-        About Sarees at Bongoboti
-      </h2>
-      <p className="mb-4 text-sm leading-7 text-gray-700">
-        {product.name} is part of Bongoboti&apos;s curated collection of
-        authentic{" "}
-        {product.categorySlug ? (
-          <Link
-            href={ROUTES.PRODUCTS.CATEGORY(product.categorySlug)}
-            className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-          >
-            {(product.productCategory ?? "saree").toLowerCase()}
-          </Link>
-        ) : (
-          "sarees"
-        )}{" "}
-        available in Bangladesh. Bongoboti selects sarees from weavers and
-        trusted sellers, and every product page lists the fabric, weave and
-        care details. Colours can look slightly different on different
-        screens. This saree is offered by{" "}
-        {product.brandSlug ? (
-          <Link
-            href={ROUTES.BRANDS.VIEW(product.brandSlug)}
-            className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-          >
-            {product.brand}
-          </Link>
-        ) : (
-          "our trusted sellers"
-        )}{" "}
-        and delivered across Bangladesh.
+    <nav
+      aria-label="Explore more on Bongoboti"
+      className="mt-8 rounded-xl border border-[#e8d7db] bg-[#f9f2f4] p-5"
+    >
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+        Explore More
       </p>
-
-      {/* Entity-rich internal link cluster */}
-      <nav aria-label="Explore more on Bongoboti">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-          Explore More
-        </p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-          {[
-            { label: "All Sarees", href: ROUTES.PRODUCTS.HOME },
-            { label: "All Brands", href: ROUTES.BRANDS.HOME },
-            { label: "Saree Guides & Articles", href: ROUTES.BLOGS.HOME },
-            { label: "FAQs", href: ROUTES.FAQ },
-            ...(product.categorySlug
-              ? [
-                  {
-                    label: product.productCategory ?? "This Category",
-                    href: ROUTES.PRODUCTS.CATEGORY(product.categorySlug),
-                  },
-                ]
-              : []),
-            ...(product.brandSlug
-              ? [
-                  {
-                    label: `All ${product.brand} Products`,
-                    href: ROUTES.BRANDS.VIEW(product.brandSlug),
-                  },
-                ]
-              : []),
-            ...(product.occasion?.map((st) => ({
-              label: `${st} Sarees`,
-              href: ROUTES.PRODUCTS.OCCASION(st),
-            })) ?? []),
-            ...(fabric
-              ? [
-                  {
-                    label: `${fabric} Sarees`,
-                    href: ROUTES.PRODUCTS.FABRIC(fabric),
-                  },
-                ]
-              : []),
-          ].map(({ label, href }, i, arr) => (
-            <span key={href} className="flex items-center gap-3">
-              <Link
-                href={href}
-                className="text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-              >
-                {label}
-              </Link>
-              {i < arr.length - 1 && (
-                <span className="text-gray-300" aria-hidden="true">
-                  ·
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
-      </nav>
-    </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+        {links.map(({ label, href }) => (
+          <Link key={href} href={href} className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]">
+            {label}
+          </Link>
+        ))}
+      </div>
+    </nav>
   );
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 const ProductSEOContent = ({ product, finalFaqs }: Props) => {
-  const hasSpecs = Boolean(
-    product.brand ||
-      product.productCategory ||
-      product.size ||
-      product.origin ||
-      product.id,
-  );
-  const hasOccasionInfo = Boolean(product.occasion?.length || product.fabric);
-
   return (
     <section
       aria-label={`Detailed information about ${product.name}`}
@@ -434,13 +283,11 @@ const ProductSEOContent = ({ product, finalFaqs }: Props) => {
         {/* 1 ─ Quick Answer */}
         <QuickAnswer product={product} />
 
-        {/* 2 ─ Specs + Occasions (two-column grid on md+) */}
-        {(hasSpecs || hasOccasionInfo) && (
-          <div className="mb-8 grid gap-8 md:grid-cols-2">
-            {hasSpecs && <ProductSpecs product={product} />}
-            {hasOccasionInfo && <BestForOccasions product={product} />}
-          </div>
-        )}
+        {/* 2 ─ Specs + attributes (two-column grid on md+) */}
+        <div className="mb-8 grid gap-8 md:grid-cols-2">
+          <ProductSpecs product={product} />
+          <BestForAndTrust product={product} />
+        </div>
 
         {/* 3 ─ FAQ */}
         <FaqSection
@@ -448,8 +295,8 @@ const ProductSEOContent = ({ product, finalFaqs }: Props) => {
           productName={product.name ?? "this product"}
         />
 
-        {/* 4 ─ Saree context + internal link cluster */}
-        <SareeContext product={product} />
+        {/* 4 ─ Internal link cluster */}
+        <ExploreMore product={product} />
       </div>
     </section>
   );

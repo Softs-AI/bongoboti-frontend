@@ -1,4 +1,5 @@
 "use client";
+import { valuePath } from "@/services/attributeServices";
 import OfferPrice from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import {
   maximumQuantityModal,
@@ -95,8 +96,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
   selectedVariantId,
   onSelectVariant,
 }: Props) => {
-  const { details, origin, categorySlug, slug, sku, fabric, occasion } =
-    productDetails;
+  const { details, categorySlug, slug, sku } = productDetails;
 
   const localVariants = useProductVariants(productDetails);
   const isControlled = Boolean(onSelectVariant);
@@ -123,10 +123,11 @@ const ProductDetailsWithCartAndOtherIcons = ({
     mainImageUrl,
     rating,
     brand,
-    size,
+    variantLabel,
     isAvailable,
     isPreOrder,
     productCategory,
+    attributes,
   } = activeVariant ?? productDetails;
   // A pre-order product has normal ordering off but can still be ordered.
   const canOrder = Boolean(isAvailable || isPreOrder);
@@ -278,7 +279,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
         _id: _id,
         id: id,
         name: name,
-        size: size,
+        variantLabel: variantLabel,
         price: price,
         discountPrice: discountPrice,
         deal: deal,
@@ -386,7 +387,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
           id: id,
           name: name,
           brand: brand,
-          size: size,
+          variantLabel: variantLabel,
           image: mainImageUrl,
           discountPrice: discountPrice,
           price: price,
@@ -468,25 +469,11 @@ const ProductDetailsWithCartAndOtherIcons = ({
     }
   };
 
-  /* The quick facts under the title, as chips. Category, fabric and
-     occasion open the matching listing; the origin opens its weave page. */
+  /* The quick facts under the title, as chips. The category and each
+     attribute value open their listing. */
   type ProductChip = { key: string; label?: string; value: string; href?: string };
-
-  const originSlug = ORIGIN_PAGES.find((o) =>
-    origin?.trim().toLowerCase().startsWith(o),
-  );
   const productChips: ProductChip[] = [
     { key: "code", label: "Code", value: sku?.trim() || id },
-    ...(origin?.trim()
-      ? [
-          {
-            key: "origin",
-            label: "Origin",
-            value: origin.trim(),
-            href: originSlug ? `/origin/${originSlug}` : undefined,
-          },
-        ]
-      : []),
     ...(productCategory
       ? [
           {
@@ -496,17 +483,14 @@ const ProductDetailsWithCartAndOtherIcons = ({
           },
         ]
       : []),
-    ...namesOf(fabric).map((f) => ({
-      key: `fabric-${f}`,
-      label: "Fabric",
-      value: f,
-      href: ROUTES.PRODUCTS.FABRIC(f),
-    })),
-    ...namesOf(occasion).map((o) => ({
-      key: `occasion-${o}`,
-      value: o,
-      href: ROUTES.PRODUCTS.OCCASION(o),
-    })),
+    ...(attributes ?? []).flatMap((attribute) =>
+      attribute.values.map((value) => ({
+        key: value._id,
+        label: attribute.name,
+        value: value.name,
+        href: valuePath(attribute.slug, value.slug),
+      })),
+    ),
   ];
 
   return (
@@ -745,27 +729,6 @@ const chipClass =
   "inline-flex items-center gap-1.5 rounded-full border border-[#ecdfe2] bg-white px-3 py-1.5 text-xs";
 const chipLinkClass =
   "transition hover:border-[#200f13] hover:bg-[#faf6f4]";
-/**
- * Fabric and occasion arrive as a string, a list of strings or a list of
- * `{ name }` records depending on the endpoint; this flattens any of them to
- * clean names.
- */
-const namesOf = (value: unknown): string[] => {
-  const list = Array.isArray(value) ? value : value ? [value] : [];
-  return list
-    .map((item) =>
-      typeof item === "string"
-        ? item
-        : typeof item === "object" && item
-          ? String((item as { name?: unknown; label?: unknown }).name ?? (item as { label?: unknown }).label ?? "")
-          : "",
-    )
-    .map((name) => name.trim())
-    .filter(Boolean);
-};
-
-/** Weave pages that exist under /origin/<slug>. */
-const ORIGIN_PAGES = ["dhakai", "tangail", "benarasi"];
 const ghostBtn =
   "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030]";
 const socialBtn =

@@ -1,3 +1,4 @@
+import type { ProductAttribute } from "@/services/attributeServices";
 export interface ProductListType {
   status: boolean;
   message: string;
@@ -18,6 +19,7 @@ export interface RelatedProductListType {
 }
 
 export interface SingleProductOfList {
+  attributes?: ProductAttribute[];
   _id: string;
   id: string;
   slug: string;
@@ -28,13 +30,14 @@ export interface SingleProductOfList {
   mainImageUrl: string;
   rating: number;
   brand: string;
-  size: string;
   isAvailable: boolean;
   /** Ordered ahead of stock; ships when it arrives. */
   isPreOrder?: boolean;
   productCategory: string;
   totalSold: number;
   variants: string[];
+  /** What tells this product apart from its variants. */
+  variantLabel?: string;
 }
 
 export interface SingleProductResponse {
@@ -49,7 +52,6 @@ export interface SingleProductDetailsType {
   sku: string;
   slug: string;
   name: string;
-  size: string;
   availableQuantity: number;
   price: number;
   discountPrice: number;
@@ -61,11 +63,9 @@ export interface SingleProductDetailsType {
   brandSlug: string;
   categorySlug: string;
   productCategory: string;
-  ingredients: string;
-  occasion: string[];
-  fabric: string;
+  attributes?: ProductAttribute[];
+  variantLabel?: string;
   // productType: string;
-  origin: string;
   isFeatured: boolean;
   isTopSelling: boolean;
   isCombo: boolean;

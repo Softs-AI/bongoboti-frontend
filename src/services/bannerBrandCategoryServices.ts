@@ -130,29 +130,3 @@ export const getSingleCategoryDetailsApi = (slug: string) => {
     },
   };
 };
-
-export const getOccasionListApi = () => {
-  return {
-    api() {
-      return axios
-        .get<GetCategoriesResponse>(`${BASE_URL}/occasions/get-all`)
-        .then(({ data }) => data);
-    },
-    getKey() {
-      return [`getOccasionListApi`];
-    },
-  };
-};
-
-export const getFabricListApi = () => {
-  return {
-    api() {
-      return axios
-        .get<GetCategoriesResponse>(`${BASE_URL}/fabrics/get-all`)
-        .then(({ data }) => data);
-    },
-    getKey() {
-      return [`getFabricListApi`];
-    },
-  };
-};

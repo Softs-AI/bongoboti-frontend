@@ -13,7 +13,7 @@ export interface SingleCartItem {
   updated_at: string;
   __v: number;
   name: string;
-  size: string;
+  variantLabel?: string;
   price: number;
   discountPrice: number;
   image: string;

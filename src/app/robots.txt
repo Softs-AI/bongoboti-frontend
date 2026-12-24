@@ -6,14 +6,12 @@ Disallow: /*?page=1
 Disallow: /*?page=1&
 Disallow: /brand/*?page=1
 Disallow: /category/*?page=1
-Disallow: /origin/*?page=1
+Disallow: /shop/*?page=1
 Disallow: /main-category/*?page=1
 Disallow: /products?page=1
 Disallow: /products?page=1&
 
 # Thin faceted filter pages — crawlable via links but keep budget on clean routes
-Disallow: /products?*occasion=
-Disallow: /products?*fabric=
 
 # Block tracking / sort clutter
 Disallow: /*?sort=
@@ -27,8 +25,6 @@ Disallow: /*?*utm_
 Disallow: /products?brand=$
 Disallow: /products?category=$
 Disallow: /products?productType=$
-Disallow: /products?occasion=$
-Disallow: /products?fabric=$
 
 Disallow: /auth/
 Disallow: /wishlist

@@ -1,4 +1,5 @@
 "use client";
+import { attributesFor, valuePath } from "@/services/attributeServices";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import {
@@ -92,9 +93,6 @@ const QUICK_LINKS = [
   { label: "Shop all", href: ROUTES.PRODUCTS.HOME },
   { label: "Offers", href: "/offers", accent: true },
   { label: "Combo deals", href: "/combo" },
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail Taant", href: "/origin/tangail" },
-  { label: "Benarasi Silk", href: "/origin/benarasi" },
   { label: "Refer & Earn", href: ROUTES.REFER_AND_EARN },
   { label: "Compare", href: ROUTES.COMPARE() },
   { label: "Track order", href: "/track" },
@@ -104,10 +102,21 @@ const QUICK_LINKS = [
 ];
 
 /** The header's navigation, for screens too narrow to show it in the bar. */
-const QuickLinks = ({ handleClose }: { handleClose: () => void }) => (
+const QuickLinks = ({ handleClose }: { handleClose: () => void }) => {
+  const { attributes }: ContextDataType = useContext(LocalDataContext);
+  // The header menu's values, for screens without the menu.
+  const attributeLinks = attributesFor(attributes, "showInMenu").flatMap(
+    (attribute) =>
+      attribute.values.slice(0, 4).map((value) => ({
+        label: value.name,
+        href: valuePath(attribute.slug, value.slug),
+        accent: false,
+      })),
+  );
+  return (
   <nav aria-label="Quick links" className="mb-5 border-b border-gray-100 pb-5">
     <div className="grid grid-cols-2 gap-2">
-      {QUICK_LINKS.map((link) => (
+      {[...QUICK_LINKS, ...attributeLinks].map((link) => (
         <Link
           key={link.href}
           href={link.href}
@@ -123,7 +132,8 @@ const QuickLinks = ({ handleClose }: { handleClose: () => void }) => (
       ))}
     </div>
   </nav>
-);
+  );
+};
 
 const highlightText = (text: string, query: string) => {
   if (!query.trim()) return text;

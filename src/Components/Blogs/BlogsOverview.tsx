@@ -63,7 +63,7 @@ const BlogsOverview = ({ data, categories, tags, page, category, tag, q }: Props
     : activeCategory?.brief ||
       (tag
         ? `Articles tagged ${tag}`
-        : "Saree buying guides, styling ideas and stories of Bengal's weaves — written by our team.");
+        : "Buying guides, ideas and stories — written by our team.");
 
   return (
     <div className="bg-gradient-to-b from-[#faf3f5] to-white">
@@ -96,7 +96,7 @@ const BlogsOverview = ({ data, categories, tags, page, category, tag, q }: Props
               type="search"
               name="q"
               defaultValue={q}
-              placeholder="Search articles, ingredients, fabrics…"
+              placeholder="Search articles…"
               aria-label="Search articles"
               className="h-12 w-full rounded-full border border-[#eddadf] bg-white pl-11 pr-28 text-sm shadow-sm outline-none transition focus:border-[#8a1538] focus:ring-4 focus:ring-[#8a1538]/10"
             />

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     "contact Bongoboti",
     "Bongoboti support",
     "customer service Bangladesh",
-    "saree help BD",
+    "customer help BD",
     "Bongoboti phone number",
     "Bongoboti email",
   ],

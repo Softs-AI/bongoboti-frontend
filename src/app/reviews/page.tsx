@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 
 const reviewsTitle = "Bongoboti Reviews | What Real Customers Are Saying";
 const reviewsDescription =
-  "Read authentic Bongoboti reviews from real customers in Bangladesh. Discover why shoppers trust our sarees every day.";
+  "Read authentic Bongoboti reviews from real customers in Bangladesh. Discover why shoppers trust us every day.";
 
 export const metadata: Metadata = {
   title: reviewsTitle,
@@ -15,9 +15,8 @@ export const metadata: Metadata = {
   keywords: [
     "Bongoboti reviews",
     "customer reviews",
-    "saree reviews Bangladesh",
+    "product reviews Bangladesh",
     "beauty product reviews BD",
-    "Dhakai jamdani saree reviews",
     "Bongoboti customer feedback",
   ],
   authors: [{ name: "Bongoboti" }],
@@ -54,7 +53,7 @@ const Page = async () => {
   const schema = getCollectionPageSchema({
     title: "Customer Reviews | Bongoboti",
     description:
-      "Verified customer reviews of sarees bought from Bongoboti in Bangladesh.",
+      "Verified customer reviews from Bongoboti in Bangladesh.",
     url: "https://bongoboti.com/reviews",
     itemType: "Review",
     items: (data?.reviews ?? [])

@@ -31,9 +31,9 @@ const readParams = async (searchParams: BlogsPageProps["searchParams"]) => {
   };
 };
 
-const DEFAULT_TITLE = "Saree Guides, Styling Tips and Weave Stories in Bangladesh | Bongoboti Blog";
+const DEFAULT_TITLE = "Guides, Tips and Stories | Bongoboti Blog";
 const DEFAULT_DESCRIPTION =
-  "Saree buying guides, styling ideas and stories of Dhakai, Tangail and Benarasi weaves from the Bongoboti team.";
+  "Buying guides, ideas and stories from the Bongoboti team.";
 
 export const generateMetadata = async ({
   searchParams,

@@ -8,7 +8,6 @@ import Link from "next/link";
 import {
   BadgeCheck,
   CreditCard,
-  Globe,
   Hash,
   Heart,
   Link2,
@@ -286,7 +285,7 @@ export const ProductSpecList = ({
 
 export const TrustBadgeRow = () => {
   const items = [
-    { icon: ShieldCheck, label: "100% Authentic Saree" },
+    { icon: ShieldCheck, label: "100% Authentic" },
     { icon: Truck, label: "Fast Delivery" },
     { icon: CreditCard, label: "Secure Payment" },
     { icon: PackageCheck, label: "Returns on Defects" },
@@ -314,7 +313,7 @@ export const WhyShopCards = () => {
     {
       icon: ShieldCheck,
       title: "100% Authentic Products",
-      desc: "Checked for genuine weave and fabric",
+      desc: "Checked before it ships",
     },
     {
       icon: CreditCard,
@@ -350,7 +349,7 @@ export const MicroConversionRow = ({ rating }: { rating: number }) => {
   const items = [
     { emoji: "🔥", text: "18 people viewed today" },
     { emoji: "🚚", text: "Ships within 24 hours" },
-    { emoji: "💯", text: "Genuine Handloom" },
+    { emoji: "💯", text: "Genuine Product" },
     { emoji: "⭐", text: `${rating?.toFixed(1) || "4.9"} Customer Rating` },
   ];
 
@@ -530,7 +529,6 @@ export const ShareButtons = ({
 export const MetaPills = ({
   brand,
   brandSlug,
-  origin,
   category,
   categorySlug,
   brandRoute,
@@ -538,7 +536,6 @@ export const MetaPills = ({
 }: {
   brand: string;
   brandSlug: string;
-  origin: string;
   category: string;
   categorySlug: string;
   brandRoute: (slug: string) => string;
@@ -551,15 +548,6 @@ export const MetaPills = ({
     >
       {brand}
     </Link>
-    {origin?.trim() ? (
-      <>
-        <span className="text-gray-300">•</span>
-        <span className="inline-flex items-center gap-1">
-          <Globe className="h-3.5 w-3.5" />
-          {origin.trim()}
-        </span>
-      </>
-    ) : null}
     <span className="text-gray-300">•</span>
     <Link
       href={categoryRoute(categorySlug)}
@@ -659,8 +647,7 @@ export const specIconMap = {
   Code: Hash,
   SKU: Tag,
   Brand: Store,
-  Origin: Globe,
-  Size: Package,
+  Attribute: Package,
   Category: Sparkles,
   Status: PackageCheck,
 } as const;

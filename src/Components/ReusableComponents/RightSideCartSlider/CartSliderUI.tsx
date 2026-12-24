@@ -143,7 +143,7 @@ export const CartEmptyState = ({ onContinue }: { onContinue: () => void }) => (
     </div>
     <p className="text-sm font-semibold text-gray-900">Your bag is empty</p>
     <p className="mt-1 text-xs text-gray-500">
-      Discover authentic sarees
+      Discover our products
     </p>
     <button
       type="button"
@@ -225,7 +225,7 @@ export const CartFooter = ({
       Continue Shopping
     </button>
     <p className="mt-2 text-center text-[10px] text-gray-400">
-      🔒 Safe & encrypted payment · 100% authentic sarees
+      🔒 Safe & encrypted payment · 100% authentic products
     </p>
   </div>
   );

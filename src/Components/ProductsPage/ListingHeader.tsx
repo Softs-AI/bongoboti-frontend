@@ -6,13 +6,13 @@ interface Props {
   title: string;
   /** Total matches; hidden when zero. */
   total: number;
-  /** Image keys of the sarees listed here, shown as folds of their fabric. */
+  /** Image keys of the products listed here, shown as folds. */
   photos: string[];
   /** Banner uploaded for this brand or category; replaces the folds. */
   banner?: string;
 }
 
-/** Title band of a listing page: the name beside the fabric of its own sarees. */
+/** Title band of a listing page: the name beside photos of its own products. */
 const ListingHeader = ({ title, total, photos, banner }: Props) => (
   <header className="relative flex min-h-[116px] items-center overflow-hidden rounded-2xl bg-[#5f0e27] md:min-h-[184px]">
     {banner ? (

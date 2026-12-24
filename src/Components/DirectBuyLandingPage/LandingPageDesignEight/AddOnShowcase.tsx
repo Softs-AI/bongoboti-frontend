@@ -79,8 +79,8 @@ const AddOnShowcase = ({ products, title }: Props) => {
                   <p className="line-clamp-2 min-h-[2.5rem] text-xs font-semibold leading-snug text-gray-900 md:text-sm">
                     {product.name}
                   </p>
-                  {product.size ? (
-                    <p className="mt-0.5 text-[11px] text-gray-500">{product.size}</p>
+                  {product.variantLabel ? (
+                    <p className="mt-0.5 text-[11px] text-gray-500">{product.variantLabel}</p>
                   ) : null}
                   <p className="mt-1.5 flex items-baseline gap-1.5">
                     <span className="text-base font-extrabold text-[var(--lp-accent)]">

@@ -409,7 +409,7 @@ const NoUserCartOverview = () => {
                     Continue Shopping
                   </Link>
                   <p className="text-center text-[10px] text-gray-400">
-                    🔒 Safe payment · 100% authentic sarees
+                    🔒 Safe payment · 100% authentic products
                   </p>
                 </div>
               </div>

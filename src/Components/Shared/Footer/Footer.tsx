@@ -28,7 +28,7 @@ const trustBadges = [
   {
     icon: TbShieldCheck,
     title: "100% Authentic",
-    detail: "Genuine handloom sarees",
+    detail: "Genuine products",
   },
   { icon: TbWallet, title: "Cash on Delivery", detail: "Pay when it arrives" },
   {
@@ -44,9 +44,6 @@ const trustBadges = [
 ];
 
 const shopLinks = [
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail", href: "/origin/tangail" },
-  { label: "Benarasi", href: "/origin/benarasi" },
   { label: "All Products", href: ROUTES.PRODUCTS.HOME },
   { label: "Brands", href: ROUTES.BRANDS.HOME },
   { label: "Categories", href: ROUTES.CATEGORIES },
@@ -105,7 +102,7 @@ const Footer = async () => {
   const contact = await getContactInfo();
   const whatsapp = whatsappHref(
     contact,
-    "Hi Bongoboti! I'd like to order a saree.",
+    "Hi! I'd like to place an order.",
   );
 
   return (

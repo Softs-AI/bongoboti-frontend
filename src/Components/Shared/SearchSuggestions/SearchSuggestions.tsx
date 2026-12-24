@@ -29,7 +29,7 @@ const TERM_ICON: Record<SuggestionTermType, JSX.Element> = {
   popular: <BiTrendingUp className="text-sm" />,
   brand: <FiTag className="text-sm" />,
   category: <MdOutlineCategory className="text-sm" />,
-  concern: <BsSearch className="text-xs" />,
+  attribute: <BsSearch className="text-xs" />,
 };
 
 /** Escapes a word so it can be embedded in a RegExp without being read as syntax. */

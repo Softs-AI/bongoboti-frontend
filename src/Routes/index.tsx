@@ -36,8 +36,6 @@ export const ROUTES = {
     TYPE: (slug: string) => `/products?productType=${slug}`,
     MAIN_CATEGORY: (slug: string) => `/main-category/${slug}`,
     CATEGORY: (slug: string) => `/category/${slug}`,
-    OCCASION: (slug: string) => `/products?occasion=${slug}`,
-    FABRIC: (slug: string) => `/products?fabric=${slug}`,
   },
   CATEGORIES: "/categories",
   BRANDS: {

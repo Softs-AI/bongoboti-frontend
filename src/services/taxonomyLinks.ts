@@ -15,7 +15,6 @@ export interface BrandLinks {
   categories: TaxonomyLink[];
   productTypes: TaxonomyLink[];
   relatedBrands: TaxonomyLink[];
-  origin: { name: string; slug: string | null } | null;
   priceRange: { min: number; max: number } | null;
 }
 
@@ -65,44 +64,3 @@ export const getProductTypeLinks = cache((slug: string) =>
 
 export const getTaxonomyCounts = () =>
   getJson<TaxonomyCounts>(`/brands/product-counts`);
-
-/** "KOREA" -> "Korean", "India" -> "Indian"; null when unknown. */
-export const originAdjective = (country?: string | null): string | null => {
-  const key = String(country ?? "").trim().toLowerCase();
-  const map: Record<string, string> = {
-    korea: "Korean",
-    "south korea": "Korean",
-    japan: "Japanese",
-    india: "Indian",
-    usa: "American",
-    "united states": "American",
-    uk: "British",
-    canada: "Canadian",
-    france: "French",
-    china: "Chinese",
-    thailand: "Thai",
-    bangladesh: "Bangladeshi",
-    poland: "Polish",
-  };
-  return map[key] ?? null;
-};
-
-/** ISO country code for schema.org, when known. */
-export const originCountryCode = (country?: string | null): string | null => {
-  const key = String(country ?? "").trim().toLowerCase();
-  const map: Record<string, string> = {
-    korea: "KR",
-    "south korea": "KR",
-    japan: "JP",
-    india: "IN",
-    usa: "US",
-    uk: "GB",
-    canada: "CA",
-    france: "FR",
-    china: "CN",
-    thailand: "TH",
-    bangladesh: "BD",
-    poland: "PL",
-  };
-  return map[key] ?? null;
-};

@@ -8,8 +8,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { Suspense, useContext, useEffect } from "react";
 import MainCategories from "../FeaturedCategories/MainCategories";
-import ShopByOccasion from "../ShopByOccasion/ShopByOccasion";
-import ShopByFabric from "../ShopByFabric/ShopByFabric";
+import ShopByAttribute from "../ShopByAttribute/ShopByAttribute";
 import BestSellersCarousel, {
   BestSellerItem,
 } from "../BestSellers/BestSellersCarousel";
@@ -78,15 +77,6 @@ const LazyBrandListCarousel = dynamic(
   {
     loading: () => (
       <div className="mt-8 h-64 w-full animate-pulse rounded-2xl bg-gray-100" />
-    ),
-  },
-);
-
-const LazyHomePageBottomSection = dynamic(
-  () => import("./HomePageBottomSection"),
-  {
-    loading: () => (
-      <div className="h-64 w-full animate-pulse rounded-2xl bg-gray-100" />
     ),
   },
 );
@@ -177,13 +167,7 @@ const LandingPageOverview = ({
         </div> */}
 
         {/* Right before the category sections. */}
-        <div className="mt-8 md:mt-12">
-          <ShopByOccasion />
-        </div>
-
-        <div className="mt-8 md:mt-12">
-          <ShopByFabric />
-        </div>
+        <ShopByAttribute />
 
         <div>
           <Suspense fallback={<ProductsListSkeleton />}>
@@ -227,7 +211,6 @@ const LandingPageOverview = ({
         </div> */}
       </div>
       <div>
-        <LazyHomePageBottomSection />
       </div>
     </div>
   );

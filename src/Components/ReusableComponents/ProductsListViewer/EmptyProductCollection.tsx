@@ -5,7 +5,7 @@ import { ROUTES } from "@/Routes";
 /** Empty listing UI — never use "Product Not Found" here (causes Google soft 404). */
 export const EmptyProductCollection = ({
   title = "No products in this collection",
-  description = "We're restocking authentic sarees. Browse other collections while you wait.",
+  description = "We're restocking. Browse other collections while you wait.",
 }: {
   title?: string;
   description?: string;

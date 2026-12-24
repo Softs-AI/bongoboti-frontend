@@ -14,6 +14,7 @@ import type { GetActiveOffersResponse } from "@/services/activeOfferServices";
 import { SingleBanner } from "@/services/bannerServices";
 import { SingleBlogDetails } from "@/services/blogServices";
 import { cache } from "react";
+import type { StoreAttribute } from "@/services/attributeServices";
 import { withTimeout } from "./serverFetch";
 
 /**
@@ -77,23 +78,7 @@ export const getBrandsServer = cache(async (): Promise<SingleBrand[]> => {
   return data?.results ?? [];
 });
 
-export const getOccasionsServer = cache(async (): Promise<SingleCategory[]> => {
-  const data = await fetchJson<{ results?: SingleCategory[] }>(
-    "/occasions/get-all",
-    3600,
-  );
-  return data?.results ?? [];
-});
 
-export const getFabricsServer = cache(
-  async (): Promise<SingleCategory[]> => {
-    const data = await fetchJson<{ results?: SingleCategory[] }>(
-      "/fabrics/get-all",
-      3600,
-    );
-    return data?.results ?? [];
-  },
-);
 
 export const getNavbarOffersServer = cache(async (): Promise<NavbarOffer[]> => {
   const data = await fetchJson<{ results?: NavbarOffer[] }>(
@@ -212,19 +197,23 @@ export interface ProductReview {
   createdAt?: string;
 }
 
+export const getAttributesServer = cache(async (): Promise<StoreAttribute[]> => {
+  const data = await fetchJson<{ results?: StoreAttribute[] }>("/attributes", 300);
+  return data?.results ?? [];
+});
+
 /** The layout-level lookups every page's navbar and footer read. */
 export const getLayoutData = cache(async () => {
-  const [banners, categories, brands, navbarOffers, occasions, fabrics] =
+  const [banners, categories, brands, navbarOffers, attributes] =
     await Promise.all([
       getBannersServer(),
       getCategoriesServer(),
       getBrandsServer(),
       getNavbarOffersServer(),
-      getOccasionsServer(),
-      getFabricsServer(),
+      getAttributesServer(),
     ]);
 
-  return { banners, categories, brands, navbarOffers, occasions, fabrics };
+  return { banners, categories, brands, navbarOffers, attributes };
 });
 
 export interface LayoutData {
@@ -232,8 +221,7 @@ export interface LayoutData {
   categories: SingleCategory[];
   brands: SingleBrand[];
   navbarOffers: NavbarOffer[];
-  occasions: SingleCategory[];
-  fabrics: SingleCategory[];
+  attributes: StoreAttribute[];
 }
 
 /* ── Signed-in visitor ────────────────────────────────────────────────────── */

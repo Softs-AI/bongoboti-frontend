@@ -28,7 +28,7 @@ export const config = {
     "/products",
     "/brand/:path*",
     "/category/:path*",
-    "/origin/:path*",
+    "/shop/:path*",
     "/main-category/:path*",
     "/combo",
     "/offers",

@@ -86,18 +86,7 @@ const buildFaqGroups = (contact: ContactInfo): FaqGroup[] => [
       {
         question: "Are all Bongoboti sarees authentic?",
         answer:
-          "Yes. We source sarees from weavers and trusted suppliers, and every saree is checked before shipping. Each product page lists the fabric and weave so you know exactly what you are buying.",
-      },
-      {
-        question: "Which types of sarees do you sell?",
-        answer:
-          "We sell Dhakai Jamdani, Tangail and Benarasi sarees in silk, cotton, katan, muslin and georgette. You can browse by weave, fabric or occasion.",
-        links: [
-          { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-          { label: "Tangail", href: "/origin/tangail" },
-          { label: "Benarasi", href: "/origin/benarasi" },
-          { label: "All sarees", href: "/products" },
-        ],
+          "Yes. We source sarees from weavers and trusted suppliers, and every saree is checked before shipping. Each product page lists its details so you know exactly what you are buying.",
       },
       {
         question: "Will the saree look exactly like the photo?",
@@ -125,17 +114,6 @@ const buildFaqGroups = (contact: ContactInfo): FaqGroup[] => [
     title: "Choosing & caring for your saree",
     blurb: "Practical guidance for picking a saree and keeping it beautiful.",
     faqs: [
-      {
-        question: "How can I choose the right saree for an occasion?",
-        answer:
-          "Rich silk and katan sarees, such as Benarasi, are popular for weddings and formal events. Dhakai Jamdani suits festivals and elegant evenings, and lighter cotton or Tangail sarees are comfortable for daily wear. You can filter sarees by occasion and fabric on the products page.",
-        links: [{ label: "Browse all sarees", href: "/products" }],
-      },
-      {
-        question: "Which fabric is best for Bangladesh's hot, humid weather?",
-        answer:
-          "Cotton, muslin and light Jamdani are breathable and comfortable in heat and humidity. Silk and katan look grand but are warmer, so many people keep them for weddings and winter occasions.",
-      },
       {
         question: "How should I wash my saree?",
         answer:

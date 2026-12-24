@@ -296,7 +296,6 @@ const GrammokitchenLanding = ({ productDetails }: Props) => {
             <div className="rounded-lg border border-white/20 bg-white/10 p-6 backdrop-blur-sm">
               <p className="mb-2 text-lg font-bold text-green-200">
                 {productDetails?.productDetails?.name ||
-                  productDetails?.productDetails?.size ||
                   "Product"}
               </p>
               {productDetails?.productDetails?.price !==

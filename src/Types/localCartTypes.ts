@@ -1,7 +1,7 @@
 export interface SingleLocalCartItem {
   id: string;
   name: string;
-  size: string;
+  variantLabel?: string;
   price: number;
   discountPrice: number;
   deal: string;

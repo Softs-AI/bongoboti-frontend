@@ -69,8 +69,8 @@ const cardStyle = (offset: number): React.CSSProperties => {
 /**
  * "New Collection" showcase, shown right under the hero banner.
  *
- * A deck of the latest sarees: the front card is large, its neighbours peek out
- * at an angle on either side, and the deck shuffles to the next saree by itself
+ * A deck of the latest products: the front card is large, its neighbours peek out
+ * at an angle on either side, and the deck shuffles to the next one by itself
  * every few seconds (it pauses while the visitor hovers or focuses it, and
  * stays still for visitors who prefer reduced motion). Swiping (or dragging with
  * a mouse) left or right, the arrows, the numbered list and the peeking cards
@@ -172,10 +172,10 @@ const NewCollectionShowcase = ({ items }: Props) => {
           className="mt-2 text-2xl font-bold leading-tight text-[#200f13] md:text-4xl"
         >
           The new collection,
-          <span className="block text-[#6b1030]">straight from the loom</span>
+          <span className="block text-[#6b1030]">just arrived</span>
         </h2>
         <p className="mt-3 text-sm text-gray-600 md:text-base">
-          Fresh handloom sarees from Dhaka, Tangail and Varanasi.
+          Take a look at what is new.
         </p>
       </div>
 
@@ -281,7 +281,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
             <button
               type="button"
               onClick={() => go(-1)}
-              aria-label="Previous saree"
+              aria-label="Previous product"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7cad1] bg-white text-[#6b1030] shadow-sm transition hover:border-[#8a1538] hover:bg-[#fbeff2]"
             >
               <HiChevronLeft className="h-5 w-5" aria-hidden />
@@ -292,7 +292,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
             <button
               type="button"
               onClick={() => go(1)}
-              aria-label="Next saree"
+              aria-label="Next product"
               className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e7cad1] bg-white text-[#6b1030] shadow-sm transition hover:border-[#8a1538] hover:bg-[#fbeff2]"
             >
               <HiChevronRight className="h-5 w-5" aria-hidden />
@@ -301,7 +301,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
         </div>
 
         {/* The list. Below lg, where it would stack under the carousel, only
-            the saree on show is listed. */}
+            the product on show is listed. */}
         <div className="min-w-0">
           <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em] text-[#200f13] lg:text-right">
             Latest arrivals
@@ -325,7 +325,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
                         isActive ? "text-[#b8893b]" : "text-gray-400"
                       }`}
                     >
-                      {pad(index + 1)} · {item.productCategory || "Saree"}
+                      {pad(index + 1)} · {item.productCategory || "Product"}
                     </span>
                     <span
                       className={`max-w-full truncate text-base md:text-lg ${
@@ -347,7 +347,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
               href={ROUTES.PRODUCTS.HOME}
               className="inline-flex items-center gap-2 rounded-full bg-[#8a1538] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#6b1030]"
             >
-              Shop all sarees
+              Shop all products
               <HiOutlineArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           </div>

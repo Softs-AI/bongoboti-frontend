@@ -1,4 +1,5 @@
 "use client";
+import { valueText } from "@/services/attributeServices";
 import {
   maximumQuantityModal,
   minimumQuantityModal,
@@ -56,8 +57,8 @@ const ProductDetailsWithCartAndOtherIconsTwo = ({
     id,
     brand,
     brandSlug,
-    origin,
-    size,
+    attributes,
+    variantLabel,
     productCategory,
     categorySlug,
     isAvailable,
@@ -172,7 +173,7 @@ const ProductDetailsWithCartAndOtherIconsTwo = ({
         _id: _id,
         id: id,
         name: name,
-        size: size,
+        variantLabel: variantLabel,
         price: price,
         discountPrice: discountPrice,
         deal: deal,
@@ -272,7 +273,7 @@ const ProductDetailsWithCartAndOtherIconsTwo = ({
           id: id,
           name: name,
           brand: brand,
-          size: size,
+          variantLabel: variantLabel,
           image: mainImageUrl,
           discountPrice: discountPrice,
           price: price,
@@ -368,8 +369,11 @@ const ProductDetailsWithCartAndOtherIconsTwo = ({
       href: ROUTES.BRANDS.VIEW(brandSlug),
       icon: specIconMap.Brand,
     },
-    ...(origin?.trim() ? [{ label: "Origin", value: origin.trim(), icon: specIconMap.Origin }] : []),
-    { label: "Size", value: size, icon: specIconMap.Size },
+    ...(attributes ?? []).map((attribute) => ({
+      label: attribute.name,
+      value: valueText(attribute),
+      icon: specIconMap.Attribute,
+    })),
     {
       label: "Category",
       value: productCategory,
@@ -417,7 +421,6 @@ const ProductDetailsWithCartAndOtherIconsTwo = ({
           <MetaPills
             brand={brand}
             brandSlug={brandSlug}
-            origin={origin}
             category={productCategory}
             categorySlug={categorySlug}
             brandRoute={ROUTES.BRANDS.VIEW}
