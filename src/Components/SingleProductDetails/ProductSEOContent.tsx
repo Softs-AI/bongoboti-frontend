@@ -103,7 +103,7 @@ export function ExploreMore({
   return (
     <nav
       aria-label="Explore more on Bongoboti"
-      className="mt-8 flex flex-wrap gap-2.5 md:justify-center lg:mt-12"
+      className="mt-6 flex flex-wrap gap-2.5 md:justify-center lg:mt-8"
     >
       {links.map(({ label, href }) => (
         <Link
@@ -120,6 +120,7 @@ export function ExploreMore({
 
 const ProductFaq = ({ product, finalFaqs }: Props) => (
   <FaqPanel
+    className="mt-4 py-6 lg:mt-5 lg:py-9"
     title="Questions and answers"
     items={finalFaqs.map((faq) => ({
       q: faq.question,

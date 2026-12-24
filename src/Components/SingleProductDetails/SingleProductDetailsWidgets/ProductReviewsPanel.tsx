@@ -117,7 +117,7 @@ const ProductReviewsPanel = ({ productId }: { productId: string }) => {
   );
 
   return (
-    <section className="mt-12 grid items-center gap-x-16 gap-y-6 rounded-2xl bg-[#fbf4f5] px-5 py-8 sm:px-8 lg:mt-20 lg:grid-cols-[4fr_7fr] lg:px-14 lg:py-12">
+    <section className="mt-8 grid items-center gap-x-16 gap-y-6 rounded-2xl bg-[#fbf4f5] px-5 py-6 sm:px-8 lg:mt-10 lg:grid-cols-[4fr_7fr] lg:px-14 lg:py-9">
       <div>
         <h2
           className={`${displayFont.className} m-0 text-[25px] font-medium leading-tight text-[#5f0e27] lg:text-[clamp(30px,2.3vw,40px)]`}

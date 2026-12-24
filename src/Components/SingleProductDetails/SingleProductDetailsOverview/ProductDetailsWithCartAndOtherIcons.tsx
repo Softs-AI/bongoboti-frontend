@@ -540,7 +540,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
             variant="detail"
           />
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <QuantityStepper
               quantity={quantity}
               onChange={handleChangeQuantity}
@@ -567,7 +567,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="-ml-2.5 flex items-center gap-1">
               <button
                 onClick={() => handleAddToWishlist()}
@@ -657,7 +657,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
           </section>
         ) : null}
 
-        <dl className="m-0 mt-6 grid grid-cols-2 gap-y-4 border-0 border-y border-solid border-[#e6cfa3] py-4 sm:grid-cols-3 md:grid-cols-2 lg:mt-8 xl:grid-cols-3">
+        <dl className="m-0 mt-4 grid grid-cols-2 gap-y-3 border-0 border-y border-solid border-[#e6cfa3] py-3.5 sm:grid-cols-3 md:grid-cols-2 lg:mt-5 xl:grid-cols-3">
           {facts.map((fact) => (
             <div key={fact.key} className="min-w-0 pr-4">
               <dt className="text-sm font-normal leading-5 text-[#80606a]">
@@ -681,9 +681,9 @@ const ProductDetailsWithCartAndOtherIcons = ({
           ))}
         </dl>
 
-        <TrustPoints className="mt-6 grid" />
+        <TrustPoints className="mt-4 grid" />
       </div>
-      {children ? <div className="mt-6 min-w-0">{children}</div> : null}
+      {children ? <div className="mt-4 min-w-0">{children}</div> : null}
     </div>
   );
 };

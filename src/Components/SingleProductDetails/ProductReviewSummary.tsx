@@ -61,10 +61,7 @@ const ProductReviewSummary = ({
   if (!reviews.length && !(average > 0 && total > 0)) return null;
 
   return (
-    <section
-      aria-labelledby="product-review-summary"
-      className="mt-10 lg:mt-14"
-    >
+    <section aria-labelledby="product-review-summary" className="mt-8 lg:mt-10">
       <h2
         id="product-review-summary"
         className={`${displayFont.className} m-0 mb-3 text-[23px] font-medium leading-tight text-[#5f0e27] lg:text-[28px]`}

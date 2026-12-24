@@ -53,7 +53,7 @@ const ProductRail = ({ title, products, accessToken, look = "row" }: Props) => {
 
   const body = (
     <>
-      <div className="mb-5 flex items-center gap-5 lg:mb-8 lg:gap-8">
+      <div className="mb-4 flex items-center gap-5 lg:mb-5 lg:gap-8">
         <div className="min-w-0 flex-1">
           <TaxonomyHeading>{title}</TaxonomyHeading>
         </div>
@@ -99,12 +99,12 @@ const ProductRail = ({ title, products, accessToken, look = "row" }: Props) => {
   return look === "band" ? (
     <section
       aria-label={title}
-      className="-mx-4 mt-14 bg-[#f8e9ed] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10 lg:py-16 xl:-mx-16 xl:px-16"
+      className="-mx-4 mt-8 bg-[#f8e9ed] px-4 py-7 sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-10 lg:px-10 lg:py-10 xl:-mx-16 xl:px-16"
     >
       <div>{body}</div>
     </section>
   ) : (
-    <section aria-label={title} className="mt-14 lg:mt-24">
+    <section aria-label={title} className="mt-8 lg:mt-10">
       {body}
     </section>
   );

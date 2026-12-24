@@ -26,14 +26,17 @@ export const faqSchema = (items: FaqItem[], id: string) => ({
 export const FaqPanel = ({
   title,
   items,
+  // Outer margins and inner height; the default suits the listing pages.
+  className = "mb-4 mt-10 py-8 lg:mb-6 lg:mt-16 lg:py-14",
 }: {
+  className?: string;
   title: string;
   items: { q: string; a: ReactNode }[];
 }) => {
   if (!items.length) return null;
   return (
     <section
-      className="mb-4 mt-10 grid gap-x-16 gap-y-4 rounded-2xl bg-[#fbf4f5] px-5 py-8 sm:px-8 lg:mb-6 lg:mt-16 lg:grid-cols-[4fr_7fr] lg:px-14 lg:py-14"
+      className={`grid gap-x-16 gap-y-4 rounded-2xl bg-[#fbf4f5] px-5 sm:px-8 lg:grid-cols-[4fr_7fr] lg:px-14 ${className}`}
       aria-label={title}
     >
       <TaxonomyHeading thread={false}>{title}</TaxonomyHeading>

@@ -78,7 +78,7 @@ const ProductDescriptionsAccordion = ({ productDetails }: Props) => {
           className="group border-0 border-b border-solid border-[#e6cfa3]"
         >
           <summary
-            className={`${displayFont.className} flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg text-[20px] font-medium text-[#2b1016] transition-colors hover:text-[#8a1538] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8a1538] lg:text-[22px] [&::-webkit-details-marker]:hidden`}
+            className={`${displayFont.className} flex min-h-[52px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg text-[20px] font-medium text-[#2b1016] transition-colors hover:text-[#8a1538] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8a1538] lg:text-[22px] [&::-webkit-details-marker]:hidden`}
           >
             {section.title}
             <span
@@ -86,7 +86,7 @@ const ProductDescriptionsAccordion = ({ productDetails }: Props) => {
               className="relative mr-1 h-4 w-4 shrink-0 text-[#8a1538] before:absolute before:left-0 before:top-1/2 before:h-[1.5px] before:w-4 before:-translate-y-1/2 before:bg-current before:content-[''] after:absolute after:left-1/2 after:top-0 after:h-4 after:w-[1.5px] after:-translate-x-1/2 after:bg-current after:transition-transform after:duration-300 after:content-[''] group-open:after:scale-y-0"
             />
           </summary>
-          <div className="pb-6 pt-1">{section.body}</div>
+          <div className="pb-4">{section.body}</div>
         </details>
       ))}
     </div>

@@ -481,7 +481,6 @@ const ProductDetailsPage = async ({ params }: Props) => {
         look="grid"
       />
       <ExploreMore product={p} />
-      <div className="h-8 lg:h-14" />
     </>
   );
 };

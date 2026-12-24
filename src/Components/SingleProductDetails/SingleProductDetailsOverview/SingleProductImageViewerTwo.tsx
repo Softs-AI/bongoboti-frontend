@@ -109,8 +109,8 @@ const SingleProductImageViewerTwo = ({
   };
 
   return (
-    <div className="flex w-full flex-col gap-3 lg:flex-row-reverse lg:gap-4">
-      <div className="relative aspect-saree min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#fbf4f5] max-lg:w-full max-lg:flex-none">
+    <div className="flex w-full flex-col gap-3">
+      <div className="relative aspect-saree w-full overflow-hidden rounded-2xl bg-[#fbf4f5]">
         <button
           type="button"
           onClick={() => {
@@ -202,16 +202,15 @@ const SingleProductImageViewerTwo = ({
       </div>
 
       {count > 1 ? (
-        // Beside the photo on a computer, where a long set scrolls within the
-        // photo's height; a sideways row under it elsewhere.
-        <div className="relative shrink-0 lg:w-[76px] xl:w-[88px]">
-          <div className="flex gap-2.5 overflow-auto [scrollbar-width:none] lg:absolute lg:inset-0 lg:flex-col lg:gap-3 [&::-webkit-scrollbar]:hidden">
+        // A row under the photo, so the photo keeps the full column.
+        <div className="min-w-0">
+          <div className="flex gap-2.5 overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {thumbnailImages.map((image: string, index: number) => (
               <button
                 type="button"
                 key={`${image}-${index}`}
                 onClick={() => setSelectedImage(image)}
-                className={`relative aspect-saree w-16 shrink-0 overflow-hidden rounded-lg border-2 border-solid p-0 transition-[border-color,opacity] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8a1538] lg:w-full ${
+                className={`relative aspect-saree w-16 shrink-0 overflow-hidden rounded-lg border-2 border-solid p-0 transition-[border-color,opacity] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8a1538] ${
                   selectedImage === image
                     ? "border-[#c9973f]"
                     : "border-transparent opacity-70 hover:opacity-100"

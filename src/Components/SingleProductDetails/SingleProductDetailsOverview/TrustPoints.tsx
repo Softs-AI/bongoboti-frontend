@@ -31,7 +31,7 @@ const TrustPoints = ({ className = "" }: { className?: string }) => {
 
   return (
     <ul
-      className={`m-0 list-none grid-cols-3 gap-x-2 rounded-2xl bg-white px-2 py-5 sm:px-4 lg:bg-[#fbf4f5] ${className}`}
+      className={`m-0 list-none grid-cols-3 gap-x-2 rounded-2xl bg-white px-2 py-4 sm:px-4 lg:bg-[#fbf4f5] ${className}`}
     >
       {trustPoints.map(({ icon: Icon, title, detail, href }) => {
         const body = (
