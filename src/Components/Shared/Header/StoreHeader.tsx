@@ -1,16 +1,8 @@
 "use client";
-import { useCompareList } from "@/Components/Compare/compareList";
-import { NavbarOffer } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
 import { OfferCountdownBar } from "@/Components/ReusableComponents/OfferPrice/OfferCountdown";
 import MegaPanel, {
   type MegaKey,
 } from "@/Components/Shared/LowerNavbar/MegaPanel";
-import {
-  LongArrow,
-  rise,
-  WEAVES,
-  weavePhoto,
-} from "@/Components/Shared/LowerNavbar/menuParts";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { usePresence } from "@/hooks/usePresence";
@@ -35,13 +27,7 @@ import HeaderSearch from "./HeaderSearch";
 import Sidebar from "./Sidebar";
 import UserMenuDropdown from "./UserMenuDropdown";
 
-type MenuKey =
-  | "sarees"
-  | "categories"
-  | "weaves"
-  | "offers"
-  | "more"
-  | "account";
+type MenuKey = MegaKey | "account";
 
 /** Scrolled this far (px), the header gains its shadow. */
 const SHADOW_AFTER = 16;
@@ -66,10 +52,8 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     localCartItems,
     userHeaderDetails,
     navbarOffers,
-    categories,
     prefetchTaxonomyFilters,
   }: ContextDataType = useContext(LocalDataContext);
-  const compareList = useCompareList();
 
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<MenuKey | null>(null);
@@ -167,8 +151,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
   const wishlistCount = userHeaderDetails?.wishlistCount;
   const user = userHeaderDetails?.userDetails;
 
-  const megaMenu: MegaKey | null =
-    menu === "sarees" || menu === "categories" ? menu : null;
+  const megaMenu = menu === "account" ? null : menu;
   const scrim = usePresence(megaMenu || searchOpen ? true : null, 240);
 
   /* One gold thread under the links: it slides to the link pointed at, and
@@ -278,48 +261,13 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
               />
 
               {/* Weaves and Combo fold into "More" below xl, where they don't fit. */}
-              <div className="relative hidden xl:flex">
+              <div className="hidden xl:flex">
                 <NavTrigger
                   label="Weaves"
                   open={menu === "weaves"}
                   active={pathname?.startsWith("/origin")}
                   {...triggerProps("weaves")}
                 />
-                <Dropdown open={menu === "weaves"} align="center" wide>
-                  {WEAVES.map((weave, index) => {
-                    const photo = weavePhoto(categories, weave.match);
-                    return (
-                      <Link
-                        key={weave.slug}
-                        href={`/origin/${weave.slug}`}
-                        className="category-row menu-rise"
-                        style={rise(index)}
-                      >
-                        <span className="category-row__photo">
-                          {photo ? (
-                            <Image
-                              src={generateProductImage(photo)}
-                              alt=""
-                              fill
-                              sizes="56px"
-                              className="object-cover object-[50%_20%]"
-                            />
-                          ) : null}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span
-                            className={`${displayFont.className} block text-[17px] font-semibold leading-6`}
-                          >
-                            {weave.name}
-                          </span>
-                          <span className="block text-[13px] leading-5 text-[#6b5a5f]">
-                            {weave.note}
-                          </span>
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </Dropdown>
               </div>
             </nav>
           </div>
@@ -343,33 +291,12 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
               </NavLink>
 
               {navbarOffers?.length ? (
-                <div className="relative flex">
-                  <NavTrigger
-                    label="Offers"
-                    open={menu === "offers"}
-                    active={pathname?.startsWith("/offers")}
-                    {...triggerProps("offers")}
-                  />
-                  <Dropdown open={menu === "offers"} align="center">
-                    {navbarOffers.map((offer: NavbarOffer, index) => (
-                      <DropdownLink
-                        key={offer._id}
-                        href={`/offers/${offer.slug}`}
-                        order={index}
-                      >
-                        {offer.navbarLabel || offer.title}
-                      </DropdownLink>
-                    ))}
-                    <DropdownDivider />
-                    <DropdownLink
-                      href="/offers"
-                      order={navbarOffers.length}
-                      strong
-                    >
-                      All offers
-                    </DropdownLink>
-                  </Dropdown>
-                </div>
+                <NavTrigger
+                  label="Offers"
+                  open={menu === "offers"}
+                  active={pathname?.startsWith("/offers")}
+                  {...triggerProps("offers")}
+                />
               ) : (
                 <NavLink
                   href="/offers"
@@ -380,58 +307,11 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 </NavLink>
               )}
 
-              <div className="relative flex">
-                <NavTrigger
-                  label="More"
-                  open={menu === "more"}
-                  {...triggerProps("more")}
-                />
-                <Dropdown open={menu === "more"} align="right">
-                  <div className="xl:hidden">
-                    {WEAVES.map((weave, index) => (
-                      <DropdownLink
-                        key={weave.slug}
-                        href={`/origin/${weave.slug}`}
-                        order={index}
-                      >
-                        {weave.name}
-                      </DropdownLink>
-                    ))}
-                    <DropdownLink href="/combo" order={3}>
-                      Combo deals
-                    </DropdownLink>
-                    <DropdownDivider />
-                  </div>
-                  <DropdownLink
-                    href={ROUTES.COMPARE(compareList)}
-                    hint={
-                      compareList.length ? `${compareList.length}` : undefined
-                    }
-                    order={0}
-                  >
-                    Compare
-                  </DropdownLink>
-                  <DropdownLink href={ROUTES.REFER_AND_EARN} order={1}>
-                    Refer &amp; Earn
-                  </DropdownLink>
-                  <DropdownLink href="/track" order={2}>
-                    Track order
-                  </DropdownLink>
-                  <DropdownDivider />
-                  <DropdownLink href={ROUTES.REVIEWS} order={3}>
-                    Customer reviews
-                  </DropdownLink>
-                  <DropdownLink href={ROUTES.VIDEOS} order={4}>
-                    Videos
-                  </DropdownLink>
-                  <DropdownLink href={ROUTES.BLOGS.HOME} order={5}>
-                    Journal
-                  </DropdownLink>
-                  <DropdownLink href={ROUTES.CONTACT_US} order={6}>
-                    Contact us
-                  </DropdownLink>
-                </Dropdown>
-              </div>
+              <NavTrigger
+                label="More"
+                open={menu === "more"}
+                {...triggerProps("more")}
+              />
             </nav>
 
             <div className="flex items-center lg:gap-1">
@@ -619,69 +499,6 @@ const NavTrigger = ({
     />
   </button>
 );
-
-const Dropdown = ({
-  open,
-  align,
-  wide,
-  children,
-}: {
-  open: boolean;
-  align: "center" | "right";
-  wide?: boolean;
-  children: React.ReactNode;
-}) => {
-  const { shown, closing } = usePresence(open || null, 160);
-  if (!shown) return null;
-  return (
-    <div
-      className={`absolute top-full z-10 pt-2 ${closing ? "pointer-events-none" : ""} ${
-        align === "center" ? "left-1/2 -translate-x-1/2" : "right-0"
-      }`}
-    >
-      <div
-        className={`store-dropdown rounded-2xl bg-white p-2 text-[#200f13] ${
-          wide ? "w-[340px]" : "min-w-[240px]"
-        }`}
-        data-closing={closing || undefined}
-      >
-        {children}
-      </div>
-    </div>
-  );
-};
-
-const DropdownLink = ({
-  href,
-  hint,
-  strong,
-  order = 0,
-  children,
-}: {
-  href: string;
-  hint?: string;
-  strong?: boolean;
-  /** Place in the order the links rise into view. */
-  order?: number;
-  children: React.ReactNode;
-}) => (
-  <Link
-    href={href}
-    style={rise(order)}
-    className={`dropdown-link menu-rise ${strong ? "font-semibold text-[#7a1232]" : ""}`}
-  >
-    <span>{children}</span>
-    {hint ? (
-      <span className="rounded-full bg-[#f3dfe4] px-2 text-xs font-semibold leading-5 text-[#7a1232]">
-        {hint}
-      </span>
-    ) : (
-      <LongArrow className="dropdown-link__arrow" />
-    )}
-  </Link>
-);
-
-const DropdownDivider = () => <div className="mx-3 my-1.5 h-px bg-[#f0dfe3]" />;
 
 /** The word under an action's icon; from lg, where there is room for it. */
 const ActionName = ({ children }: { children: React.ReactNode }) => (
