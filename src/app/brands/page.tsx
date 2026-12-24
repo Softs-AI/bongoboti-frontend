@@ -1,4 +1,6 @@
+import Breadcrumbs from "@/Components/ReusableComponents/Breadcrumbs/Breadcrumbs";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { ROUTES } from "@/Routes";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { getBrandsServer } from "@/services/serverQueries";
 import { getCollectionPageSchema } from "@/utils/seoSchema";
@@ -56,6 +58,11 @@ const Brands = async () => {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      />
+      {/* As on the listing pages, only where there is room for it. */}
+      <Breadcrumbs
+        className="mb-2 mt-2 max-md:hidden md:pt-2"
+        items={[{ label: "Home", href: ROUTES.HOME }, { label: "Brands" }]}
       />
       <h1 className="mt-4 text-xl font-semibold text-gray-900 md:text-2xl">
         Brands in Bangladesh

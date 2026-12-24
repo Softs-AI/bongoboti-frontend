@@ -1,4 +1,5 @@
 import { BASE_URL } from "@/environment/environment";
+import Breadcrumbs from "@/Components/ReusableComponents/Breadcrumbs/Breadcrumbs";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
@@ -117,6 +118,11 @@ const CategoriesPage = async () => {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      />
+      {/* As on the listing pages, only where there is room for it. */}
+      <Breadcrumbs
+        className="mb-2 mt-2 max-md:hidden md:pt-2"
+        items={[{ label: "Home", href: ROUTES.HOME }, { label: "Categories" }]}
       />
       <CategoriesList categories={categories} />
     </ShopLayout>
