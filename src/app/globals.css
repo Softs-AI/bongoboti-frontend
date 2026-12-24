@@ -2772,6 +2772,14 @@ body:has([data-under-header]) .store-header[data-clear] .header-actions::before 
   outline: 2px solid #f3d9a4;
   outline-offset: -4px;
 }
+/* A short page that says so ends where its content ends. */
+.shop-content:has([data-fits-content]) {
+  min-height: 0;
+}
+/* On the cart page the checkout bar stands where the tab bar would. */
+body:has(.cart-checkout-bar) .store-tabbar {
+  display: none;
+}
 .store-scrim[data-closing],
 .store-mega-panel[data-closing] {
   pointer-events: none;

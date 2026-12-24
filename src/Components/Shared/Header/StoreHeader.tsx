@@ -450,7 +450,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
         />
       )}
 
-      <div className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 md:hidden">
+      <div className="store-tabbar fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 md:hidden">
         <BottomBarForMobile />
       </div>
       <Sidebar

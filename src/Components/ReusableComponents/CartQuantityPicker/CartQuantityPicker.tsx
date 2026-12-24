@@ -1,33 +1,61 @@
-import { Minus, Plus } from "lucide-react";
+import styles from "./CartQuantityPicker.module.css";
 
+const Sign = ({ plus }: { plus?: boolean }) => (
+  <svg
+    viewBox="0 0 14 14"
+    width="14"
+    height="14"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    aria-hidden
+  >
+    <path d={plus ? "M7 2v10M2 7h10" : "M2 7h10"} />
+  </svg>
+);
+
+/**
+ * How many of one saree. At `min` or `max` the button only looks spent: it
+ * still answers a click, so that the caller can say why.
+ */
 const CartQuantityPicker = ({
   quantity,
+  min = 1,
+  max,
   onDecrease,
   onIncrease,
 }: {
   quantity: number;
+  min?: number;
+  max?: number;
   onDecrease: () => void;
   onIncrease: () => void;
 }) => (
-  <div className="inline-flex shrink-0 items-center rounded-full bg-[#fbf1f3] p-0.5 sm:p-1">
+  <div className={styles.picker} role="group" aria-label="Quantity">
     <button
       type="button"
       onClick={onDecrease}
       aria-label="Decrease quantity"
-      className="flex h-8 w-8 items-center justify-center rounded-full text-[#7a1232] transition-colors hover:bg-[#7a1232] hover:text-white"
+      data-spent={quantity <= min || undefined}
+      className={styles.step}
     >
-      <Minus className="h-3.5 w-3.5" />
+      <Sign />
     </button>
-    <span className="min-w-[1.5rem] text-center text-[15px] font-semibold tabular-nums text-[#200f13]">
-      {quantity}
+    <span className={styles.window} aria-live="polite">
+      {/* A new key for each number lets it rise in afresh. */}
+      <span key={quantity} className={styles.number}>
+        {quantity}
+      </span>
     </span>
     <button
       type="button"
       onClick={onIncrease}
       aria-label="Increase quantity"
-      className="flex h-8 w-8 items-center justify-center rounded-full text-[#7a1232] transition-colors hover:bg-[#7a1232] hover:text-white"
+      data-spent={(max !== undefined && quantity >= max) || undefined}
+      className={`${styles.step} ${styles.more}`}
     >
-      <Plus className="h-3.5 w-3.5" />
+      <Sign plus />
     </button>
   </div>
 );
