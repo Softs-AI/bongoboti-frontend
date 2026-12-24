@@ -2632,3 +2632,166 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
     transform: translateY(12px);
   }
 }
+
+/* Lively blocks (Lively.tsx): links after a product, Refer & Earn, footer.
+   Parts rise in turn, gold lines draw out, and a light crosses the buttons. */
+.gold-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.gold-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    var(--sheen, rgba(243, 217, 164, 0.5)) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.refer-rewards {
+  position: relative;
+}
+.refer-rewards::before,
+.refer-rewards::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #c9973f;
+  transform-origin: 0 50%;
+}
+.refer-rewards::before {
+  top: 0;
+}
+.refer-rewards::after {
+  bottom: 0;
+}
+.refer-prize {
+  color: transparent;
+  background: linear-gradient(100deg, #5f0e27 42%, #c9973f 50%, #5f0e27 58%)
+    100% 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.footer-edge {
+  position: relative;
+  height: 3px;
+  overflow: hidden;
+  background: #d9b26a;
+}
+.footer-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(to right, transparent, #fff6df, transparent);
+  transform: translateX(-100%);
+}
+.footer-heading::after {
+  transform-origin: 0 50%;
+}
+.footer-link > span {
+  background: linear-gradient(#f3d9a4, #f3d9a4) 0 100% / 0 1px no-repeat;
+  padding-bottom: 3px;
+}
+.footer-link:hover > span,
+.footer-link:focus-visible > span {
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lively-rise {
+    transition:
+      opacity 0.7s ease calc(var(--i, 0) * 70ms),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 70ms);
+  }
+  .lively[data-wait] .lively-rise {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  .refer-rewards::before,
+  .refer-rewards::after,
+  .footer-heading::after {
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+  }
+  .lively[data-wait] .refer-rewards::before,
+  .lively[data-wait] .refer-rewards::after,
+  .lively[data-wait] .footer-heading::after {
+    transform: scaleX(0);
+  }
+  .footer-link > span {
+    display: inline-block;
+    transition:
+      background-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .footer-link:hover > span {
+    transform: translateX(6px);
+  }
+  .lively[data-live] .gold-sheen::after {
+    animation: goldSheen 5.5s ease-in-out calc(1s + var(--i, 0) * 220ms)
+      infinite;
+  }
+  .lively[data-live] .refer-photo {
+    animation: referPhoto 16s ease-in-out infinite alternate;
+  }
+  .lively[data-live] .refer-prize {
+    animation: referPrize 5.5s ease-in-out calc(1s + var(--i, 0) * 500ms)
+      infinite;
+  }
+  .lively[data-live] .refer-cta .menu-arrow {
+    animation: viewArrow 2.6s ease-in-out infinite;
+  }
+  .lively[data-live] .footer-edge::after {
+    animation: footerEdge 6s ease-in-out infinite;
+  }
+  .lively[data-live] .footer-seal {
+    animation: footerSeal 5.5s ease-out calc(1.4s + var(--i, 0) * 350ms)
+      infinite;
+  }
+}
+@keyframes goldSheen {
+  0% {
+    transform: translateX(-120%);
+  }
+  26%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes referPhoto {
+  to {
+    transform: scale(1.07);
+  }
+}
+@keyframes referPrize {
+  0% {
+    background-position: 100% 0;
+  }
+  40%,
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes footerEdge {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(340%);
+  }
+}
+@keyframes footerSeal {
+  0% {
+    box-shadow: 0 0 0 0 rgba(243, 217, 164, 0.5);
+  }
+  25%,
+  100% {
+    box-shadow: 0 0 0 12px rgba(243, 217, 164, 0);
+  }
+}

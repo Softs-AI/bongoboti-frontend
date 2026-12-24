@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import Lively from "@/Components/ReusableComponents/Lively";
+import type { CSSProperties, ReactNode } from "react";
 import { ROUTES } from "@/Routes";
 import { SingleProductDetailsType } from "@/Types/productTypes";
 import { OfferAmount } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
@@ -101,20 +102,31 @@ export function ExploreMore({
     { label: "FAQ", href: ROUTES.FAQ },
   ];
   return (
-    <nav
+    <Lively
+      as="nav"
       aria-label="Explore more on Bongoboti"
       className="mt-6 flex flex-wrap gap-2.5 md:justify-center lg:mt-8"
     >
-      {links.map(({ label, href }) => (
-        <Link
+      {links.map(({ label, href }, index) => (
+        <span
           key={href}
-          href={href}
-          className="inline-flex min-h-[44px] items-center rounded-full border border-solid border-[#dcbf8a] px-5 text-[15px] font-medium text-[#7a1232] transition-colors hover:border-[#5f0e27] hover:bg-[#5f0e27] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538]"
+          className="lively-rise inline-flex"
+          style={{ "--i": index } as CSSProperties}
         >
-          {label}
-        </Link>
+          <Link
+            href={href}
+            className={`gold-sheen inline-flex min-h-[46px] items-center rounded-full border border-solid border-[#c9973f] px-5 text-base font-semibold shadow-[0_8px_18px_-12px_rgba(95,14,39,0.55)] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] lg:px-6 ${
+              // The way back to sarees like this one leads.
+              index
+                ? "bg-[#fbf0f2] text-[#7a1232] hover:bg-[#5f0e27] hover:text-white"
+                : "bg-[#5f0e27] text-white hover:bg-[#8a1538]"
+            }`}
+          >
+            {label}
+          </Link>
+        </span>
       ))}
-    </nav>
+    </Lively>
   );
 }
 
