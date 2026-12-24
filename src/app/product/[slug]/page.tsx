@@ -447,13 +447,13 @@ const ProductDetailsPage = async ({ params }: Props) => {
         productDetails={data}
       />
 
+      <ProductSEOContent product={p} />
+
       <ProductRail
         title="Related sarees"
         products={rails.related}
         accessToken={accessToken}
       />
-
-      <ProductSEOContent product={p} />
 
       <ProductRail
         title="Suggested for you"
