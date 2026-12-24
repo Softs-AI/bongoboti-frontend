@@ -1,18 +1,23 @@
 "use client";
+import { taka } from "@/Components/CartComponents/CartView";
+import cart from "@/Components/CartComponents/CartView.module.css";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { SingleOrderDetails } from "@/Types/orderTypes";
 import { SingleProductOfOrderOrCheckout } from "@/Types/public-types";
 import { gtmDataLayerDataPass } from "@/lib/gtm";
+import { displayFont } from "@/utils/displayFont";
+import { orderDate } from "@/utils/orderDates";
+import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useRef, useState } from "react";
 import ReactDOMServer from "react-dom/server";
 import AdvancePaymentCard from "./AdvancePaymentCard";
 import CelebrationConfettiAnimation from "./CelebrationConfettiAnimation";
-// import CelebrationRibbonsFromBoxAnimation from "./CelebrationRibbonsFromBoxAnimation";
+import styles from "./OrderSuccess.module.css";
 import SingleOrderHtmlInvoice from "./SingleOrderHtmlInvoice";
 import SuccessOrderDetailsViewer from "./SuccessOrderDetailsViewer";
-import SuccessSparkleAnimation from "./SuccessSparkleAnimation";
 import { deleteIncompleteOrdersByPhoneNumberApi } from "@/services/orderServices";
 import { useMutation } from "@tanstack/react-query";
 
@@ -66,7 +71,9 @@ const OrderSuccessOverview = ({ orderDetails, accessToken }: Props) => {
         user_email:
           orderDetails?.email || userHeaderDetails?.userDetails?.email || "",
         user_zip:
-          orderDetails?.zipCode || userHeaderDetails?.userDetails?.zipCode || "",
+          orderDetails?.zipCode ||
+          userHeaderDetails?.userDetails?.zipCode ||
+          "",
         user_district:
           orderDetails?.district ||
           userHeaderDetails?.userDetails?.district ||
@@ -187,130 +194,128 @@ const OrderSuccessOverview = ({ orderDetails, accessToken }: Props) => {
     return URL.createObjectURL(pdfBlob);
   };
 
-  return (
-    <div className="relative min-h-[80vh] px-4 py-10">
-      <SuccessSparkleAnimation />
-      <CelebrationConfettiAnimation />
-      {/* <CelebrationRibbonsFromBoxAnimation /> */}
+  const photos = (orderDetails?.products ?? [])
+    .map((product) => product.mainImageUrl || product.image)
+    .filter(Boolean)
+    .slice(0, 3);
+  const toPay = orderDetails?.dueAmount ?? orderDetails?.totalAmount ?? 0;
 
-      {/*
-        One column on a phone, two from `lg` up.
-        The advance-payment card is first in the DOM on purpose: on a phone that
-        puts the invoice buttons, then the payment options, then the order
-        details — a customer who wants to pay now should not have to scroll past
-        a product list to find the numbers. On a desktop the same order becomes
-        the left column, so both panels sit at the top of the viewport and
-        neither needs scrolling to be seen.
-      */}
-      <div className="relative z-10 mx-auto w-full max-w-[520px] lg:max-w-[1040px]">
-        {/* Success Header */}
-        <div className="mx-auto flex max-w-[520px] flex-col items-center gap-4 pb-2 text-center">
-          <SuccessIcon />
-          <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">
-            Order Placed Successfully!
-          </h1>
-          <p className="text-sm text-gray-500">
-            Thank you for your order. We&apos;ll start processing it right away.
-          </p>
-          <span className="inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-semibold text-primary">
-            Order ID: {orderDetails?.orderId}
-          </span>
-        </div>
-        <div className="mx-auto my-2 flex max-w-[520px] flex-col gap-3 sm:flex-row">
-          <button
-            onClick={handleDownload}
-            disabled={!pdfUrl}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
-          >
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
+  return (
+    <div data-fits-content className="relative pb-4 pt-4 lg:pt-5">
+      <CelebrationConfettiAnimation />
+
+      <section
+        aria-labelledby="order-placed"
+        className={`${cart.summary} ${styles.hero} relative`}
+      >
+        {photos.length ? (
+          <div className={styles.photos}>
+            {photos.map((photo, index) => (
+              <div key={index} className={styles.photo}>
+                <Image
+                  src={generateProductImage(photo)}
+                  alt=""
+                  fill
+                  priority={index === 0}
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover object-[50%_18%]"
+                />
+              </div>
+            ))}
+          </div>
+        ) : null}
+        <div className={styles.text}>
+          <span aria-hidden className={styles.stamp}>
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
               <path
+                pathLength="1"
+                d="m5 12.8 4.6 4.6L19 7.4"
+                stroke="currentColor"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
               />
             </svg>
-            {pdfDownloadButtonLoader
-              ? "Downloading..."
-              : !pdfUrl
-                ? "Preparing Invoice..."
-                : "Download Invoice"}
-          </button>
-          {accessToken && (
-            <Link
-              href={ROUTES.DASHBOARD.ORDERS.HOME}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+          </span>
+          <h1
+            id="order-placed"
+            className={`${displayFont.className} m-0 mt-6 text-[34px] font-semibold leading-tight text-[#f9e7c4] md:text-[44px]`}
+          >
+            Your order is placed
+          </h1>
+          <p className="m-0 mt-3 text-[17px] leading-7 text-[#f7e3e8] md:text-lg">
+            ধন্যবাদ, আপনার অর্ডারটি আমরা পেয়েছি।
+          </p>
+
+          <dl className={styles.facts}>
+            <div>
+              <dt>Order number</dt>
+              <dd>{orderDetails?.orderId}</dd>
+            </div>
+            <div>
+              <dt>Placed on</dt>
+              <dd>{orderDate(orderDetails?.createdAt)}</dd>
+            </div>
+            <div>
+              <dt>{toPay > 0 ? "To pay" : "Payment"}</dt>
+              <dd>{toPay > 0 ? taka(toPay) : "Paid in full"}</dd>
+            </div>
+          </dl>
+
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleDownload}
+              disabled={!pdfUrl}
+              className={`${cart.gold} flex px-8 sm:min-w-[230px]`}
             >
-              My Orders
               <svg
-                className="h-4 w-4"
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
                 fill="none"
-                viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth={2}
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M13 7l5 5m0 0l-5 5m5-5H6"
-                />
+                <path d="M10 3v9.5m-3.8-3.7L10 12.5l3.8-3.7M3.5 16.5h13" />
               </svg>
+              {pdfDownloadButtonLoader
+                ? "Downloading"
+                : pdfUrl
+                  ? "Download invoice"
+                  : "Preparing invoice"}
+            </button>
+            <Link
+              href={
+                accessToken
+                  ? ROUTES.DASHBOARD.ORDERS.HOME
+                  : `${ROUTES.TRACK_ORDER}?orderId=${orderDetails?.orderId}`
+              }
+              className={`${cart.ghost} flex min-h-[58px] px-8`}
+            >
+              {accessToken ? "My orders" : "Track order"}
             </Link>
-          )}
+          </div>
         </div>
+      </section>
 
-        {/*
-          `grid-cols-1` is load-bearing, not redundant. A bare `grid` sizes its
-          one implicit column to the widest content that refuses to shrink —
-          and the order details truncate long product names with
-          `white-space: nowrap`, whose "can't shrink" width is the whole name.
-          That pushed the column past the screen on phones, the browser zoomed
-          out to fit it, and the centred header above appeared shifted left.
-          `grid-cols-1` is `minmax(0, 1fr)`, which caps the column at the
-          container instead.
-        */}
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start">
-          {/* Optional advance payment by bKash / Nagad / bank transfer */}
-          <AdvancePaymentCard
-            orderId={orderDetails?.orderId}
-            deliveryCharge={orderDetails?.deliveryCharge}
-            totalAmount={orderDetails?.totalAmount}
-          />
-
-          {/* Main Card */}
-          <SuccessOrderDetailsViewer orderDetails={orderDetails} />
-        </div>
+      {/* `grid-cols-1` caps the column at the container, so a long product name
+          can't push it past a phone's screen. On a phone the order comes first,
+          the optional payment after it. */}
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2 xl:gap-6">
+        <SuccessOrderDetailsViewer orderDetails={orderDetails} />
+        {/* Optional advance payment by bKash / Nagad / bank transfer */}
+        <AdvancePaymentCard
+          orderId={orderDetails?.orderId}
+          deliveryCharge={orderDetails?.deliveryCharge}
+          totalAmount={orderDetails?.totalAmount}
+        />
       </div>
     </div>
   );
 };
 
 export default OrderSuccessOverview;
-
-const SuccessIcon = () => {
-  return (
-    <div className="relative">
-      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#8a1538] to-[#f3b6c6] shadow-lg shadow-[#f3b6c6]/30">
-        <svg
-          className="h-10 w-10 text-white"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={3}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M5 13l4 4L19 7"
-          />
-        </svg>
-      </div>
-      <div className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-green-400 ring-4 ring-white" />
-    </div>
-  );
-};

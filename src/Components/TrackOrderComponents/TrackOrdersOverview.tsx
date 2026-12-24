@@ -1,101 +1,214 @@
 "use client";
+import { Seal, taka } from "@/Components/CartComponents/CartView";
+import cart from "@/Components/CartComponents/CartView.module.css";
+import card from "@/Components/ReusableComponents/OrderSuccessComponent/OrderSuccess.module.css";
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { SingleOrderDetails } from "@/Types/orderTypes";
+import { displayFont } from "@/utils/displayFont";
+import { orderDate } from "@/utils/orderDates";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import Tracking from "../OrderDetails/Tracking";
+import { useContext, useEffect, useState, type ReactNode } from "react";
+import { OrderUpdates } from "../OrderDetails/Tracking";
 import SuccessOrderDetailsViewer from "../ReusableComponents/OrderSuccessComponent/SuccessOrderDetailsViewer";
-import TitleViewer from "../ReusableComponents/TitleViewer/TitleViewer";
-import TrackingProgressStepper from "./TrackingProgressStepper";
+import styles from "./TrackOrder.module.css";
+import TrackingProgressStepper, {
+  trackingHeadline,
+} from "./TrackingProgressStepper";
+
+interface Props {
+  orderDetails?: SingleOrderDetails;
+  orderId: string;
+  phone: string;
+  hideSearchBar?: boolean;
+}
+
+const SearchForm = ({ orderId, phone }: { orderId: string; phone: string }) => {
+  const router = useRouter();
+  const [typedId, setTypedId] = useState(orderId);
+  const [typedPhone, setTypedPhone] = useState(phone);
+
+  useEffect(() => {
+    setTypedId(orderId);
+    setTypedPhone(phone);
+  }, [orderId, phone]);
+
+  const isEmpty = !typedId.trim() && !typedPhone.trim();
+
+  return (
+    <form
+      role="search"
+      className={styles.search}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (isEmpty) return;
+        const query = new URLSearchParams();
+        if (typedId.trim()) query.set("orderId", typedId.trim());
+        if (typedPhone.trim()) query.set("phone", typedPhone.trim());
+        router.push(`/track?${query}`);
+      }}
+    >
+      <label>
+        Order number
+        <input
+          type="text"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          placeholder="BB-000000"
+          value={typedId}
+          onChange={(event) => setTypedId(event.target.value)}
+        />
+      </label>
+      <label>
+        Phone number
+        <input
+          type="tel"
+          autoComplete="tel"
+          placeholder="01XXXXXXXXX"
+          value={typedPhone}
+          onChange={(event) => setTypedPhone(event.target.value)}
+        />
+      </label>
+      <button
+        type="submit"
+        disabled={isEmpty}
+        className={`${cart.main} menu-arrow-host flex pl-7`}
+      >
+        Track
+        <Seal />
+      </button>
+    </form>
+  );
+};
+
+/** The burgundy card in its gold frame, with sarees at its right edge. */
+const PhotoCard = ({
+  photos,
+  photoClass = "",
+  children,
+}: {
+  photos: string[];
+  photoClass?: string;
+  children: ReactNode;
+}) => (
+  <section className={`${cart.summary} ${card.hero} relative`}>
+    {photos.length ? (
+      <div className={`${card.photos} ${photoClass}`}>
+        {photos.map((photo, index) => (
+          <div key={photo} className={card.photo}>
+            <Image
+              src={generateProductImage(photo)}
+              alt=""
+              fill
+              priority={index === 0}
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover object-[50%_18%]"
+            />
+          </div>
+        ))}
+      </div>
+    ) : null}
+    <div className={card.text}>{children}</div>
+  </section>
+);
 
 const TrackOrdersOverview = ({
   orderDetails,
   orderId,
   phone,
   hideSearchBar = false,
-}: {
-  orderDetails?: SingleOrderDetails;
-  orderId: string;
-  phone: string;
-  hideSearchBar?: boolean;
-}) => {
-  const router = useRouter();
-  const [changedOrderId, setChangedOrderId] = useState<string>();
-  const [changedPhoneNumber, setChangedPhoneNumber] = useState<string>();
-  useEffect(() => {
-    setChangedOrderId(orderId);
-    setChangedPhoneNumber(phone);
-  }, [phone, orderId]);
+}: Props) => {
+  const { categories }: ContextDataType = useContext(LocalDataContext);
+
+  if (!orderDetails?.orderId) {
+    const isSearched = Boolean(orderId || phone);
+    return (
+      <div data-fits-content className="pb-4 pt-4 lg:pt-5">
+        <PhotoCard
+          photos={(categories ?? [])
+            .map((category) => category.imageUrl)
+            .filter(Boolean)
+            .slice(0, 3)}
+        >
+          <h1
+            className={`${displayFont.className} m-0 text-[34px] font-semibold leading-tight text-[#f9e7c4] md:text-[44px]`}
+          >
+            {isSearched ? "We couldn't find that order" : "Track your order"}
+          </h1>
+          <p
+            role={isSearched ? "status" : undefined}
+            className="m-0 mb-7 mt-3 max-w-[46ch] text-[17px] leading-7 text-[#f7e3e8] md:text-lg"
+          >
+            {isSearched
+              ? "Check the order number and the phone number you ordered with, then try again."
+              : "অর্ডার নাম্বার অথবা মোবাইল নাম্বার দিয়ে আপনার অর্ডারটি খুঁজুন।"}
+          </p>
+          <SearchForm orderId={orderId} phone={phone} />
+        </PhotoCard>
+      </div>
+    );
+  }
+
+  const { title, bangla } = trackingHeadline(orderDetails.orderStatus);
+  const toPay = orderDetails.dueAmount ?? orderDetails.totalAmount ?? 0;
+  const photos = Array.from(
+    new Set(
+      orderDetails.products
+        ?.map((product) => product.mainImageUrl || product.image)
+        .filter(Boolean),
+    ),
+  ).slice(0, 3);
 
   return (
-    <div>
-      {/* Inline search bar */}
-      {!hideSearchBar && (
-        <div className="mt-4 flex items-center justify-center px-4">
-          <div className="flex w-full max-w-[600px] items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 shadow-sm transition-shadow focus-within:border-[#8a1538] focus-within:shadow-md">
-            <input
-              type="text"
-              placeholder="Order ID"
-              value={changedOrderId}
-              onChange={(e) => setChangedOrderId(e.target.value)}
-              className="min-w-0 flex-1 border-none bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-400"
-            />
-            <div className="h-5 w-px bg-gray-200" />
-            <input
-              type="text"
-              placeholder="Phone Number"
-              value={changedPhoneNumber}
-              onChange={(e) => setChangedPhoneNumber(e.target.value)}
-              className="min-w-0 flex-1 border-none bg-transparent text-sm text-gray-700 outline-none placeholder:text-gray-400"
-            />
-            <button
-              type="button"
-              className="bg-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition-opacity hover:opacity-90"
-              onClick={() =>
-                router.push(
-                  `/track?orderId=${changedOrderId}&phone=${changedPhoneNumber}`,
-                )
-              }
-            >
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </button>
-          </div>
+    <div data-fits-content className="pb-4 pt-4 lg:pt-5">
+      <div className="mb-5 grid grid-cols-1 items-center gap-4 lg:mb-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)] lg:gap-8">
+        <div className="flex items-center gap-6">
+          <h1
+            className={`${displayFont.className} m-0 text-[34px] font-semibold leading-tight text-[#5f0e27] md:text-[42px]`}
+          >
+            Track order
+          </h1>
+          <span aria-hidden className={`${cart.thread} lg:hidden xl:block`} />
         </div>
-      )}
-      {orderDetails?.orderId ? (
-        <>
-          <TrackingProgressStepper orderStatus={orderDetails.orderStatus} />
-          <Tracking orderDetails={orderDetails!} />
+        {hideSearchBar ? null : <SearchForm orderId={orderId} phone={phone} />}
+      </div>
 
-          <div className="mt-4">
-            <TitleViewer
-              titleTwo="Order Details"
-              titleOne=""
-              seeAllButton={false}
-            />
-            <SuccessOrderDetailsViewer orderDetails={orderDetails} />
+      <PhotoCard photos={photos} photoClass={styles.wideOnly}>
+        <h2
+          className={`${displayFont.className} m-0 text-[30px] font-semibold leading-tight text-[#f9e7c4] md:text-[38px]`}
+        >
+          {title}
+        </h2>
+        {bangla ? (
+          <p className="m-0 mt-2 text-[17px] leading-7 text-[#f7e3e8]">
+            {bangla}
+          </p>
+        ) : null}
+        <TrackingProgressStepper orderStatus={orderDetails.orderStatus} />
+        <dl className={card.facts}>
+          <div>
+            <dt>Order number</dt>
+            <dd>{orderDetails.orderId}</dd>
           </div>
-        </>
-      ) : orderId || phone ? (
-        <div className="mt-8 text-center text-gray-500">
-          No order found with the provided Order ID and Phone Number.
-        </div>
-      ) : (
-        <div className="mt-8 text-center text-gray-500">
-          Please enter your Order ID or Phone Number to track your order.
-        </div>
-      )}
+          <div>
+            <dt>Placed on</dt>
+            <dd>{orderDate(orderDetails.createdAt)}</dd>
+          </div>
+          <div>
+            <dt>{toPay > 0 ? "To pay" : "Payment"}</dt>
+            <dd>{toPay > 0 ? taka(toPay) : "Paid in full"}</dd>
+          </div>
+        </dl>
+      </PhotoCard>
+
+      <div className="mt-5">
+        <SuccessOrderDetailsViewer
+          orderDetails={orderDetails}
+          updates={<OrderUpdates orderDetails={orderDetails} />}
+        />
+      </div>
     </div>
   );
 };

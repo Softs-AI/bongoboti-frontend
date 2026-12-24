@@ -1,94 +1,36 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import styles from "./OrderSuccess.module.css";
 
-const CONFETTI_COUNT = 36;
-const COLORS = [
-  "#FFD700",
-  "#FF69B4",
-  "#00CFFF",
-  "#8a1538",
-  "#f3b6c6",
-  "#7CFC00",
-  "#FF6347",
-  "#8A2BE2",
-];
+const PETAL_COUNT = 30;
+const COLORS = ["#f3d9a4", "#d9b26a", "#c23a62", "#8a1538", "#f3b6c6"];
 
-function getRandom(min: number, max: number) {
-  return Math.random() * (max - min) + min;
-}
+const between = (min: number, max: number) => Math.random() * (max - min) + min;
 
-const CelebrationConfettiAnimation: React.FC = () => {
-  const [confetti, setConfetti] = useState<any[]>([]);
+/** Petals falling once over the page. Made after mount: they are random. */
+const CelebrationConfettiAnimation = () => {
+  const [petals, setPetals] = useState<React.CSSProperties[]>([]);
 
   useEffect(() => {
-    const arr = Array.from({ length: CONFETTI_COUNT }).map((_, i) => ({
-      left: getRandom(0, 100),
-      size: getRandom(8, 18),
-      delay: getRandom(0, 0.7),
-      duration: getRandom(1.8, 2.8),
-      rotate: getRandom(0, 360),
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      fallDistance: getRandom(60, 90),
-      shape: Math.random() > 0.5 ? "rect" : "circle",
-    }));
-    setConfetti(arr);
+    setPetals(
+      Array.from({ length: PETAL_COUNT }, (_, index) => {
+        const size = between(9, 17);
+        return {
+          left: `${between(0, 97)}%`,
+          width: size,
+          height: size,
+          background: COLORS[index % COLORS.length],
+          animationDuration: `${between(3, 5)}s`,
+          animationDelay: `${between(0.2, 1.8)}s`,
+        };
+      }),
+    );
   }, []);
 
   return (
-    <div
-      style={{
-        pointerEvents: "none",
-        position: "absolute",
-        left: 0,
-        top: 0,
-        width: "100%",
-        height: "100%",
-        zIndex: 11,
-        overflow: "hidden",
-      }}
-    >
-      {confetti.map((c, i) => (
-        <span
-          key={i}
-          style={{
-            position: "absolute",
-            left: `${c.left}%`,
-            top: 0,
-            width: c.size,
-            height: c.size,
-            opacity: 0.85,
-            animation: `confetti-fall ${c.duration}s ${c.delay}s both`,
-            transform: `rotate(${c.rotate}deg)`,
-          }}
-        >
-          {c.shape === "rect" ? (
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                background: c.color,
-                borderRadius: 2,
-              }}
-            />
-          ) : (
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                background: c.color,
-                borderRadius: "50%",
-              }}
-            />
-          )}
-        </span>
+    <div aria-hidden className={styles.petals}>
+      {petals.map((style, index) => (
+        <span key={index} style={style} />
       ))}
-      <style>{`
-        @keyframes confetti-fall {
-          0% { opacity: 0; transform: translateY(-20px) scale(1) rotate(0deg); }
-          10% { opacity: 1; }
-          80% { opacity: 1; }
-          100% { opacity: 0; transform: translateY(80vh) scale(0.8) rotate(360deg); }
-        }
-      `}</style>
     </div>
   );
 };
