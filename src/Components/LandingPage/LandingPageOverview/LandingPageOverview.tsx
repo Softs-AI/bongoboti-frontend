@@ -26,7 +26,7 @@ import NewCollectionShowcase, {
  * offers sit in the first viewport and always render, so there was nothing to
  * defer: rendering them in the shell removes the placeholder and the swap. */
 import SpecialOfferSection from "./SpecialOfferSection";
-import LandingPageBannerTwo from "../LandingPageBanner/LandingPageBannerTwo";
+import FilmBanner from "../FilmBanner/FilmBanner";
 import {
   HomepageBlogCard,
   HomepageReviewCard,
@@ -140,9 +140,32 @@ const LandingPageOverview = ({
 
   return (
     <div>
-      <LandingPageBannerTwo banners={homepageContent?.banners} />
+      {/* The admin's banner slider is hidden while the film is up. To bring it
+          back: <LandingPageBannerTwo banners={homepageContent?.banners} /> from
+          "../LandingPageBanner/LandingPageBannerTwo". */}
+      <FilmBanner
+        priority
+        film="saree-models-*-v2"
+        alt="A smiling woman in a lavender embroidered outfit and gold jewellery"
+        title="Wear your elegance"
+        link={{ href: ROUTES.PRODUCTS.HOME, label: "Shop sarees" }}
+        frameClass="sm:aspect-video lg:aspect-[20/9] lg:max-h-[calc(100svh-150px)] lg:min-h-[420px]"
+        filmClass="sm:object-[50%_20%]"
+      />
       <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         <NewCollectionShowcase items={newCollection} />
+      </div>
+      <div className="mt-8 md:mt-12">
+        <FilmBanner
+          film="saree-hero-*-v1"
+          alt="A bride in a white and red laal par silk saree with gold jewellery"
+          title="Every weave, up close"
+          link={{ href: ROUTES.CATEGORIES, label: "See all categories" }}
+          frameClass="sm:aspect-video lg:aspect-[8/3]"
+          filmClass="sm:object-[72%_50%]"
+        />
+      </div>
+      <div className="px-2 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
         <BestSellersCarousel items={bestSellers} />
         <div className="mt-2 md:mt-4">
           <TitleViewer

@@ -18,6 +18,20 @@ const nextConfig = {
   },
   ...(isProd ? { output: "standalone" } : {}),
   compress: true,
+  // The hero film: file names carry a version, so browsers may keep them.
+  async headers() {
+    return [
+      {
+        source: "/video/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
   serverExternalPackages: [
     "@react-pdf/renderer",
     "html2canvas",
