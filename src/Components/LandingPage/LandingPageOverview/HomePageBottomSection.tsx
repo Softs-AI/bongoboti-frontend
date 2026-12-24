@@ -1,54 +1,195 @@
+import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { displayFont } from "@/utils/displayFont";
+import Image from "next/image";
 import Link from "next/link";
-import { FaCheckCircle, FaClock, FaGift, FaShippingFast } from "react-icons/fa";
+import { ReactNode } from "react";
+import { getSarees } from "../Showcases/getSarees";
+import SectionHeader from "../Showcases/SectionHeader";
+import { RingLink } from "../Showcases/shared";
+import { titleClass } from "../Showcases/titleClass";
 
 const linkClass =
-  "text-primary font-medium underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary";
-const serviceHighlights = [
+  "font-medium text-[#8a1538] underline decoration-[#d9b26a] decoration-2 underline-offset-4 transition-colors hover:decoration-[#8a1538]";
+const bodyClass = "m-0 text-base leading-relaxed text-[#4a3d41] lg:text-lg";
+const sideClass = "px-4 sm:px-6 lg:px-10 xl:px-16";
+
+const Dhakai = ({ children = "Dhakai" }: { children?: ReactNode }) => (
+  <Link href="/origin/dhakai" className={linkClass}>
+    {children}
+  </Link>
+);
+const Tangail = ({ children = "Tangail" }: { children?: ReactNode }) => (
+  <Link href="/origin/tangail" className={linkClass}>
+    {children}
+  </Link>
+);
+const Benarasi = ({ children = "Benarasi" }: { children?: ReactNode }) => (
+  <Link href="/origin/benarasi" className={linkClass}>
+    {children}
+  </Link>
+);
+
+/** `saree` is the photo that shows the weave best; without it, the first one. */
+const WEAVES = [
   {
-    title: "Fastest Delivery",
-    description: "We offer fastest delivery all over Bangladesh.",
-    icon: FaShippingFast,
+    origin: "Dhakai",
+    saree: "black-pink-jamdani-saree",
+    label: "Dhakai Jamdani sarees",
+    desc: "Fine muslin with woven motifs",
+    href: "/origin/dhakai",
   },
   {
-    title: "24/7 Support",
-    description:
-      "We offer 24/7 service, so you can get the help you need when you need it.",
-    icon: FaClock,
+    origin: "Tangail",
+    saree: "white-orange-tangail-saree",
+    // She stands far off in this photo; drawn closer to match the others.
+    photoClass: "origin-[48%_100%] scale-[1.45] object-[50%_60%] max-sm:object-[50%_48%]",
+    label: "Tangail sarees",
+    desc: "Soft cotton & silk, bold borders",
+    href: "/origin/tangail",
   },
   {
-    title: "Authenticity",
-    description:
-      "Our products are genuine and guaranteed to be 100% authentic.",
-    icon: FaCheckCircle,
+    origin: "Benarasi",
+    saree: "mint-green-katan-banarasi-silk-saree",
+    label: "Benarasi sarees",
+    desc: "Rich katan with zari work",
+    href: "/origin/benarasi",
+  },
+];
+
+/** Stands beside "Why choose Bongoboti"; one of the Benarasi sarees. */
+const WHY_SAREE = "red-pink-bridal-banarasi-saree";
+
+const OCCASIONS = [
+  {
+    label: "Wedding sarees",
+    desc: "Bridal and festive favourites",
+    href: "/products?occasion=Wedding",
   },
   {
-    title: "Free Gift",
-    description: "We reward our customers with free gifts for their loyalty.",
-    icon: FaGift,
+    label: "Eid & Puja sarees",
+    desc: "Festive colours and finishes",
+    href: "/products?occasion=Eid",
   },
-] as const;
-const HomePageBottomSection = () => {
+  {
+    label: "Daily wear sarees",
+    desc: "Light, breathable and easy to care for",
+    href: "/products?occasion=Daily%20Wear",
+  },
+];
+
+const REASONS: { title: string; text: ReactNode }[] = [
+  {
+    title: "100% authentic handloom sarees",
+    text: "Bongoboti offers genuine Dhakai, Tangail and Benarasi sarees sourced directly from trusted weavers and sellers.",
+  },
+  {
+    title: "A wide range of weaves and fabrics",
+    text: (
+      <>
+        Explore <Dhakai />, <Tangail /> and <Benarasi /> sarees in silk, cotton,
+        katan, muslin and georgette.
+      </>
+    ),
+  },
+  {
+    title: "Delivery across Bangladesh",
+    text: "Customers from Dhaka, Chattogram, Sylhet, Rajshahi, Khulna and other cities can easily order their favourite sarees online.",
+  },
+  {
+    title: "Fair prices and festive offers",
+    text: (
+      <>
+        Bongoboti regularly offers{" "}
+        <Link href="/offers" className={linkClass}>
+          discounts and special deals
+        </Link>{" "}
+        around Eid, Puja and the wedding season.
+      </>
+    ),
+  },
+  {
+    title: "Easy online shopping",
+    text: (
+      <>
+        Browse sarees by{" "}
+        <Link href="/categories" className={linkClass}>
+          category
+        </Link>
+        , occasion, fabric or weave, making it easier to find the perfect saree.
+      </>
+    ),
+  },
+];
+
+const CHOOSING: { step: string; text: ReactNode }[] = [
+  {
+    step: "Pick the occasion",
+    text: "Wedding, Eid, Puja, party or daily wear decides how rich the saree should look.",
+  },
+  {
+    step: "Choose the fabric",
+    text: "Silk and katan for grandeur, cotton and muslin for comfort in the heat.",
+  },
+  {
+    step: "Select the weave",
+    text: (
+      <>
+        <Dhakai>Dhakai Jamdani</Dhakai>, <Tangail /> or <Benarasi />.
+      </>
+    ),
+  },
+  {
+    step: "Match the colour",
+    text: "Check the product photos; shades may look slightly different on different screens.",
+  },
+  {
+    step: "Check the care details",
+    text: "Each product page lists how to wash or dry-clean and store your saree.",
+  },
+];
+
+/**
+ * Everything on the homepage between the showcases and the footer: what the
+ * shop sells and why, in words that search engines read too.
+ */
+const HomePageBottomSection = async () => {
+  const lists = await Promise.all(
+    WEAVES.map((weave) => getSarees("origin", weave.origin)),
+  );
+  const photos = WEAVES.map(
+    (weave, index) =>
+      (lists[index].find((s) => s.slug === weave.saree) ?? lists[index][0])
+        ?.mainImageUrl,
+  );
+  const whyPhoto = lists.flat().find((s) => s.slug === WHY_SAREE)?.mainImageUrl;
+
   return (
     <>
-      <section className="mt-16 w-full px-2 pb-16 text-[#4a3d41] sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32">
-        {/* ───── Hero heading ───── */}
-        <div className="mb-10 text-center">
-          <h1
-            className={`${displayFont.className} mx-auto max-w-5xl text-[28px] font-medium leading-tight tracking-[-0.01em] text-[#5f0e27] [text-wrap:balance] md:text-[40px] lg:text-[48px]`}
-          >
+      {/* What the shop is */}
+      <section
+        className={`grid gap-6 bg-white py-10 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:py-20 xl:gap-24 ${sideClass}`}
+      >
+        <div>
+          <h1 className={`${titleClass} text-[#5f0e27]`}>
             Buy authentic Dhakai, Tangail &amp; Benarasi sarees in Bangladesh
           </h1>
-          <h2 className="mt-4 text-lg font-medium text-[#6b5a5f] md:text-xl">
+          <span
+            aria-hidden
+            className="mt-5 block h-[2px] w-28 bg-[linear-gradient(to_right,#c9973f,#f3d9a4)] lg:mt-8 lg:w-44"
+          />
+        </div>
+        <div className="space-y-4 lg:space-y-6 lg:pt-2">
+          <h2
+            className={`${displayFont.className} m-0 text-[21px] font-medium leading-snug text-[#8a1538] [text-wrap:balance] lg:text-[clamp(26px,2.1vw,34px)]`}
+          >
             Handloom sarees for weddings, Eid, Puja and everyday elegance
           </h2>
-        </div>
-
-        {/* ───── Intro paragraphs ───── */}
-        <div className="space-y-4 text-base leading-relaxed md:text-lg">
-          <p>
+          <p className={bodyClass}>
             If you are looking for{" "}
-            <strong>authentic handloom sarees in Bangladesh</strong>,{" "}
+            <strong className="font-semibold text-[#2b1016]">
+              authentic handloom sarees in Bangladesh
+            </strong>
+            ,{" "}
             <Link href="/" className={linkClass}>
               Bongoboti
             </Link>{" "}
@@ -57,8 +198,7 @@ const HomePageBottomSection = () => {
             wear a piece of Bengal&apos;s weaving heritage on your most
             important days.
           </p>
-
-          <p>
+          <p className={bodyClass}>
             The Dhakai Jamdani, a muslin weave recognised by UNESCO, the soft
             and colourful Tangail cotton and silk, and the rich Benarasi katan
             with gold-toned zari are loved across Bangladesh for their
@@ -69,325 +209,236 @@ const HomePageBottomSection = () => {
             and order with confidence from anywhere in the country.
           </p>
         </div>
+      </section>
 
-        {/* ───── Weaves section ───── */}
-        <div className="mt-12">
-          <h2
-            className={`${displayFont.className} mb-4 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
-          >
-            Authentic sarees from Bengal&apos;s finest weaves
-          </h2>
-
-          <div className="space-y-4 text-base leading-relaxed md:text-lg">
-            <p>
-              At Bongoboti, every saree is selected for genuine weave, fabric
-              quality and finish. Our collection includes{" "}
-              <Link href="/origin/dhakai" className={linkClass}>
-                Dhakai Jamdani
-              </Link>
-              ,{" "}
-              <Link href="/origin/tangail" className={linkClass}>
-                Tangail sarees
-              </Link>{" "}
-              and{" "}
-              <Link href="/origin/benarasi" className={linkClass}>
-                Benarasi sarees
-              </Link>
-              , in silk, cotton, katan, muslin and georgette.
-            </p>
-
-            <p>
-              Whether you are shopping for a bridal saree, an Eid outfit, a Puja
-              look, a party saree or a light cotton for daily wear, you will
-              find something that suits the occasion. Each product page lists
-              the fabric, weave and care details so you know exactly what you
-              are buying.
-            </p>
-          </div>
-
-          {/* ── Weave cards ── */}
-          <h3 className="mb-4 mt-8 text-lg font-semibold text-[#2b1016]">
-            Popular collections
-          </h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                label: "Dhakai Jamdani sarees",
-                desc: "Fine muslin with woven motifs",
-                href: "/origin/dhakai",
-              },
-              {
-                label: "Tangail sarees",
-                desc: "Soft cotton & silk, bold borders",
-                href: "/origin/tangail",
-              },
-              {
-                label: "Benarasi sarees",
-                desc: "Rich katan with zari work",
-                href: "/origin/benarasi",
-              },
-              {
-                label: "Wedding sarees",
-                desc: "Bridal and festive favourites",
-                href: "/products?occasion=Wedding",
-              },
-              {
-                label: "Eid & Puja sarees",
-                desc: "Festive colours and finishes",
-                href: "/products?occasion=Eid",
-              },
-              {
-                label: "Daily wear sarees",
-                desc: "Light, breathable and easy to care for",
-                href: "/products?occasion=Daily%20Wear",
-              },
-            ].map((cat) => (
-              <Link
-                key={cat.href}
-                href={cat.href}
-                className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm transition-all hover:border-primary/30 hover:shadow-md"
-              >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-lg text-primary transition-colors group-hover:bg-primary/20">
-                  ✦
-                </span>
-                <span>
-                  <span className="block text-base font-semibold text-[#2b1016] group-hover:text-primary">
-                    {cat.label}
-                  </span>
-                  <span className="block text-sm text-[#6b5a5f]">
-                    {cat.desc}
-                  </span>
-                </span>
-              </Link>
-            ))}
-          </div>
-
-          <p className="mt-6 text-base leading-relaxed text-[#4a3d41] md:text-lg">
-            These carefully curated sarees make it easy to find the right drape
-            for every celebration.
+      {/* The three weaves */}
+      <section
+        aria-labelledby="weaves-heading"
+        className={`bg-white pb-10 lg:pb-16 ${sideClass}`}
+      >
+        <SectionHeader
+          id="weaves-heading"
+          title="Authentic sarees from Bengal's finest weaves"
+          titleClassName="!shrink"
+          link={{ href: "/products", label: "See all sarees", short: true }}
+        />
+        <div className="mt-3 grid gap-4 lg:mt-5 lg:grid-cols-2 lg:gap-16 xl:gap-24">
+          <p className={bodyClass}>
+            At Bongoboti, every saree is selected for genuine weave, fabric
+            quality and finish. Our collection includes{" "}
+            <Dhakai>Dhakai Jamdani</Dhakai>, <Tangail>Tangail sarees</Tangail>{" "}
+            and <Benarasi>Benarasi sarees</Benarasi>, in silk, cotton, katan,
+            muslin and georgette.
+          </p>
+          <p className={bodyClass}>
+            Whether you are shopping for a bridal saree, an Eid outfit, a Puja
+            look, a party saree or a light cotton for daily wear, you will find
+            something that suits the occasion. Each product page lists the
+            fabric, weave and care details so you know exactly what you are
+            buying.
           </p>
         </div>
 
-        {/* ───── Why Choose Bongoboti ───── */}
-        <div className="mt-12">
-          <h2
-            className={`${displayFont.className} mb-6 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
-          >
+        <h3 className="sr-only">Popular collections</h3>
+        <ul className="m-0 mt-6 grid list-none gap-3 p-0 sm:grid-cols-3 sm:gap-5 lg:mt-10 lg:gap-6 xl:gap-8">
+          {WEAVES.map((weave, index) => (
+            <li key={weave.href} className="m-0">
+              <Link
+                href={weave.href}
+                className="group relative block aspect-[5/4] overflow-hidden rounded-2xl bg-[#5f0e27] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] sm:aspect-[4/5]"
+              >
+                {photos[index] ? (
+                  <span className="absolute inset-0 transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
+                    <Image
+                      src={generateProductImage(photos[index])}
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 46vw, 145vw"
+                      className={`object-cover ${
+                        weave.photoClass ?? "object-[50%_25%]"
+                      }`}
+                    />
+                  </span>
+                ) : null}
+                <span className="absolute inset-x-0 bottom-0 block bg-[linear-gradient(to_top,rgba(43,8,20,0.9),rgba(43,8,20,0.6)_50%,transparent)] px-5 pb-5 pt-20 lg:px-7 lg:pb-7 lg:pt-28">
+                  <span
+                    className={`${displayFont.className} block text-[26px] font-medium leading-tight lg:text-[clamp(28px,2.4vw,40px)]`}
+                  >
+                    {weave.label}
+                  </span>
+                  <span className="mt-1.5 block text-base text-[#f8ecef] lg:text-lg">
+                    {weave.desc}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <ul className="m-0 mt-6 grid list-none p-0 sm:grid-cols-3 sm:gap-5 lg:mt-10 lg:gap-6 xl:gap-8">
+          {OCCASIONS.map((item) => (
+            <li
+              key={item.href}
+              className="m-0 border-0 border-t border-solid border-[#e6cfa3]"
+            >
+              <Link
+                href={item.href}
+                className="group block py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] lg:py-6"
+              >
+                <span
+                  className={`${displayFont.className} block text-[22px] font-medium leading-tight text-[#5f0e27] decoration-[#d9b26a] decoration-2 underline-offset-8 group-hover:underline lg:text-[clamp(24px,1.9vw,32px)]`}
+                >
+                  {item.label}
+                </span>
+                <span className="mt-1.5 block text-base text-[#4a3d41] lg:mt-2 lg:text-lg">
+                  {item.desc}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className={`${bodyClass} mt-3 lg:mt-4`}>
+          These carefully curated sarees make it easy to find the right drape
+          for every celebration.
+        </p>
+      </section>
+
+      {/* Why this shop: the mirror image of "From your order to your door" */}
+      <section
+        aria-labelledby="why-heading"
+        className={`bg-[#fbf4f5] ${
+          whyPhoto ? "lg:grid lg:grid-cols-[7fr_5fr]" : ""
+        }`}
+      >
+        <div className="px-4 py-10 sm:px-6 lg:px-10 lg:py-16 xl:px-16 xl:py-20">
+          <h2 id="why-heading" className={`${titleClass} text-[#5f0e27]`}>
             Why choose Bongoboti for sarees in Bangladesh
           </h2>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {[
-              {
-                title: "100% authentic handloom sarees",
-                text: "Bongoboti offers genuine Dhakai, Tangail and Benarasi sarees sourced directly from trusted weavers and sellers.",
-              },
-              {
-                title: "A wide range of weaves and fabrics",
-                text: (
-                  <>
-                    Explore{" "}
-                    <Link href="/origin/dhakai" className={linkClass}>
-                      Dhakai
-                    </Link>
-                    ,{" "}
-                    <Link href="/origin/tangail" className={linkClass}>
-                      Tangail
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/origin/benarasi" className={linkClass}>
-                      Benarasi
-                    </Link>{" "}
-                    sarees in silk, cotton, katan, muslin and georgette.
-                  </>
-                ),
-              },
-              {
-                title: "Delivery across Bangladesh",
-                text: "Customers from Dhaka, Chattogram, Sylhet, Rajshahi, Khulna and other cities can easily order their favourite sarees online.",
-              },
-              {
-                title: "Fair prices and festive offers",
-                text: (
-                  <>
-                    Bongoboti regularly offers{" "}
-                    <Link href="/offers" className={linkClass}>
-                      discounts and special deals
-                    </Link>{" "}
-                    around Eid, Puja and the wedding season.
-                  </>
-                ),
-              },
-              {
-                title: "Easy online shopping",
-                text: (
-                  <>
-                    Browse sarees by{" "}
-                    <Link href="/categories" className={linkClass}>
-                      category
-                    </Link>
-                    , occasion, fabric or weave, making it easier to find the
-                    perfect saree.
-                  </>
-                ),
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl border border-[#f0dfe3] bg-white p-5 last:md:col-span-2"
+          <ul className="m-0 mt-3 list-none p-0 lg:mt-6">
+            {REASONS.map((reason, index) => (
+              <li
+                key={reason.title}
+                className={`m-0 grid gap-y-1.5 py-5 xl:grid-cols-[5fr_6fr] xl:gap-x-12 xl:py-7 ${
+                  index ? "border-0 border-t border-solid border-[#e6cfa3]" : ""
+                }`}
               >
-                <h3 className="mb-2 text-lg font-semibold text-[#2b1016]">
-                  {item.title}
+                <h3
+                  className={`${displayFont.className} m-0 text-[22px] font-medium leading-tight text-[#2b1016] [text-wrap:balance] lg:text-[clamp(24px,1.9vw,32px)]`}
+                >
+                  {reason.title}
                 </h3>
-                <p className="text-base leading-relaxed text-[#4a3d41]">
-                  {item.text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ───── How to choose ───── */}
-        <div className="mt-12">
-          <h2
-            className={`${displayFont.className} mb-4 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
-          >
-            How to choose your perfect saree
-          </h2>
-          <p className="mb-6 text-base leading-relaxed md:text-lg">
-            Choosing a saree is easier when you decide in a few simple steps. At
-            Bongoboti, you can follow this order:
-          </p>
-
-          <ol className="space-y-3">
-            {[
-              {
-                step: "Pick the occasion",
-                text: "Wedding, Eid, Puja, party or daily wear decides how rich the saree should look.",
-              },
-              {
-                step: "Choose the fabric",
-                text: "Silk and katan for grandeur, cotton and muslin for comfort in the heat.",
-              },
-              {
-                step: "Select the weave",
-                text: (
-                  <>
-                    <Link href="/origin/dhakai" className={linkClass}>
-                      Dhakai Jamdani
-                    </Link>
-                    ,{" "}
-                    <Link href="/origin/tangail" className={linkClass}>
-                      Tangail
-                    </Link>{" "}
-                    or{" "}
-                    <Link href="/origin/benarasi" className={linkClass}>
-                      Benarasi
-                    </Link>
-                    .
-                  </>
-                ),
-              },
-              {
-                step: "Match the colour",
-                text: "Check the product photos; shades may look slightly different on different screens.",
-              },
-              {
-                step: "Check the care details",
-                text: "Each product page lists how to wash or dry-clean and store your saree.",
-              },
-            ].map((item, i) => (
-              <li key={item.step} className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
-                  {i + 1}
-                </span>
-                <p className="pt-1 text-base leading-relaxed md:text-lg">
-                  <strong className="font-semibold text-[#2b1016]">
-                    {item.step}.
-                  </strong>{" "}
-                  {item.text}
-                </p>
+                <p className={bodyClass}>{reason.text}</p>
               </li>
             ))}
-          </ol>
-
-          <p className="mt-6 text-base leading-relaxed text-[#4a3d41] md:text-lg">
-            Following these steps helps you choose a saree you will enjoy
-            wearing for years.
-          </p>
+          </ul>
         </div>
+        {whyPhoto ? (
+          <div className="relative aspect-square overflow-hidden bg-[#f3dfe4] sm:aspect-[16/10] lg:aspect-auto">
+            <Image
+              src={generateProductImage(whyPhoto)}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="object-cover object-[50%_30%]"
+            />
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[3px] bg-[linear-gradient(to_right,#c9973f,#f3d9a4,#c9973f)] lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[3px] lg:bg-[linear-gradient(to_bottom,#c9973f,#f3d9a4,#c9973f)]"
+            />
+          </div>
+        ) : null}
+      </section>
 
-        {/* ───── Closing CTA ───── */}
-        <div className="mt-12 rounded-2xl bg-gradient-to-br from-primary/5 via-white to-primary/10 p-6 text-center md:p-10">
-          <h2
-            className={`${displayFont.className} mb-3 text-2xl font-medium leading-snug text-[#5f0e27] md:text-[32px]`}
-          >
+      {/* How to choose */}
+      <section
+        aria-labelledby="choose-heading"
+        className={`bg-white py-10 lg:py-20 ${sideClass}`}
+      >
+        <SectionHeader
+          id="choose-heading"
+          title="How to choose your perfect saree"
+          titleClassName="max-lg:shrink"
+          text="Choosing a saree is easier when you decide in a few simple steps. At Bongoboti, you can follow this order:"
+        />
+        <ol className="m-0 mt-6 grid list-none gap-y-6 p-0 lg:mt-12 lg:grid-cols-5 lg:gap-x-8 xl:gap-x-12">
+          {CHOOSING.map((item, index) => (
+            <li key={item.step} className="m-0 flex gap-5 lg:block">
+              <span
+                aria-hidden
+                className={`${displayFont.className} w-9 shrink-0 text-[44px] font-medium leading-none text-[#b07d24] lg:block lg:w-auto lg:text-[clamp(64px,5.6vw,92px)]`}
+              >
+                {index + 1}
+              </span>
+              <div>
+                <h3
+                  className={`${displayFont.className} m-0 text-[22px] font-medium leading-tight text-[#2b1016] lg:mt-5 lg:text-[clamp(22px,1.7vw,29px)]`}
+                >
+                  {item.step}
+                </h3>
+                <p className={`${bodyClass} mt-1.5 lg:mt-2.5`}>{item.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className={`${bodyClass} mt-6 lg:mt-10`}>
+          Following these steps helps you choose a saree you will enjoy wearing
+          for years.
+        </p>
+      </section>
+
+      {/* Last word before the footer; `-mb-2` closes the layout's gap to it. */}
+      <section
+        aria-labelledby="closing-heading"
+        className="-mb-2 bg-[#4d0a1f] text-white lg:grid lg:min-h-[clamp(520px,38vw,740px)] lg:grid-cols-[7fr_5fr]"
+      >
+        <div className="flex flex-col justify-center bg-[radial-gradient(110%_130%_at_0%_0%,#7a1232,#5f0e27_45%,#4d0a1f)] px-4 py-12 sm:px-6 lg:px-10 lg:py-16 xl:pl-16 xl:pr-10">
+          <h2 id="closing-heading" className={`${titleClass} text-white`}>
             Your trusted saree shop in Bangladesh
           </h2>
-          <div className="mx-auto max-w-3xl space-y-4 text-base leading-relaxed text-[#4a3d41] md:text-lg">
-            <p>
+          <div className="mt-4 max-w-[38em] space-y-4 text-base leading-relaxed text-[#f3e3e7] lg:mt-6 lg:text-lg">
+            <p className="m-0">
               At Bongoboti, we believe everyone deserves access to genuine,
               beautifully woven sarees. Our goal is to bring Bangladesh&apos;s
               weaving tradition to your doorstep while ensuring quality and
               reliability.
             </p>
-            <p>
+            <p className="m-0">
               Explore the{" "}
-              <Link href="/products" className={linkClass}>
+              <Link
+                href="/products"
+                className="font-medium text-[#f3d9a4] underline decoration-[#d9b26a] underline-offset-4 hover:text-white"
+              >
                 latest saree collection
               </Link>{" "}
               today and find the saree that tells your story.
             </p>
           </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 lg:mt-10">
             <Link
               href="/products"
-              className="rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:shadow-lg"
+              className="inline-flex min-h-[52px] items-center rounded-full bg-[#f3d9a4] px-8 text-lg font-semibold text-[#4d0a1f] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Shop all sarees
             </Link>
-            <Link
-              href="/categories"
-              className="rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary/5"
-            >
+            <RingLink dark href="/categories">
               Browse categories
-            </Link>
-            <Link
-              href="/origin/dhakai"
-              className="rounded-full border border-primary px-6 py-2.5 text-sm font-semibold text-primary transition-all hover:bg-primary/5"
-            >
+            </RingLink>
+            <RingLink dark href="/origin/dhakai">
               See Dhakai Jamdani
-            </Link>
+            </RingLink>
           </div>
         </div>
-      </section>
-      {/* <section className="mb-[-10px] mt-12 bg-[#0C1E32] px-4 pt-10 lg:px-20 xl:px-28">
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 xl:gap-0">
-          {serviceHighlights.map((item, index) => {
-            const Icon = item.icon;
-
-            return (
-              <div
-                key={item.title}
-                className={`flex flex-col items-center px-6 py-4 text-center text-white xl:px-8 ${
-                  index !== serviceHighlights.length - 1
-                    ? "xl:border-white/15 xl:border-r"
-                    : ""
-                }`}
-              >
-                <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-white/10">
-                  <Icon className="text-3xl text-[#F4C16D]" />
-                </div>
-                <h3 className="text-xl font-semibold">{item.title}</h3>
-                <p className="mt-3 max-w-[260px] text-sm leading-6 text-white/80">
-                  {item.description}
-                </p>
-              </div>
-            );
-          })}
+        {/* The right part of the film's still, without its side panels. */}
+        <div className="relative aspect-[5/4] overflow-hidden max-lg:hidden lg:aspect-auto">
+          <Image
+            src="/video/saree-hero-desktop-v1.webp"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-right"
+          />
         </div>
-      </section> */}
+      </section>
     </>
   );
 };

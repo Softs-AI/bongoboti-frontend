@@ -78,15 +78,6 @@ const LazyBrandListCarousel = dynamic(
   },
 );
 
-const LazyHomePageBottomSection = dynamic(
-  () => import("./HomePageBottomSection"),
-  {
-    loading: () => (
-      <div className="h-64 w-full animate-pulse rounded-2xl bg-gray-100" />
-    ),
-  },
-);
-
 interface Props {
   accessToken: string;
   /* All four are built on the server in `app/page.tsx`, trimmed to the fields
@@ -100,6 +91,8 @@ interface Props {
   bestSellers?: BestSellerItem[];
   /* The server-rendered showcases under "Top Selling". */
   showcases?: React.ReactNode;
+  /* The server-rendered end of the page, down to the footer. */
+  about?: React.ReactNode;
 }
 
 // https://i.ibb.co/Dwrf42K/365925207-257516197136005-3985834772567110265-n.jpg
@@ -113,6 +106,7 @@ const LandingPageOverview = ({
   newCollection,
   bestSellers,
   showcases,
+  about,
 }: Props) => {
   const { userHeaderDetails }: ContextDataType = useContext(LocalDataContext);
 
@@ -143,7 +137,7 @@ const LandingPageOverview = ({
           "../LandingPageBanner/LandingPageBannerTwo". */}
       <FilmBanner
         priority
-        film="saree-models-*-v2"
+        film="saree-models-*-v3"
         alt="A smiling woman in a lavender embroidered outfit and gold jewellery"
         title="Wear your elegance"
         link={{ href: ROUTES.PRODUCTS.HOME, label: "Shop sarees" }}
@@ -234,9 +228,7 @@ const LandingPageOverview = ({
           <LazyBrandListCarousel />
         </div> */}
       </div>
-      <div>
-        <LazyHomePageBottomSection />
-      </div>
+      {about}
     </div>
   );
 };

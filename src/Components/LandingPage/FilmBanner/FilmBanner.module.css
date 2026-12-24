@@ -1,3 +1,32 @@
+/*
+ * The burgundy shade under the title: the film itself thins out towards the
+ * bottom and the banner's burgundy shows through. A shade laid over the film
+ * can drop out while scrolling, when the browser draws the video separately.
+ */
+.shaded {
+  --shade: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.12),
+    rgba(0, 0, 0, 0.38) 34%,
+    rgba(0, 0, 0, 0.8) 56%,
+    #000 72%
+  );
+  -webkit-mask-image: var(--shade);
+  mask-image: var(--shade);
+}
+
+@media (min-width: 640px) {
+  .shaded {
+    --shade: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.12),
+      rgba(0, 0, 0, 0.5) 24%,
+      rgba(0, 0, 0, 0.88) 48%,
+      #000 64%
+    );
+  }
+}
+
 /* A gold zari thread under the title, fading into the film at both ends. */
 .thread {
   position: relative;

@@ -5,6 +5,7 @@ import {
   HomepageReviewCard,
   HomepageViewContent,
 } from "@/Components/LandingPage/LandingPageOverview/homePageContentTypes";
+import HomePageBottomSection from "@/Components/LandingPage/LandingPageOverview/HomePageBottomSection";
 import HomeShowcases from "@/Components/LandingPage/Showcases/HomeShowcases";
 import { SERVER_BASE_URL } from "@/environment/environment";
 import HomepageLayout from "@/Layouts/HomepageLayout";
@@ -118,6 +119,11 @@ async function HomepageContent() {
       showcases={
         <Suspense key="showcases" fallback={null}>
           <HomeShowcases />
+        </Suspense>
+      }
+      about={
+        <Suspense key="about" fallback={null}>
+          <HomePageBottomSection />
         </Suspense>
       }
     />

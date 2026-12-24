@@ -102,11 +102,11 @@ const NewCollectionShowcase = ({ items }: Props) => {
       aria-labelledby="new-collection-heading"
       className={`${styles.section} ${
         waiting ? styles.waiting : ""
-      } py-7 sm:py-9 lg:px-10 lg:py-11 xl:px-16`}
+      } py-8 lg:px-10 lg:py-12 xl:px-16`}
     >
       <div
         ref={headerRef}
-        className="flex items-center gap-4 px-5 sm:gap-6 sm:px-6 lg:gap-8 lg:px-0"
+        className="flex items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:gap-8 lg:px-0"
       >
         <h2
           id="new-collection-heading"
@@ -140,7 +140,7 @@ const NewCollectionShowcase = ({ items }: Props) => {
       </div>
 
       <ul
-        className={`${styles.row} m-0 mt-6 flex snap-x snap-mandatory scroll-px-5 list-none gap-3 overflow-x-auto px-5 [scrollbar-width:none] sm:scroll-px-6 sm:gap-4 sm:px-6 lg:mt-6 lg:snap-none lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:px-0 [&::-webkit-scrollbar]:hidden`}
+        className={`${styles.row} m-0 mt-5 flex snap-x snap-mandatory scroll-px-4 list-none gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:scroll-px-6 sm:gap-4 sm:px-6 lg:mt-8 lg:snap-none lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:px-0 [&::-webkit-scrollbar]:hidden`}
         style={{ "--count": list.length } as CSSProperties}
       >
         {list.map((item, index) => (

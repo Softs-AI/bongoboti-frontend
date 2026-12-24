@@ -3,7 +3,7 @@
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
 import { useContext } from "react";
-import { MenuFolds, MenuPromo, weaveFolds } from "./menuParts";
+import { MenuFolds, MenuPromo, weaveFolds, weavePhoto } from "./menuParts";
 
 /** The navbar's "Weaves" panel: the three weaves, each a wide photo. */
 const WeavesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
@@ -20,7 +20,8 @@ const WeavesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="Every weave, one place"
         text="See Jamdani, Tangail and Benarasi sarees side by side."
-        main={{ label: "Shop all sarees", href: ROUTES.PRODUCTS.HOME }}
+        photo={weavePhoto(categories, ["cotton"])}
+        main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Browse categories", href: ROUTES.CATEGORIES }}
         onNavigate={onNavigate}
       />

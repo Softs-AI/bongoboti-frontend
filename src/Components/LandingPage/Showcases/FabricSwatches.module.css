@@ -1,21 +1,62 @@
-.cloth {
-  transform: scale(2.6);
-  transform-origin: var(--focus);
-  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+.photo {
+  transition: transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.swatch:focus-visible .cloth {
+.shade {
+  background: linear-gradient(
+    to top,
+    rgba(43, 8, 20, 0.88),
+    rgba(43, 8, 20, 0.55) 50%,
+    transparent
+  );
+}
+
+.thread {
+  transform: scaleX(0.3);
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile:focus-visible .thread {
   transform: none;
 }
 
 @media (hover: hover) {
-  .swatch:hover .cloth {
+  .tile:hover .thread {
     transform: none;
+  }
+
+  .tile:hover .photo {
+    transform: scale(1.04);
   }
 }
 
+/* Small tiles keep the words out of the photo until pointed at. */
+@media (min-width: 1024px) and (hover: hover) {
+  .quiet {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s;
+  }
+
+  .tile:hover .quiet,
+  .tile:focus-visible .quiet {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+.quiet > span {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .cloth {
+  .photo,
+  .thread,
+  .quiet {
     transition: none;
   }
 }

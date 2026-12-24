@@ -10,11 +10,13 @@ import {
   MenuList,
   MenuPromo,
   rise,
+  weavePhoto,
 } from "./menuParts";
 
 /** The navbar's "Offers" panel, shown while the admin has offers in the menu. */
 const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
-  const { navbarOffers }: ContextDataType = useContext(LocalDataContext);
+  const { navbarOffers, categories }: ContextDataType =
+    useContext(LocalDataContext);
 
   return (
     <div className={MENU_GRID}>
@@ -25,7 +27,7 @@ const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
             label: "All offers",
             note: "Every offer running now",
             href: "/offers",
-            photo: "/video/saree-models-desktop-v2.webp",
+            photo: "/video/saree-models-desktop-v3.webp",
           },
           {
             label: "Combo deals",
@@ -53,7 +55,8 @@ const OffersMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="The new collection"
         text="Fresh handloom sarees, straight from the loom."
-        main={{ label: "Shop all sarees", href: ROUTES.PRODUCTS.HOME }}
+        photo={weavePhoto(categories, ["katan"])}
+        main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Browse categories", href: ROUTES.CATEGORIES }}
         onNavigate={onNavigate}
       />

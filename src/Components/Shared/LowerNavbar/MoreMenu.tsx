@@ -35,7 +35,7 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
             label: "Reviews",
             note: "What our customers say",
             href: ROUTES.REVIEWS,
-            photo: "/video/saree-models-mobile-v2.webp",
+            photo: "/video/saree-models-mobile-v3.webp",
           },
           {
             label: "Journal",
@@ -113,8 +113,9 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="Need help choosing?"
         text="Ask us about a saree, a colour or your order."
+        photo={weavePhoto(categories, ["khadi"])}
         main={{ label: "Contact us", href: ROUTES.CONTACT_US }}
-        other={{ label: "Shop all sarees", href: ROUTES.PRODUCTS.HOME }}
+        other={{ label: "Track your order", href: "/track" }}
         onNavigate={onNavigate}
       />
     </div>

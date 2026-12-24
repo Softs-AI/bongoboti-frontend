@@ -259,7 +259,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 active={pathname === ROUTES.PRODUCTS.HOME}
                 onMouseEnter={scheduleClose}
               >
-                Shop All
+                Collection
               </NavLink>
 
               <NavTrigger

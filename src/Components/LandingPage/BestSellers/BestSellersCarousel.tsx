@@ -54,10 +54,7 @@ const BestSellersCarousel = ({ items }: Props) => {
   }[small];
 
   return (
-    <section
-      aria-labelledby="bestsellers-heading"
-      className="pb-7 pt-4 sm:pb-9 lg:pb-11 lg:pt-6"
-    >
+    <section aria-labelledby="bestsellers-heading" className="py-8 lg:py-12">
       <div className="flex items-center gap-4 sm:gap-7 lg:gap-10">
         <span
           aria-hidden
@@ -76,7 +73,7 @@ const BestSellersCarousel = ({ items }: Props) => {
       </div>
 
       <ul
-        className={`m-0 mt-5 grid list-none grid-cols-2 gap-[3px] lg:mt-7 lg:gap-1 ${columns}`}
+        className={`m-0 mt-5 grid list-none grid-cols-2 gap-[3px] lg:mt-8 lg:gap-1 ${columns}`}
       >
         {list.map((item, index) => {
           const large = index === 0;

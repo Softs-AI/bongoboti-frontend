@@ -14,6 +14,7 @@ import {
   MenuList,
   MenuPromo,
   rise,
+  weavePhoto,
   weaveFolds,
 } from "./menuParts";
 
@@ -80,7 +81,8 @@ const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="The new collection"
         text="Fresh handloom sarees, straight from the loom."
-        main={{ label: "Shop all sarees", href: ROUTES.PRODUCTS.HOME }}
+        photo={weavePhoto(categories, ["tissue"])}
+        main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Combo deals", href: "/combo" }}
         onNavigate={onNavigate}
       />

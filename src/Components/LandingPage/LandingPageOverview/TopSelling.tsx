@@ -5,8 +5,7 @@ import {
   titleAnimationClass,
   titleColorStyle,
 } from "@/Components/utils/offerStyles";
-import { RingLink } from "../Showcases/shared";
-import { titleClass } from "../Showcases/titleClass";
+import SectionHeader from "../Showcases/SectionHeader";
 import { SpecialOfferData } from "./homePageContentTypes";
 import SareePortrait from "./SareePortrait";
 
@@ -35,35 +34,24 @@ const TopSelling = ({ specialOffer, accessToken, shownAbove }: Props) => {
   return (
     <section
       aria-label={specialOffer.title}
-      className="px-3 pb-12 pt-6 sm:px-6 lg:px-10 lg:pb-20 lg:pt-10 xl:px-16"
+      className="px-4 pb-8 pt-2 sm:px-6 lg:px-10 lg:pb-12 lg:pt-2 xl:px-16"
     >
-      <div className="flex items-center gap-4 lg:gap-8">
-        <h2
-          className={`${titleClass} shrink-0 text-[#5f0e27] ${titleAnimationClass(specialOffer.titleAnimation)}`}
-          style={titleColorStyle(
-            specialOffer.titleColor,
-            specialOffer.titleAnimation,
-          )}
-        >
-          {specialOffer.title || "Special offer"}
-        </h2>
-        <span
-          aria-hidden
-          className="mt-1.5 h-[2px] flex-1 bg-[linear-gradient(to_right,#c9973f,#f3d9a4)]"
-        />
-        {specialOffer.showSeeAllButton !== false ? (
-          <RingLink href={`/offers/${specialOffer.slug}`} className="shrink-0">
-            See all
-          </RingLink>
-        ) : null}
-      </div>
-      {specialOffer.description ? (
-        <p className="m-0 mt-2 max-w-[40em] text-base leading-relaxed text-[#4a3d41] lg:text-lg">
-          {specialOffer.description}
-        </p>
-      ) : null}
+      <SectionHeader
+        title={specialOffer.title || "Special offer"}
+        titleClassName={titleAnimationClass(specialOffer.titleAnimation)}
+        titleStyle={titleColorStyle(
+          specialOffer.titleColor,
+          specialOffer.titleAnimation,
+        )}
+        text={specialOffer.description}
+        link={
+          specialOffer.showSeeAllButton !== false
+            ? { href: `/offers/${specialOffer.slug}`, label: "See all" }
+            : undefined
+        }
+      />
 
-      <div className="mt-5 lg:mt-9">
+      <div className="mt-5 lg:mt-8">
         <ProductsListViewerTwo
           productList={products}
           loading={false}

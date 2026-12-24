@@ -149,34 +149,56 @@ export const MenuFolds = ({
   </section>
 );
 
-/** The burgundy panel every menu ends with: one main link and one quieter. */
+/**
+ * The panel every menu ends with: a woman in a saree, fading into burgundy
+ * under the words, with one main link and one quieter.
+ */
 export const MenuPromo = ({
   title,
   text,
+  photo,
   main,
   other,
   onNavigate,
 }: {
   title: string;
   text: string;
+  /** An image key of the shop, e.g. a category's photo. */
+  photo?: string;
   main: { label: string; href: string };
   other: { label: string; href: string };
   onNavigate?: () => void;
 }) => (
   <section
-    className="menu-rise flex min-h-[240px] flex-col justify-end rounded-2xl bg-[linear-gradient(160deg,#7a1232,#4d0a1f)] p-7 text-white"
+    className="menu-rise group/promo relative isolate flex min-h-[384px] flex-col justify-end overflow-hidden rounded-2xl bg-[linear-gradient(to_bottom,#5a0d25_64%,#4d0a1f)] p-6 text-white"
     style={rise(4)}
   >
+    {photo ? (
+      // Only the upper part, so that the words never cover her face.
+      <span className="absolute inset-x-0 top-0 -z-10 block h-[64%] overflow-hidden">
+        <Image
+          src={generateProductImage(photo)}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 380px, 100vw"
+          className="object-cover object-[50%_10%] transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/promo:scale-[1.04]"
+        />
+        <span
+          aria-hidden
+          className="absolute inset-0 bg-[linear-gradient(to_top,#5a0d25,rgba(90,13,37,0.75)_22%,transparent_50%)]"
+        />
+      </span>
+    ) : null}
     <p
-      className={`${displayFont.className} m-0 text-[30px] font-semibold leading-[1.15]`}
+      className={`${displayFont.className} m-0 text-[28px] font-medium leading-[1.15] [text-wrap:balance]`}
     >
       {title}
     </p>
-    <p className="m-0 mt-2.5 text-[15px] leading-6 text-[#f1d9de]">{text}</p>
+    <p className="m-0 mt-2 text-[15px] leading-6 text-[#f8ecef]">{text}</p>
     <Link
       href={main.href}
       onClick={onNavigate}
-      className="menu-arrow-host mt-6 inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-[#f3d9a4] text-[15px] font-semibold text-[#5f0e27] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3d9a4]"
+      className="menu-arrow-host mt-4 inline-flex h-11 items-center justify-center gap-2.5 rounded-full bg-[#f3d9a4] text-[15px] font-semibold text-[#5f0e27] transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f3d9a4]"
     >
       {main.label}
       <LongArrow />
@@ -184,7 +206,7 @@ export const MenuPromo = ({
     <Link
       href={other.href}
       onClick={onNavigate}
-      className="mt-1.5 inline-flex h-10 items-center justify-center text-[15px] font-medium text-[#f3d9a4] transition-colors hover:text-white"
+      className="-mb-2 mt-1 inline-flex h-10 items-center justify-center text-[15px] font-medium text-[#f3d9a4] decoration-[#d9b26a] underline-offset-[6px] transition-colors hover:text-white hover:underline"
     >
       {other.label}
     </Link>

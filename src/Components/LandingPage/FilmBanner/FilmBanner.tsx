@@ -120,51 +120,49 @@ const FilmBanner = ({
     <section
       ref={sectionRef}
       aria-label={title}
-      className={`relative aspect-[6/7] w-full overflow-hidden bg-[#2b1016] ${styles.banner} ${
+      className={`relative aspect-[6/7] w-full overflow-hidden bg-[#2b0814] ${styles.banner} ${
         priority ? styles.opening : ""
       } ${frameClass}`}
     >
-      <picture>
-        <source media={PHONE} srcSet={file("mobile", "webp")} />
-        <img
-          src={file("desktop", "webp")}
-          alt={alt}
-          fetchPriority={priority ? "high" : "auto"}
-          loading={priority ? "eager" : "lazy"}
-          className={`absolute inset-0 h-full w-full object-cover ${filmClass}`}
-        />
-      </picture>
-      {shape ? (
-        <video
-          key={shape}
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden
-          tabIndex={-1}
-          onPlaying={() => setHasFrames(true)}
-          className={`absolute inset-0 h-full w-full object-cover ${filmClass} ${
-            hasFrames ? "" : "opacity-0"
-          }`}
-        >
-          <source
-            src={file(shape, "webm")}
-            type='video/webm; codecs="av01.0.08M.10"'
+      <div className={`absolute inset-0 ${styles.shaded}`}>
+        <picture>
+          <source media={PHONE} srcSet={file("mobile", "webp")} />
+          <img
+            src={file("desktop", "webp")}
+            alt={alt}
+            fetchPriority={priority ? "high" : "auto"}
+            loading={priority ? "eager" : "lazy"}
+            className={`absolute inset-0 h-full w-full object-cover ${filmClass}`}
           />
-          <source src={file(shape, "mp4")} type="video/mp4" />
-        </video>
-      ) : null}
+        </picture>
+        {shape ? (
+          <video
+            key={shape}
+            ref={videoRef}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+            tabIndex={-1}
+            onPlaying={() => setHasFrames(true)}
+            className={`absolute inset-0 h-full w-full object-cover ${filmClass} ${
+              hasFrames ? "" : "opacity-0"
+            }`}
+          >
+            <source
+              src={file(shape, "webm")}
+              type='video/webm; codecs="av01.0.08M.10"'
+            />
+            <source src={file(shape, "mp4")} type="video/mp4" />
+          </video>
+        ) : null}
+      </div>
 
-      <div
-        aria-hidden
-        className="absolute inset-0 bg-[linear-gradient(to_top,rgba(43,8,20,0.88),rgba(43,8,20,0.62)_34%,rgba(43,8,20,0.2)_56%,transparent_72%)] sm:bg-[linear-gradient(to_top,rgba(43,8,20,0.88),rgba(43,8,20,0.5)_24%,rgba(43,8,20,0.12)_48%,transparent_64%)]"
-      />
       {/* On phones the title stays clear of the floating cart bag. */}
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center px-4 pb-28 text-center sm:pb-12 lg:pb-14">
         <h2
-          className={`${filmFont.className} m-0 text-[clamp(42px,12vw,80px)] leading-none tracking-[-0.015em] text-white [text-wrap:balance] [text-shadow:0_2px_24px_rgba(43,8,20,0.45)] lg:text-[clamp(80px,8.4vw,150px)]`}
+          className={`${filmFont.className} m-0 text-[clamp(42px,12vw,80px)] leading-none tracking-[-0.015em] text-white [text-shadow:0_2px_24px_rgba(43,8,20,0.45)] [text-wrap:balance] lg:text-[clamp(80px,8.4vw,150px)]`}
         >
           {title.split(" ").map((word, i) => (
             <span key={i}>
