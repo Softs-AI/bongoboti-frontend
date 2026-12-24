@@ -101,13 +101,10 @@ const ProductRail = ({ title, products, accessToken, look = "row" }: Props) => {
       aria-label={title}
       className="-mx-4 mt-14 bg-[#f8e9ed] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10 lg:py-16 xl:-mx-16 xl:px-16"
     >
-      <div className="mx-auto max-w-[1440px]">{body}</div>
+      <div>{body}</div>
     </section>
   ) : (
-    <section
-      aria-label={title}
-      className="mx-auto mt-14 max-w-[1440px] lg:mt-24"
-    >
+    <section aria-label={title} className="mt-14 lg:mt-24">
       {body}
     </section>
   );

@@ -460,7 +460,7 @@ const ProductDetailsPage = async ({ params }: Props) => {
         look="band"
       />
 
-      <div className="mx-auto max-w-[1440px]">
+      <div>
         <ProductReviewsPanel productId={p._id ?? ""} />
 
         {/* ── Server-rendered review summary (matches the aggregateRating) ── */}

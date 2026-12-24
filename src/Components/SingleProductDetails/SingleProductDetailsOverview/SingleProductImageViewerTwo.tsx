@@ -16,7 +16,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { PiArrowsOut, PiCaretLeft, PiCaretRight } from "react-icons/pi";
+import { PiCaretLeft, PiCaretRight } from "react-icons/pi";
 import ProductImageLightbox from "./ProductImageLightbox";
 
 /* react-dom brings its own copy of the React types here, which TypeScript takes
@@ -165,13 +165,6 @@ const SingleProductImageViewerTwo = ({
             ) : null}
           </span>
         </button>
-
-        <span
-          aria-hidden
-          className="pointer-events-none absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-xl text-[#5f0e27]"
-        >
-          <PiArrowsOut />
-        </span>
 
         {count > 1 ? (
           <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-white/90 text-[#5f0e27]">

@@ -76,7 +76,8 @@ const SingleProductDetailsOverview = ({
     <>
       {/* One photo beside a white card, on a blush ground from edge to edge. */}
       <div className="-mx-4 -mt-2 bg-[linear-gradient(#f8e9ed,#fbf4f5)] px-4 pb-8 pt-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 lg:pb-14 lg:pt-6 xl:-mx-16 xl:px-16">
-        <div className="mx-auto max-w-[1440px]">
+        {/* Very wide screens enlarge this part, so it fills the page in proportion. */}
+        <div className="min-[2400px]:[zoom:1.3] min-[3000px]:[zoom:1.6] min-[3600px]:[zoom:1.9]">
           {breadcrumbTrail?.length ? (
             <Breadcrumbs
               items={breadcrumbTrail.map((crumb, index) => ({
@@ -88,7 +89,7 @@ const SingleProductDetailsOverview = ({
             />
           ) : null}
 
-          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:gap-x-10">
+          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:gap-x-10 min-[1600px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="min-w-0">
               {/* Stays in view while the longer column beside it scrolls. */}
               <div className="md:sticky md:top-24">
@@ -100,7 +101,7 @@ const SingleProductDetailsOverview = ({
               </div>
             </div>
 
-            <div className="min-w-0 self-start lg:rounded-3xl lg:bg-white lg:p-7 xl:p-10">
+            <div className="min-w-0 lg:rounded-3xl lg:bg-white lg:p-7 xl:p-10">
               <ProductDetailsWithCartAndOtherIcons
                 productDetails={product}
                 accessToken={accessToken}
@@ -129,7 +130,7 @@ const SingleProductDetailsOverview = ({
       ) : null}
 
       {product?.linkedProduct?.slug ? (
-        <div className="mx-auto mt-10 max-w-[1440px] lg:mt-16">
+        <div className="mt-10 lg:mt-16">
           <Suspense fallback={null}>
             <LinkedProductPart
               productDetails={product}
