@@ -11,7 +11,7 @@ import {
   MenuList,
   MenuPromo,
   rise,
-  weavePhoto,
+  categoryPhoto,
 } from "./menuParts";
 
 /** Categories shown as photos; the rest are listed by name. */
@@ -83,7 +83,7 @@ export const CategoryMegaMenu = ({
       <MenuPromo
         title="Find your saree"
         text="Every category, with its photo, on one page."
-        photo={weavePhoto(categories, ["silk"])}
+        photo={categoryPhoto(categories, "silk")}
         main={{ label: "All categories", href: ROUTES.CATEGORIES }}
         other={{ label: "See the offers", href: "/offers" }}
         onNavigate={onNavigate}

@@ -1,4 +1,5 @@
 import { ROUTES } from "@/Routes";
+import { valuePath } from "@/services/attributeServices";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,9 +12,9 @@ import ReferBand from "./ReferBand";
 import logo from "../../../dummyImages/logo-white.png";
 
 const shopLinks = [
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail", href: "/origin/tangail" },
-  { label: "Benarasi", href: "/origin/benarasi" },
+  { label: "Dhakai Jamdani", href: valuePath("region", "dhakai") },
+  { label: "Tangail", href: valuePath("region", "tangail") },
+  { label: "Benarasi", href: valuePath("region", "benarasi") },
   { label: "All Sarees", href: ROUTES.PRODUCTS.HOME },
   { label: "Brands", href: ROUTES.BRANDS.HOME },
   { label: "Categories", href: ROUTES.CATEGORIES },

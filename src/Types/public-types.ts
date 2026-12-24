@@ -10,7 +10,7 @@ export interface SingleProductOfOrderOrCheckout {
   productId: string;
   name: string;
   brand: string;
-  size: string;
+  variantLabel?: string;
   image: string;
   price: number;
   discountPrice: number;

@@ -17,11 +17,11 @@ export async function getList<T>(path: string): Promise<T[]> {
 }
 
 export async function getSarees(
-  filter: "occasion" | "fabric" | "origin",
-  name: string,
+  attribute: string,
+  value: string,
 ): Promise<ShowcaseSaree[]> {
   const list = await getList<ShowcaseSaree>(
-    `/products/get-all?${filter}=${encodeURIComponent(name)}&size=12&page=1`,
+    `/products/get-all?${encodeURIComponent(attribute)}=${encodeURIComponent(value)}&size=12&page=1`,
   );
   return list
     .filter((p) => p?.slug && p.mainImageUrl)

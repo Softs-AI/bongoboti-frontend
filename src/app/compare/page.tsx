@@ -7,7 +7,7 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Compare Products | Bongoboti",
   description:
-    "Compare sarees side by side — price, fabric, weave and more — at Bongoboti.",
+    "Compare products side by side — price and every attribute — at Bongoboti.",
   // Every comparison is a visitor's own selection, not content to index.
   robots: { index: false, follow: true },
 };

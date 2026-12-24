@@ -1,9 +1,6 @@
 "use client";
-import {
-  Option,
-  fabricsList,
-  occasionsList,
-} from "@/Components/utils/filterOptionData";
+import { Option } from "@/Components/utils/filterOptionData";
+import { attributesFor } from "@/services/attributeServices";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -13,6 +10,8 @@ interface Props {
   pageType: string;
   brandName?: string;
   categoryName?: string;
+  /** The attribute value this page is about; its group is hidden. */
+  fixed?: { attribute: string; value: string };
   /**
    * "bar": one row of filter pills with drop-down panels (desktop).
    * "panel": stacked chip groups, for the mobile filter drawer.
@@ -20,51 +19,58 @@ interface Props {
   variant?: "bar" | "panel";
 }
 
-type FilterKey = "brand" | "productType" | "category" | "occasion" | "fabric";
+/** "brand", "category", "productType" or an attribute slug. */
+type FilterKey = string;
 
 interface FilterGroup {
   key: FilterKey;
   label: string;
   options: Option[];
+  /** Attributes take several values at once, joined by commas. */
+  multi?: boolean;
 }
+
+const selectedValues = (group: FilterGroup, value: string) =>
+  group.multi ? value.split(",").filter(Boolean) : [value].filter(Boolean);
 
 /** Lists longer than this get a search box (bar) or "show all" (panel). */
 const LONG_LIST = 8;
 
 /**
- * Product filters: occasion, fabric, category and brand, kept in the URL.
- * Single choice per group; picking the current value again clears it. On a
+ * Product filters: the admin's filter attributes, category and brand, kept in
+ * the URL. Picking a chosen value again clears it. On a
  * brand or category page that group is fixed by the page, so it is hidden.
  */
 const ProductFilterOptions = ({
   pageType,
   brandName,
   categoryName,
+  fixed,
   variant = "bar",
 }: Props) => {
-  const { brands, categories }: ContextDataType = useContext(LocalDataContext);
+  const { brands, categories, attributes }: ContextDataType =
+    useContext(LocalDataContext);
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const values: Record<FilterKey, string> = {
-    brand: pageType === "brand" ? brandName || "" : searchParams.get("brand") || "",
-    productType: searchParams.get("productType") || "",
-    category:
-      pageType === "category"
-        ? categoryName || ""
-        : searchParams.get("category") || "",
-    occasion: searchParams.get("occasion") || "",
-    fabric: searchParams.get("fabric") || "",
+  const fixedValues: Record<string, string> = {
+    ...(pageType === "brand" ? { brand: brandName || "" } : {}),
+    ...(pageType === "category" ? { category: categoryName || "" } : {}),
+    ...(fixed ? { [fixed.attribute]: fixed.value } : {}),
   };
+  const valueOf = (key: FilterKey) =>
+    fixedValues[key] ?? (searchParams.get(key) || "");
 
   const groups: FilterGroup[] = useMemo(() => {
     const toOptions = (list?: { slug: string; name: string }[]) =>
       (list ?? []).map((item) => ({ value: item.slug, label: item.name }));
-    const withoutAll = (list: Option[]) => list.filter((o) => o.value);
 
     const all: (FilterGroup | null)[] = [
-      { key: "occasion", label: "Occasion", options: withoutAll(occasionsList) },
-      { key: "fabric", label: "Fabric", options: withoutAll(fabricsList) },
+      ...attributesFor(attributes, "showInFilters").map((a) =>
+        a.slug === fixed?.attribute
+          ? null
+          : { key: a.slug, label: a.name, options: toOptions(a.values), multi: true },
+      ),
       pageType === "category"
         ? null
         : { key: "category", label: "Category", options: toOptions(categories) },
@@ -73,41 +79,55 @@ const ProductFilterOptions = ({
         : { key: "brand", label: "Brand", options: toOptions(brands) },
     ];
     return all.filter((g): g is FilterGroup => Boolean(g?.options.length));
-  }, [brands, categories, pageType]);
+  }, [attributes, brands, categories, fixed?.attribute, pageType]);
 
-  const labelFor = (key: FilterKey, value: string) =>
-    groups.find((g) => g.key === key)?.options.find((o) => o.value === value)
-      ?.label || value;
+  const labelFor = (group: FilterGroup, value: string) =>
+    selectedValues(group, value)
+      .map((v) => group.options.find((o) => o.value === v)?.label || v)
+      .join(", ");
 
-  const setFilter = (key: FilterKey, value: string) => {
-    const next = { ...values, [key]: value };
-
-    // Fixed by the page itself.
-    if (pageType === "brand") next.brand = brandName || "";
-    if (pageType === "category") next.category = categoryName || "";
-
-    const params = new URLSearchParams();
-    (["brand", "productType", "category", "occasion", "fabric"] as FilterKey[]).forEach(
-      (k) => {
-        if (next[k]) params.set(k, next[k]);
-      },
-    );
+  const push = (params: URLSearchParams) => {
     const qs = params.toString();
     router.push(qs ? `/products?${qs}` : "/products");
   };
 
-  const toggle = (key: FilterKey, value: string) =>
-    setFilter(key, values[key] === value ? "" : value);
+  const toggle = (group: FilterGroup, value: string) => {
+    const chosen = selectedValues(group, valueOf(group.key));
+    const next = chosen.includes(value)
+      ? chosen.filter((v) => v !== value)
+      : group.multi
+        ? [...chosen, value]
+        : [value];
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    for (const [key, fixedValue] of Object.entries(fixedValues)) {
+      if (fixedValue) params.set(key, fixedValue);
+    }
+    if (next.length) params.set(group.key, next.join(","));
+    else params.delete(group.key);
+    push(params);
+  };
+
+  const clear = (group: FilterGroup) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    params.delete(group.key);
+    for (const [key, fixedValue] of Object.entries(fixedValues)) {
+      if (fixedValue) params.set(key, fixedValue);
+    }
+    push(params);
+  };
 
   const clearAll = () => {
     if (pageType === "brand" && brandName) return router.push(`/brand/${brandName}`);
     if (pageType === "category" && categoryName)
       return router.push(`/category/${categoryName}`);
+    if (fixed) return router.push(`/shop/${fixed.attribute}/${fixed.value}`);
     router.push(`/products`);
   };
 
   const active = groups
-    .map((g) => ({ group: g, value: values[g.key] }))
+    .map((g) => ({ group: g, value: valueOf(g.key) }))
     .filter((a) => a.value);
 
   if (variant === "panel") {
@@ -117,8 +137,8 @@ const ProductFilterOptions = ({
           <PanelGroup
             key={group.key}
             group={group}
-            selected={values[group.key]}
-            onToggle={(value) => toggle(group.key, value)}
+            selected={selectedValues(group, valueOf(group.key))}
+            onToggle={(value) => toggle(group, value)}
           />
         ))}
         {active.length ? (
@@ -140,9 +160,10 @@ const ProductFilterOptions = ({
         <FilterPopover
           key={group.key}
           group={group}
-          selected={values[group.key]}
-          selectedLabel={labelFor(group.key, values[group.key])}
-          onToggle={(value) => toggle(group.key, value)}
+          selected={selectedValues(group, valueOf(group.key))}
+          selectedLabel={labelFor(group, valueOf(group.key))}
+          onToggle={(value) => toggle(group, value)}
+          onClear={() => clear(group)}
         />
       ))}
 
@@ -176,11 +197,13 @@ const FilterPopover = ({
   selected,
   selectedLabel,
   onToggle,
+  onClear,
 }: {
   group: FilterGroup;
-  selected: string;
+  selected: string[];
   selectedLabel: string;
   onToggle: (value: string) => void;
+  onClear: () => void;
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -211,16 +234,22 @@ const FilterPopover = ({
       )
     : group.options;
 
+  // A group that takes several values stays open for the next pick.
   const pick = (value: string) => {
     onToggle(value);
+    if (!group.multi) setOpen(false);
+  };
+  const reset = () => {
+    onClear();
     setOpen(false);
   };
+  const isSelected = selected.length > 0;
 
   return (
     <div ref={ref} className="relative">
       <div
         className={`flex h-10 items-center rounded-full text-sm transition-colors ${
-          selected
+          isSelected
             ? "bg-[#8a1538] text-white"
             : open
               ? "bg-[#f3dfe4] text-[#6b1030]"
@@ -231,26 +260,26 @@ const FilterPopover = ({
           type="button"
           aria-haspopup="true"
           aria-expanded={open}
-          aria-label={selected ? `${group.label}: ${selectedLabel}` : undefined}
+          aria-label={isSelected ? `${group.label}: ${selectedLabel}` : undefined}
           onClick={() => setOpen((o) => !o)}
           className={`flex h-full items-center gap-1.5 rounded-full pl-4 font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] ${
-            selected ? "pr-1.5" : "pr-3"
+            isSelected ? "pr-1.5" : "pr-3"
           }`}
         >
           <span className="max-w-[160px] truncate">
-            {selected ? selectedLabel : group.label}
+            {isSelected ? selectedLabel : group.label}
           </span>
-          {selected ? null : (
+          {isSelected ? null : (
             <FiChevronDown
               aria-hidden
               className={`h-4 w-4 text-[#8a1538] transition-transform ${open ? "rotate-180" : ""}`}
             />
           )}
         </button>
-        {selected ? (
+        {isSelected ? (
           <button
             type="button"
-            onClick={() => pick(selected)}
+            onClick={reset}
             aria-label={`Remove ${group.label}: ${selectedLabel}`}
             className="mr-1.5 flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
@@ -265,10 +294,10 @@ const FilterPopover = ({
             <p className="text-sm font-semibold text-[#200f13]">
               {group.label}
             </p>
-            {selected ? (
+            {isSelected ? (
               <button
                 type="button"
-                onClick={() => pick(selected)}
+                onClick={reset}
                 className="text-xs font-medium text-primary hover:underline"
               >
                 Clear
@@ -293,7 +322,7 @@ const FilterPopover = ({
               <ul className="max-h-72 overflow-y-auto px-2 pb-2">
                 {shown.length ? (
                   shown.map((option) => {
-                    const on = option.value === selected;
+                    const on = selected.includes(option.value);
                     return (
                       <li key={option.value}>
                         <button
@@ -319,7 +348,7 @@ const FilterPopover = ({
           ) : (
             <div className="flex flex-wrap gap-2 px-4 pb-4 pt-1">
               {group.options.map((option) => {
-                const on = option.value === selected;
+                const on = selected.includes(option.value);
                 return (
                   <button
                     key={option.value}
@@ -348,7 +377,7 @@ const PanelGroup = ({
   onToggle,
 }: {
   group: FilterGroup;
-  selected: string;
+  selected: string[];
   onToggle: (value: string) => void;
 }) => {
   const [expanded, setExpanded] = useState(false);
@@ -360,7 +389,7 @@ const PanelGroup = ({
           ...group.options.slice(0, LONG_LIST),
           ...group.options
             .slice(LONG_LIST)
-            .filter((o) => o.value === selected),
+            .filter((o) => selected.includes(o.value)),
         ]
       : group.options;
 
@@ -371,7 +400,7 @@ const PanelGroup = ({
       </h3>
       <div className="flex flex-wrap gap-2">
         {shown.map((option) => {
-          const on = option.value === selected;
+          const on = selected.includes(option.value);
           return (
             <button
               key={option.value}

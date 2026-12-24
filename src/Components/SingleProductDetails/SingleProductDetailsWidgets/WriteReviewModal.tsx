@@ -137,7 +137,7 @@ const WriteReviewModal = ({
               Write a review
             </h2>
             <p className="mt-1 text-xs text-gray-500">
-              Your review helps others choose the right saree.
+              Your review helps others choose the right product.
             </p>
           </div>
           <button
@@ -227,7 +227,7 @@ const WriteReviewModal = ({
                 name="reviewMessage"
                 value={formData.reviewMessage}
                 onChange={handleChange}
-                placeholder="How was the fabric, fit and finish? Anything others should know…"
+                placeholder="How was the quality and finish? Anything others should know…"
                 required
                 maxLength={MAX_MESSAGE}
                 rows={4}

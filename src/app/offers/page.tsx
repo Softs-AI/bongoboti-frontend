@@ -8,7 +8,7 @@ import { notFound } from "next/navigation";
 export const metadata: Metadata = {
   title: "Special Offers | Bongoboti",
   description:
-    "Discover discounted saree offers at Bongoboti. Get authentic sarees at the best prices in Bangladesh.",
+    "Discover discounted offers at Bongoboti at the best prices in Bangladesh.",
   alternates: {
     canonical: "https://bongoboti.com/offers",
   },
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Special Offers | Bongoboti",
     description:
-      "Discover discounted saree offers at Bongoboti. Get authentic sarees at the best prices in Bangladesh.",
+      "Discover discounted offers at Bongoboti at the best prices in Bangladesh.",
     url: "https://bongoboti.com/offers",
     images: ["https://bongoboti.com/images/offers-banner.jpg"],
     type: "website",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Special Offers | Bongoboti",
     description:
-      "Discover discounted saree offers at Bongoboti. Get authentic sarees at the best prices in Bangladesh.",
+      "Discover discounted offers at Bongoboti at the best prices in Bangladesh.",
     images: ["https://bongoboti.com/images/offers-banner.jpg"],
   },
 };
@@ -37,9 +37,9 @@ interface SearchParams {
   page: string;
 }
 
-const OfferPage = async ({ searchParams }: { searchParams: SearchParams }) => {
+const OfferPage = async ({ searchParams }: { searchParams: Promise<SearchParams> }) => {
   const accessToken = (await cookies()).get("GMK")?.value;
-  const data = await getProductList(searchParams);
+  const data = await getProductList(await searchParams);
 
   const products = data?.result?.products || [];
 

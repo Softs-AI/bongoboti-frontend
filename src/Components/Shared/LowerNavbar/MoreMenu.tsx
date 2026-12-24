@@ -11,20 +11,19 @@ import {
   MenuHeading,
   MenuList,
   MenuPromo,
+  categoryPhoto,
   rise,
-  weaveFolds,
-  weavePhoto,
 } from "./menuParts";
 
 /**
  * The navbar's "More" panel: what there is to watch and read, then shopping
- * tools and help. Below xl it also holds the weaves and combos, which the bar
+ * tools and help. Below xl it also holds combos, which the bar
  * itself has no room for there.
  */
 const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
   const { categories }: ContextDataType = useContext(LocalDataContext);
   const compareList = useCompareList();
-  const journalPhoto = weavePhoto(categories, ["katan", "silk"]);
+  const journalPhoto = categories?.find((c) => c.imageUrl)?.imageUrl;
 
   return (
     <div className={MENU_GRID}>
@@ -56,20 +55,15 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       />
 
       <section>
-        <div className="xl:hidden">
+        <div className="mb-6 xl:hidden">
           <div className="menu-rise" style={rise(1)}>
-            <MenuHeading>Weaves</MenuHeading>
+            <MenuHeading>Deals</MenuHeading>
           </div>
-          <div className="mb-6">
-            <MenuList
-              start={2}
-              items={[
-                ...weaveFolds(categories),
-                { label: "Combo deals", href: "/combo" },
-              ]}
-              onNavigate={onNavigate}
-            />
-          </div>
+          <MenuList
+            start={2}
+            items={[{ label: "Combo deals", href: "/combo" }]}
+            onNavigate={onNavigate}
+          />
         </div>
         <div className="menu-rise" style={rise(1)}>
           <MenuHeading>Shopping</MenuHeading>
@@ -113,7 +107,7 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="Need help choosing?"
         text="Ask us about a saree, a colour or your order."
-        photo={weavePhoto(categories, ["khadi"])}
+        photo={categoryPhoto(categories, "khadi")}
         main={{ label: "Contact us", href: ROUTES.CONTACT_US }}
         other={{ label: "Track your order", href: "/track" }}
         onNavigate={onNavigate}

@@ -1,51 +1,40 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { StoreAttribute, valuePath } from "@/services/attributeServices";
 import { SingleCategory } from "@/services/bannerBrandCategoryServices";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 
-/** The three weaves, each borrowing the photo of its matching category. */
-export const WEAVES = [
-  {
-    name: "Dhakai Jamdani",
-    slug: "dhakai",
-    note: "Fine muslin, woven-in motifs",
-    match: ["jamdani", "dhakai"],
-  },
-  {
-    name: "Tangail",
-    slug: "tangail",
-    note: "Light cotton & silk, bold borders",
-    match: ["tangail"],
-  },
-  {
-    name: "Benarasi",
-    slug: "benarasi",
-    note: "Rich zari brocade for weddings",
-    match: ["banarasi", "benarasi"],
-  },
-];
+/** How many values the menus show as photos. */
+const FOLDS = 3;
 
-export const weavePhoto = (
+/** A category whose name or address mentions the value lends it a photo. */
+export const categoryPhoto = (
   categories: SingleCategory[] | undefined,
-  match: string[],
+  name: string,
 ) =>
   categories?.find((c) =>
-    match.some((m) => `${c.name} ${c.slug}`.toLowerCase().includes(m)),
+    `${c.name} ${c.slug}`.toLowerCase().includes(name.toLowerCase()),
   )?.imageUrl;
 
-/** The weaves as folds for `MenuFolds`. */
-export const weaveFolds = (categories: SingleCategory[] | undefined) =>
-  WEAVES.map(({ name, slug, note, match }) => {
-    const photo = weavePhoto(categories, match);
-    return {
-      label: name,
-      note,
-      href: `/origin/${slug}`,
-      photo: photo ? generateProductImage(photo) : undefined,
-    };
-  });
+/** An attribute's most used values as folds for `MenuFolds`. */
+export const valueFolds = (
+  attribute: StoreAttribute,
+  categories: SingleCategory[] | undefined,
+) =>
+  [...attribute.values]
+    .sort((a, b) => b.count - a.count)
+    .slice(0, FOLDS)
+    .map((value) => {
+      const photo = value.imageUrl || categoryPhoto(categories, value.name);
+      return {
+        label: value.name,
+        note: value.brief,
+        href: valuePath(attribute.slug, value.slug),
+        photo: photo ? generateProductImage(photo) : undefined,
+      };
+    });
 
 /** Place in the order the menu's parts rise into view. */
 export const rise = (order: number) => ({ "--rise": order }) as CSSProperties;

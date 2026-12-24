@@ -11,8 +11,6 @@ import {
 import {
   BrandLinks,
   getBrandLinks,
-  originAdjective,
-  originCountryCode,
 } from "@/services/taxonomyLinks";
 import { getBreadcrumbSchema } from "@/utils/seoSchema";
 import { Metadata } from "next";
@@ -27,28 +25,18 @@ interface Props {
 
 // ─── Metadata helpers ─────────────────────────────────────────────────────────
 
-/**
- * Fallbacks no longer call every brand "Korean": the brand's origin comes from
- * where its products are made (Neutrogena, CeraVe, Minimalist... are not).
- */
-function buildTitle(
-  brand: SingleBrand,
-  page: number,
-  links: BrandLinks | null,
-): string {
-  const adjective = originAdjective(links?.origin?.name);
+function buildTitle(brand: SingleBrand, page: number): string {
   const base =
     brand.metaTitle?.length > 10
       ? brand.metaTitle
-      : `${brand.name} ${adjective ? `${adjective} ` : ""}Products Price in Bangladesh | Bongoboti`;
+      : `${brand.name} Products Price in Bangladesh | Bongoboti`;
   return page > 1 ? `${base} — Page ${page}` : base;
 }
 
-function buildDescription(brand: SingleBrand, links?: BrandLinks | null): string {
+function buildDescription(brand: SingleBrand): string {
   if (brand.metaDescription?.length > 10) return brand.metaDescription;
   if (brand.brief?.length > 10) return brand.brief;
-  const adjective = originAdjective(links?.origin?.name);
-  return `Shop ${brand.name}${adjective ? ` ${adjective}` : ""} products in Bangladesh at Bongoboti. Original products with delivery across Bangladesh.`;
+  return `Shop ${brand.name} products in Bangladesh at Bongoboti. Original products with delivery across Bangladesh.`;
 }
 
 function buildKeywords(brand: SingleBrand): string[] {
@@ -64,10 +52,8 @@ function buildKeywords(brand: SingleBrand): string[] {
     `${brand.name} products Bangladesh`,
     `${brand.name} price in Bangladesh`,
     `buy ${brand.name} Bangladesh`,
-    `${brand.name} saree`,
     `authentic ${brand.name}`,
     `${brand.name} Bongoboti`,
-    `${brand.name} saree price Bangladesh`,
     `${brand.name} review Bangladesh`,
     `best ${brand.name} products`,
     `${brand.name} online Bangladesh`,
@@ -78,32 +64,16 @@ function buildKeywords(brand: SingleBrand): string[] {
 
 // ─── Schema builders ──────────────────────────────────────────────────────────
 
-function buildBrandSchema(
-  brand: SingleBrand,
-  slug: string,
-  links: BrandLinks | null,
-) {
-  const country = links?.origin?.name;
-  const code = originCountryCode(country);
+function buildBrandSchema(brand: SingleBrand, slug: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Brand",
     "@id": `https://bongoboti.com/brand/${slug}#brand`,
     name: brand.name,
-    description: buildDescription(brand, links),
+    description: buildDescription(brand),
     url: `https://bongoboti.com/brand/${slug}`,
     logo: brand.imageUrl ? generateProductImage(brand.imageUrl) : undefined,
     image: brand.imageUrl ? generateProductImage(brand.imageUrl) : undefined,
-    // Only when the catalogue says where the products come from.
-    ...(country
-      ? {
-          countryOfOrigin: {
-            "@type": "Country",
-            name: country,
-            ...(code ? { identifier: code } : {}),
-          },
-        }
-      : {}),
   };
 }
 
@@ -111,14 +81,13 @@ function buildCollectionPageSchema(
   brand: SingleBrand,
   slug: string,
   productCount: number,
-  links: BrandLinks | null,
 ) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "@id": `https://bongoboti.com/brand/${slug}#collectionpage`,
     name: `${brand.name} Products in Bangladesh`,
-    description: buildDescription(brand, links),
+    description: buildDescription(brand),
     url: `https://bongoboti.com/brand/${slug}`,
     numberOfItems: productCount,
     about: {
@@ -155,9 +124,7 @@ const taka = (value: number) => `৳${Math.round(value).toLocaleString("en-US")}
 
 /**
  * A short FAQ built from the catalogue (what the brand sells here, its price
- * range, where it comes from), shown on the page and mirrored in FAQPage
- * schema. It replaces 22 template answers that claimed every brand was Korean
- * and "directly imported from South Korea".
+ * range), shown on the page and mirrored in FAQPage schema.
  */
 function buildBrandFaq(
   brand: SingleBrand,
@@ -191,13 +158,6 @@ function buildBrandFaq(
           : `${name} products in stock at Bongoboti currently range from ${taka(min)} to ${taka(max)}. Prices are shown in BDT on each product.`,
     });
   }
-  const adjective = originAdjective(links?.origin?.name);
-  if (adjective) {
-    items.push({
-      q: `Is ${name} a ${adjective} brand?`,
-      a: `The ${name} products we sell are made in ${/^korea$/i.test(links!.origin!.name) ? "South Korea" : links!.origin!.name}. Each product page lists its origin.`,
-    });
-  }
   items.push({
     q: `Are ${name} products at Bongoboti original?`,
     a: `Yes. Bongoboti sells original ${name} products. If anything arrives damaged or not as described, our return and refund policy covers it.`,
@@ -214,10 +174,9 @@ export const generateMetadata = async ({
   const { slug } = await params;
   const { page } = await searchParams;
   const pageNumber = Number(page || 1);
-  const [brandData, productData, links] = await Promise.all([
+  const [brandData, productData] = await Promise.all([
     getBrandDetails(slug),
     getProductList({ page, brand: slug }),
-    getBrandLinks(slug),
   ]);
   const brand = brandData?.result;
   const productCount =
@@ -237,8 +196,8 @@ export const generateMetadata = async ({
     };
   }
 
-  const title = buildTitle(brand, pageNumber, links);
-  const description = buildDescription(brand, links);
+  const title = buildTitle(brand, pageNumber);
+  const description = buildDescription(brand);
   const keywords = buildKeywords(brand);
   const imageUrl = brand.imageUrl
     ? generateProductImage(brand.imageUrl)
@@ -258,7 +217,6 @@ export const generateMetadata = async ({
     authors: [{ name: "Bongoboti", url: "https://bongoboti.com" }],
     publisher: "Bongoboti",
     creator: "Bongoboti",
-    category: "Beauty",
     openGraph: {
       title,
       description,
@@ -333,18 +291,16 @@ const BrandPage = async ({ params, searchParams }: Props) => {
     `https://bongoboti.com/brand/${slug}#breadcrumb`,
   );
 
-  const brandSchema = buildBrandSchema(brand, slug, links);
+  const brandSchema = buildBrandSchema(brand, slug);
   const collectionPageSchema = buildCollectionPageSchema(
     brand,
     slug,
     productCount,
-    links,
   );
   const itemListSchema = buildItemListSchema(products, slug);
   const faq = buildBrandFaq(brand, slug, productCount, links);
 
   // ── Internal links ─────────────────────────────────────────────────────────
-  const adjective = originAdjective(links?.origin?.name);
   const linkGroups: LinkGroup[] = [
     {
       title: `Shop the categories ${brand.name} makes`,
@@ -367,9 +323,6 @@ const BrandPage = async ({ params, searchParams }: Props) => {
           href: `/main-category/${t.slug}`,
           label: `All ${t.name}`,
         })),
-        ...(links?.origin?.slug && adjective
-          ? [{ href: `/origin/${links.origin.slug}`, label: `${adjective} beauty` }]
-          : []),
         { href: "/brands", label: "All brands" },
       ],
     },

@@ -1,4 +1,4 @@
-export type SuggestionTermType = "brand" | "category" | "concern" | "popular";
+export type SuggestionTermType = "brand" | "category" | "attribute" | "popular";
 
 export interface SuggestionTerm {
   type: SuggestionTermType;

@@ -2,6 +2,7 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
+import { attributesFor, valuePath } from "@/services/attributeServices";
 import {
   SingleBrand,
   SingleCategory,
@@ -28,11 +29,8 @@ const MAIN_LINKS = [
   { label: "Combo deals", href: "/combo" },
 ];
 
-const WEAVES = [
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail Taant", href: "/origin/tangail" },
-  { label: "Benarasi Silk", href: "/origin/benarasi" },
-];
+/** How many values of one attribute the menu lists. */
+const PER_LIST = 6;
 
 const MORE_LINKS = [
   { label: "Track order", href: "/track" },
@@ -147,7 +145,8 @@ const TextLinks = ({
 );
 
 const SidebarLinks = ({ onNavigate }: { onNavigate: () => void }) => {
-  const { categories, brands }: ContextDataType = useContext(LocalDataContext);
+  const { categories, brands, attributes }: ContextDataType =
+    useContext(LocalDataContext);
 
   return (
     <nav aria-label="Menu">
@@ -204,10 +203,18 @@ const SidebarLinks = ({ onNavigate }: { onNavigate: () => void }) => {
         </section>
       ) : null}
 
-      <section className="mt-7">
-        <Heading>Weaves</Heading>
-        <TextLinks links={WEAVES} onNavigate={onNavigate} />
-      </section>
+      {attributesFor(attributes, "showInMenu").map((attribute) => (
+        <section key={attribute._id} className="mt-5">
+          <Heading>{attribute.name}</Heading>
+          <TextLinks
+            links={attribute.values.slice(0, PER_LIST).map((value) => ({
+              label: value.name,
+              href: valuePath(attribute.slug, value.slug),
+            }))}
+            onNavigate={onNavigate}
+          />
+        </section>
+      ))}
 
       {brands?.length ? (
         <section className="mt-5">

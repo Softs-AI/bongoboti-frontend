@@ -1,3 +1,4 @@
+import { StoreAttribute, valuePath } from "@/services/attributeServices";
 import { BASE_URL } from "@/environment/environment";
 import { withTimeout } from "@/services/serverFetch";
 import { MetadataRoute } from "next";
@@ -18,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     categoriesRes,
     brandsRes,
     blogsRes,
-    originsRes,
+    attributesRes,
     productTypesRes,
     offersRes,
     countsRes,
@@ -29,9 +30,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetch(`${BASE_URL}/categories/get-all?categoryType=product`, cacheOpts),
     fetch(`${BASE_URL}/brands/get-all`, cacheOpts),
     fetch(`${BASE_URL}/blogs/get-all?size=2000`, cacheOpts),
-    // Origin, product-type and offer hubs were absent from the sitemap
+    // Attribute value, product-type and offer hubs were absent from the sitemap
     // entirely, despite being indexable and carrying ItemList schema.
-    fetch(`${BASE_URL}/origins/get-all`, cacheOpts),
+    fetch(`${BASE_URL}/attributes`, cacheOpts),
     fetch(`${BASE_URL}/product-types/get-all`, cacheOpts),
     fetch(`${BASE_URL}/offers/get-all`, cacheOpts),
     // Products per brand / category / product type, to leave empty pages out.
@@ -55,9 +56,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? await blogsRes.value.json()
       : { results: [] };
 
-  const origins =
-    originsRes.status === "fulfilled" && originsRes.value.ok
-      ? await originsRes.value.json()
+  const attributes =
+    attributesRes.status === "fulfilled" && attributesRes.value.ok
+      ? await attributesRes.value.json()
       : { results: [] };
   const productTypes =
     productTypesRes.status === "fulfilled" && productTypesRes.value.ok
@@ -242,15 +243,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     })),
 
-    // ── Origin hubs (/origin/k-beauty etc.) ───────────────────────────────
-    ...(origins?.results ?? [])
-      .filter((o: any) => o?.slug)
-      .map((o: any) => ({
-        url: `${baseUrl}/origin/${o.slug}`,
-        lastModified: o.updatedAt ? new Date(o.updatedAt) : launchDate,
-        changeFrequency: "weekly" as const,
-        priority: 0.7,
-      })),
+    // ── Attribute value pages (/shop/<attribute>/<value>) ────────────────
+    ...(attributes?.results ?? []).flatMap((attribute: StoreAttribute) =>
+      attribute.values
+        .filter((value) => value.count > 0)
+        .map((value) => ({
+          url: `${baseUrl}${valuePath(attribute.slug, value.slug)}`,
+          lastModified: launchDate,
+          changeFrequency: "weekly" as const,
+          priority: 0.7,
+        })),
+    ),
 
     // ── Product-type hubs (/main-category/hair-care etc.) ─────────────────
     ...(productTypes?.results ?? [])

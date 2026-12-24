@@ -1,5 +1,6 @@
 "use client";
 
+import { valueText } from "@/services/attributeServices";
 import OfferPrice from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { useActiveOffers } from "@/hooks/useActiveOffers";
@@ -182,16 +183,6 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
         })()
       : null;
 
-  /** Occasions every compared product suits, highlighted in that row. */
-  const sharedOccasions = useMemo(() => {
-    if (products.length < 2) return new Set<string>();
-    const [first, ...rest] = products.map(
-      (product) => new Set(toList(product.occasion)),
-    );
-    return new Set(
-      [...first].filter((type) => rest.every((set) => set.has(type))),
-    );
-  }, [products]);
 
   const openCart = (product: Product, mode: "cart" | "buyNow") => {
     setCartProduct({
@@ -205,7 +196,7 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
       mainImageUrl: product.mainImageUrl,
       rating: product.rating,
       brand: product.brand,
-      size: product.size,
+      variantLabel: product.variantLabel,
       isAvailable: product.isAvailable,
       productCategory: product.productCategory,
       totalSold: 0,
@@ -216,6 +207,17 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
     setCartMode(mode);
     setShowCartModal(true);
   };
+
+  const attributeNames = Array.from(
+    new Set(
+      products.flatMap((product) => (product.attributes ?? []).map((a) => a.name)),
+    ),
+  );
+  const textOf = (product: Product, name: string) =>
+    (product.attributes ?? [])
+      .filter((a) => a.name === name)
+      .map(valueText)
+      .join("");
 
   const rows: Row[] = [
     {
@@ -268,12 +270,6 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
         ),
     },
     {
-      key: "size",
-      label: "Size",
-      value: (product) => product.size ?? "",
-      render: (product) => <Text value={product.size} />,
-    },
-    {
       key: "brand",
       label: "Brand",
       value: (product) => product.brand ?? "",
@@ -285,70 +281,13 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
       value: (product) => product.productCategory ?? "",
       render: (product) => <Text value={product.productCategory} />,
     },
-    {
-      key: "origin",
-      label: "Origin",
-      value: (product) => product.origin ?? "",
-      render: (product) => <Text value={product.origin} />,
-    },
-    {
-      key: "occasion",
-      label: "Occasion",
-      value: (product) => toList(product.occasion).sort().join("|"),
-      render: (product) =>
-        toList(product.occasion).length ? (
-          <div className="flex flex-wrap gap-1">
-            {toList(product.occasion).map((type) => (
-              <span
-                key={type}
-                title={
-                  sharedOccasions.has(type)
-                    ? "Every product here suits this"
-                    : undefined
-                }
-                className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                  sharedOccasions.has(type)
-                    ? "bg-[#8a1538] text-white"
-                    : "bg-[#fbeff2] text-[#6b1030]"
-                }`}
-              >
-                {type}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <Text />
-        ),
-    },
-    {
-      key: "concern",
-      label: "Targets",
-      value: (product) => toList(product.fabric).sort().join("|"),
-      render: (product) => {
-        const concerns = toList(product.fabric);
-        return concerns.length ? (
-          <div className="flex flex-wrap gap-1">
-            {concerns.map((concern) => (
-              <span
-                key={concern}
-                className="rounded-full border border-[#ecd8dd] bg-white px-2 py-0.5 text-[11px] text-gray-700"
-              >
-                {concern}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <Text />
-        );
-      },
-    },
-    {
-      key: "ingredients",
-      label: "Fabric & weave",
-      long: true,
-      value: (product) => stripHtml(product.ingredients),
-      render: (product) => <Text value={stripHtml(product.ingredients)} />,
-    },
+    // One row per attribute that any compared product has.
+    ...attributeNames.map((name) => ({
+      key: `attribute-${name}`,
+      label: name,
+      value: (product: Product) => textOf(product, name),
+      render: (product: Product) => <Text value={textOf(product, name)} />,
+    })),
     {
       key: "howToUse",
       label: "Care instructions",
@@ -377,8 +316,8 @@ const CompareOverview = ({ accessToken }: { accessToken: string }) => {
             Compare products
           </h1>
           <p className="mt-1 text-sm text-[#6b1030]/80">
-            Put up to {COMPARE_LIMIT} products side by side — price, occasion,
-            ingredients and more — then add your pick straight to the cart.
+            Put up to {COMPARE_LIMIT} products side by side — price, attributes
+            and more — then add your pick straight to the cart.
           </p>
         </div>
         <div className="w-full md:max-w-md">

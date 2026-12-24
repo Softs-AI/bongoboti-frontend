@@ -2,7 +2,7 @@ import SupershopOverview from "@/Components/Supershop/SupershopOverview";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { Metadata } from "next";
 
-const TITLE = "Saree Supershop — Shop Every Collection | Bongoboti";
+const TITLE = "Supershop — Shop Every Collection | Bongoboti";
 const DESCRIPTION =
   "Browse every Bongoboti product on store-style racks, aisle by aisle — by brand or by category. Fill your trolley and place one order for everything.";
 

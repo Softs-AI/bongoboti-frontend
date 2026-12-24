@@ -3,6 +3,7 @@ import { OfferCountdownBar } from "@/Components/ReusableComponents/OfferPrice/Of
 import MegaPanel, {
   type MegaKey,
 } from "@/Components/Shared/LowerNavbar/MegaPanel";
+import { attributesFor } from "@/services/attributeServices";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { usePresence } from "@/hooks/usePresence";
@@ -65,12 +66,14 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
     userHeaderDetails,
     navbarOffers,
     prefetchTaxonomyFilters,
+    attributes,
   }: ContextDataType = useContext(LocalDataContext);
 
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState<MenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const hasMenuAttributes = attributesFor(attributes, "showInMenu").length > 0;
 
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** When the current menu was opened by hover; see `toggleMenu`. */
@@ -268,11 +271,13 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 Collection
               </NavLink>
 
-              <NavTrigger
-                label="Sarees"
-                open={menu === "sarees"}
-                {...triggerProps("sarees")}
-              />
+              {hasMenuAttributes && (
+                <NavTrigger
+                  label="Sarees"
+                  open={menu === "sarees"}
+                  {...triggerProps("sarees")}
+                />
+              )}
               <NavTrigger
                 label="Categories"
                 href={ROUTES.CATEGORIES}
@@ -286,16 +291,6 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                   closeAll();
                 }}
               />
-
-              {/* Weaves and Combo fold into "More" below xl, where they don't fit. */}
-              <div className="hidden xl:flex">
-                <NavTrigger
-                  label="Weaves"
-                  open={menu === "weaves"}
-                  active={pathname?.startsWith("/origin")}
-                  {...triggerProps("weaves")}
-                />
-              </div>
             </nav>
           </div>
 

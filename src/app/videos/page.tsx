@@ -13,7 +13,7 @@ const baseUrl = "https://bongoboti.com";
 export const metadata: Metadata = {
   title: "Videos | Bongoboti",
   description:
-    "Watch saree videos, draping tutorials and styling reels from Bongoboti. See Dhakai, Tangail and Benarasi sarees in motion before you buy.",
+    "Watch videos and styling reels from Bongoboti. See products in motion before you buy.",
 
   alternates: {
     canonical: `${baseUrl}/videos`,
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Videos | Bongoboti",
     description:
-      "Watch saree videos, draping tutorials and styling reels from Bongoboti. See Dhakai, Tangail and Benarasi sarees in motion before you buy.",
+      "Watch videos and styling reels from Bongoboti. See products in motion before you buy.",
     url: `${baseUrl}/videos`,
     siteName: "Bongoboti",
     type: "website",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Videos | Bongoboti",
-    description: "Watch saree videos, draping tutorials and styling reels from Bongoboti. See Dhakai, Tangail and Benarasi sarees in motion before you buy.",
+    description: "Watch videos and styling reels from Bongoboti. See products in motion before you buy.",
     images: [`https://bongoboti.com/images/og-image.jpg`],
   },
 
@@ -62,7 +62,7 @@ const VideosPage = async () => {
   const schema = getCollectionPageSchema({
     title: "Videos | Bongoboti",
     description:
-      "Short saree videos and styling demos from Bongoboti.",
+      "Short videos and styling demos from Bongoboti.",
     url: "https://bongoboti.com/videos",
     itemType: "VideoObject",
     items: (data?.results ?? [])

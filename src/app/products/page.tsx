@@ -1,3 +1,4 @@
+import { getAttributesServer } from "@/services/serverQueries";
 import ProductsPage from "@/Components/ProductsPage/ProductsPage";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { BASE_URL } from "@/environment/environment";
@@ -12,8 +13,8 @@ interface SearchParams {
   brand: string;
   productType: string;
   category: string;
-  occasion: string;
-  fabric: string;
+  /** Plus one key per attribute slug. */
+  [attribute: string]: string | number;
 }
 
 export const generateMetadata = async ({
@@ -27,14 +28,20 @@ export const generateMetadata = async ({
   /* ---------------- Build title parts ---------------- */
   const parts: string[] = [];
 
-  const { brand, category, productType, occasion, fabric } =
-    await searchParams;
+  const params = await searchParams;
+  const { brand, category, productType } = params;
+  const attributes = await getAttributesServer();
+  const chosen = attributes.filter((a) => params[a.slug]);
 
   if (brand) parts.push(brand);
   if (category) parts.push(category);
   if (productType) parts.push(productType);
-  if (occasion) parts.push(occasion);
-  if (fabric) parts.push(fabric);
+  for (const attribute of chosen) {
+    for (const slug of String(params[attribute.slug]).split(",")) {
+      const value = attribute.values.find((v) => v.slug === slug);
+      parts.push(value?.name ?? slug);
+    }
+  }
 
   const filterText = parts.length
     ? `${parts.join(" ")} Products`
@@ -49,8 +56,8 @@ export const generateMetadata = async ({
   /* ---------------- Description ---------------- */
   const description =
     parts.length > 0
-      ? `Shop ${filterText.toLowerCase()} at the best price in Bangladesh. 100% authentic sarees available at Bongoboti.`
-      : `Shop authentic Dhakai, Tangail and Benarasi sarees at the best price in Bangladesh. Fast delivery and trusted quality from Bongoboti.`;
+      ? `Shop ${filterText.toLowerCase()} at the best price in Bangladesh from Bongoboti.`
+      : `Shop all products at the best price in Bangladesh from Bongoboti.`;
 
   /* ---------------- Canonical ---------------- */
   // Prefer clean URLs: omit size and page=1 from canonical
@@ -60,11 +67,11 @@ export const generateMetadata = async ({
   if (brand) queryParams.append("brand", brand);
   if (category) queryParams.append("category", category);
   if (productType) queryParams.append("productType", productType);
-  // occasion / fabric stay off canonical — they are noindexed thin facets
-  // (dedicated /category and /brand routes are the indexable destinations)
+  // attribute filters stay off canonical — they are noindexed thin facets
+  // (the /shop, /category and /brand routes are the indexable destinations)
 
-  const hasThinFacets = Boolean(occasion || fabric);
-  // Index clean /products and brand/category/productType filters; noindex thin occasion and fabric facets
+  const hasThinFacets = chosen.length > 0;
+  // Index clean /products and brand/category/productType filters; noindex thin attribute facets
   const shouldIndex = !hasThinFacets;
 
   const qs = queryParams.toString();
@@ -83,9 +90,7 @@ export const generateMetadata = async ({
     title,
     description,
     keywords: [
-      "saree price in Bangladesh",
-      "beauty products BD",
-      "Bongoboti products",
+      `Bongoboti products`,
       filterText.toLowerCase(),
     ],
     alternates: {
@@ -191,8 +196,7 @@ async function getProductList({
   brand,
   productType,
   category,
-  occasion,
-  fabric,
+  ...rest
 }: SearchParams) {
   const queryParams = new URLSearchParams();
 
@@ -200,9 +204,11 @@ async function getProductList({
   if (page) queryParams.append("page", page.toString());
   if (category) queryParams.append("productCategory", category);
   if (productType) queryParams.append("productType", productType);
-  if (occasion) queryParams.append("occasion", occasion);
   if (brand) queryParams.append("brand", brand);
-  if (fabric) queryParams.append("fabric", fabric);
+  for (const attribute of await getAttributesServer()) {
+    const value = rest[attribute.slug];
+    if (value) queryParams.append(attribute.slug, String(value));
+  }
 
   const filter = queryParams.toString();
   const res = await fetch(`${BASE_URL}/products/get-all?${filter}`, {

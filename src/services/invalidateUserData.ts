@@ -5,7 +5,7 @@ import type { QueryClient } from "@tanstack/react-query";
  *
  * Every one of these call sites used to call `queryClient.invalidateQueries()`
  * with no arguments, which marks *every* query in the cache stale and refetches
- * all the active ones — banners, categories, brands, navbar offers, occasion
+ * all the active ones — banners, categories, brands, navbar offers, attribute
  * filters, product lists, reviews, related products. Adding one item to the
  * cart fired a dozen requests and re-rendered most of the page, in the same
  * frame as the tap. That work lands inside the interaction, which is exactly

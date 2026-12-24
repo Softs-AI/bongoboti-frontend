@@ -5,12 +5,10 @@ import CategoryMegaMenu from "./CategoryMegaMenu";
 import MoreMenu from "./MoreMenu";
 import OffersMenu from "./OffersMenu";
 import SareesMenu from "./SareesMenu";
-import WeavesMenu from "./WeavesMenu";
 
 const MENUS = {
   sarees: SareesMenu,
   categories: CategoryMegaMenu,
-  weaves: WeavesMenu,
   offers: OffersMenu,
   more: MoreMenu,
 };

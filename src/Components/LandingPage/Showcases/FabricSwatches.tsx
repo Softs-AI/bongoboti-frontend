@@ -1,5 +1,4 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
-import { ROUTES } from "@/Routes";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
@@ -10,6 +9,8 @@ export interface FabricSwatch {
   _id: string;
   name: string;
   brief?: string;
+  /** The page listing this value's sarees. */
+  href: string;
   photo: string;
 }
 
@@ -35,7 +36,13 @@ const TALL = [5, 7];
  * "Know your fabric": a wall of women wearing each fabric, with its name and
  * what it is like to wear.
  */
-const FabricSwatches = ({ fabrics }: { fabrics: FabricSwatch[] }) => {
+const FabricSwatches = ({
+  title,
+  fabrics,
+}: {
+  title: string;
+  fabrics: FabricSwatch[];
+}) => {
   if (fabrics.length < 3) return null;
   const wall = fabrics.length === PLACES.length;
 
@@ -44,7 +51,7 @@ const FabricSwatches = ({ fabrics }: { fabrics: FabricSwatch[] }) => {
       aria-labelledby="fabric-heading"
       className="px-4 py-10 sm:px-6 lg:px-10 lg:py-14 xl:px-16"
     >
-      <SectionHeader id="fabric-heading" title="Know your fabric" />
+      <SectionHeader id="fabric-heading" title={title} />
       <ul className="m-0 mt-5 grid list-none grid-cols-2 gap-2 p-0 sm:gap-3 lg:mt-8 lg:grid-cols-5">
         {fabrics.map((fabric, index) => {
           const first = index === 0;
@@ -61,7 +68,7 @@ const FabricSwatches = ({ fabrics }: { fabrics: FabricSwatch[] }) => {
               } ${wall ? PLACES[index] : ""}`}
             >
               <Link
-                href={ROUTES.PRODUCTS.FABRIC(encodeURIComponent(fabric.name))}
+                href={fabric.href}
                 className={`${styles.tile} relative block overflow-hidden rounded-2xl bg-[#4d0a1f] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] ${
                   alone ? "aspect-[5/4]" : "aspect-[4/5]"
                 } ${roomy ? "lg:aspect-auto lg:h-full" : "lg:aspect-[4/5]"}`}

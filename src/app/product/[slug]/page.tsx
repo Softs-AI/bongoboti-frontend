@@ -1,3 +1,4 @@
+import { valueText } from "@/services/attributeServices";
 import { ROUTES } from "@/Routes";
 import ProductReviewSummary from "@/Components/SingleProductDetails/ProductReviewSummary";
 import ProductSEOContent from "@/Components/SingleProductDetails/ProductSEOContent";
@@ -27,7 +28,7 @@ interface Props {
 function buildTitle(p: SingleProductDetailsType): string {
   if (p.metaTitle) return p.metaTitle;
   const name = p.name ?? "Product";
-  const cat = p.productCategory ?? "Saree";
+  const cat = p.productCategory ?? "Product";
   const brand = p.brand ? ` by ${p.brand}` : "";
   return `${name} — ${cat}${brand} | Price in Bangladesh | Bongoboti`;
 }
@@ -36,13 +37,12 @@ function buildDescription(p: SingleProductDetailsType): string {
   if (p.metaDescription) return p.metaDescription;
   const name = p.name ?? "This product";
   const brand = p.brand ?? "Bongoboti";
-  const cat = (p.productCategory ?? "saree").toLowerCase();
-  const occasions = p.occasion?.length
-    ? ` Ideal for ${p.occasion.join(" and ")}.`
-    : "";
-  const concern = p.fabric ? ` Fabric: ${p.fabric}.` : "";
+  const cat = (p.productCategory ?? "product").toLowerCase();
+  const facts = (p.attributes ?? [])
+    .map((a) => ` ${a.name}: ${valueText(a)}.`)
+    .join("");
   const price = p.discountPrice ? ` Price: ৳${p.discountPrice} BDT.` : "";
-  return `Buy ${name} by ${brand} — authentic ${cat} available in Bangladesh at Bongoboti.${occasions}${concern}${price} Fast delivery across all districts.`;
+  return `Buy ${name} by ${brand} — authentic ${cat} available in Bangladesh at Bongoboti.${facts}${price} Fast delivery across all districts.`;
 }
 
 function buildKeywords(p: SingleProductDetailsType): string[] {
@@ -63,12 +63,10 @@ function buildKeywords(p: SingleProductDetailsType): string[] {
     brand,
     `${brand} ${cat}`.trim(),
     `${cat} Bangladesh`.trim(),
-    "saree Bangladesh",
     "Bongoboti",
-    ...(p.occasion?.map((st) => `${st.toLowerCase()} ${cat}`) ?? []),
-    ...(p.fabric
-      ? [`${p.fabric} saree`, `${p.fabric} saree Bangladesh`]
-      : []),
+    ...(p.attributes ?? []).flatMap((a) =>
+      a.values.map((v) => `${v.name} ${cat}`.trim()),
+    ),
   ].filter(Boolean);
   return Array.from(new Set([...api, ...auto]));
 }
@@ -131,7 +129,7 @@ export const generateMetadata = async ({
     return {
       title: "Product Not Found | Bongoboti",
       description:
-        "This product is unavailable. Explore authentic Dhakai, Tangail and Benarasi sarees at Bongoboti.",
+        "This product is unavailable. Explore other products at Bongoboti.",
       robots: {
         index: false,
         follow: false,
@@ -152,7 +150,7 @@ export const generateMetadata = async ({
     authors: [{ name: "Bongoboti", url: "https://bongoboti.com" }],
     publisher: "Bongoboti",
     creator: "Bongoboti",
-    category: p.productCategory ?? "Sarees",
+    category: p.productCategory ?? "Products",
     openGraph: {
       title,
       description,
@@ -163,7 +161,7 @@ export const generateMetadata = async ({
           url: imageUrl,
           width: 800,
           height: 800,
-          alt: `${p.name} — ${p.productCategory ?? "Saree"} available at Bongoboti Bangladesh`,
+          alt: `${p.name} — ${p.productCategory ?? "Product"} available at Bongoboti Bangladesh`,
         },
       ],
       type: "website",
@@ -250,30 +248,15 @@ const ProductDetailsPage = async ({ params }: Props) => {
       "@id": `https://bongoboti.com/brand/${p.brandSlug}#brand`,
       name: p.brand ?? "Bongoboti",
     },
-    category: p.productCategory ?? "Sarees",
-    // Occasion, fabric, weave and size as machine-readable properties
-    additionalProperty: [
-      ...(p.occasion?.map((st) => ({
+    category: p.productCategory ?? "Products",
+    // The attributes as machine-readable properties
+    additionalProperty: (p.attributes ?? []).flatMap((a) =>
+      a.values.map((v) => ({
         "@type": "PropertyValue",
-        name: "Occasion",
-        value: st,
-      })) ?? []),
-      ...(p.fabric
-        ? [
-            {
-              "@type": "PropertyValue",
-              name: "Fabric",
-              value: p.fabric,
-            },
-          ]
-        : []),
-      ...(p.origin
-        ? [{ "@type": "PropertyValue", name: "Weave / Region", value: p.origin }]
-        : []),
-      ...(p.size
-        ? [{ "@type": "PropertyValue", name: "Size", value: p.size }]
-        : []),
-    ],
+        name: a.name,
+        value: v.name,
+      })),
+    ),
     offers: {
       "@type": "Offer",
       "@id": `https://bongoboti.com/product/${slug}#offer`,

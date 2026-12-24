@@ -1,3 +1,5 @@
+import { valuePath } from "@/services/attributeServices";
+import { getAttributesServer } from "@/services/serverQueries";
 import ShopLayout from "@/Layouts/ShopLayout";
 import { BASE_URL } from "@/environment/environment";
 import { ROUTES } from "@/Routes";
@@ -39,6 +41,7 @@ type SingleBrand = {
 const SitemapPage = async () => {
   const tenantId = (await cookies()).get("tenantId")?.value;
 
+  const attributes = await getAttributesServer();
   const [categories, brands] = await Promise.all([
     fetchCategories({ tenantId }),
     fetchBrands(),
@@ -89,14 +92,19 @@ const SitemapPage = async () => {
           <Card
             icon={<FaHome className="text-lg" />}
             title="Products"
-            description="Shop by weave or jump straight to the main products listing."
+            description="Jump to a collection or the main products listing."
           >
             <SitemapLinks
               links={[
                 { label: "All Products", href: ROUTES.PRODUCTS.HOME },
-                { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-                { label: "Tangail", href: "/origin/tangail" },
-                { label: "Benarasi", href: "/origin/benarasi" },
+                ...attributes.flatMap((attribute) =>
+                  attribute.values
+                    .filter((value) => value.count > 0)
+                    .map((value) => ({
+                      label: value.name,
+                      href: valuePath(attribute.slug, value.slug),
+                    })),
+                ),
               ]}
             />
           </Card>

@@ -4,14 +4,6 @@ import { displayFont } from "@/utils/displayFont";
 import { AiOutlineHeart, AiOutlineShoppingCart } from "react-icons/ai";
 import { FiSearch } from "react-icons/fi";
 
-/** Weaves suggested on the empty wishlist, each linking to its origin page. */
-const WISHLIST_SUGGESTIONS = [
-  { label: "Dhakai Jamdani", href: "/origin/dhakai" },
-  { label: "Tangail", href: "/origin/tangail" },
-  { label: "Benarasi", href: "/origin/benarasi" },
-  { label: "Combo deals", href: "/combo" },
-];
-
 export const NoWishlistFound = () => {
   return (
     <div className="relative mt-6 overflow-hidden rounded-3xl border border-[#efdfe3] bg-[radial-gradient(90%_70%_at_50%_0%,#fbeff2_0%,#fffaf8_55%,#ffffff_100%)] px-5 py-14 text-center md:mt-8 md:py-20">
@@ -32,7 +24,7 @@ export const NoWishlistFound = () => {
         Your wishlist is <span className="italic text-primary">waiting</span>
       </h2>
       <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-500 md:text-base">
-        Tap the heart on any saree you love and it will wait for you here,
+        Tap the heart on anything you love and it will wait for you here,
         ready when you are.
       </p>
 
@@ -40,25 +32,9 @@ export const NoWishlistFound = () => {
         href={ROUTES.PRODUCTS.HOME}
         className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-[#200f13] px-8 text-xs font-semibold uppercase tracking-[0.2em] text-white shadow-[0_14px_30px_-14px_rgba(32,15,19,0.8)] transition hover:bg-primary"
       >
-        Explore sarees
+        Explore products
       </Link>
 
-      <div className="mt-10">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-gray-400">
-          Or start with a weave
-        </p>
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {WISHLIST_SUGGESTIONS.map((s) => (
-            <Link
-              key={s.href}
-              href={s.href}
-              className="rounded-full border border-gray-200 bg-white px-4 py-2 text-[13px] text-gray-700 transition hover:border-[#200f13] hover:text-[#200f13]"
-            >
-              {s.label}
-            </Link>
-          ))}
-        </div>
-      </div>
     </div>
   );
 };

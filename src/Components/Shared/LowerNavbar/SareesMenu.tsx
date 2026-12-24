@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  fabricsList,
-  occasionsList,
-} from "@/Components/utils/filterOptionData";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { ROUTES } from "@/Routes";
+import { attributesFor, valuePath } from "@/services/attributeServices";
 import { useContext } from "react";
 import {
   MENU_GRID,
@@ -13,75 +10,63 @@ import {
   MenuHeading,
   MenuList,
   MenuPromo,
+  categoryPhoto,
   rise,
-  weavePhoto,
-  weaveFolds,
+  valueFolds,
 } from "./menuParts";
 
+/** How many values of one attribute a list shows. */
+const PER_LIST = 10;
+
 /**
- * The navbar's "Sarees" panel: the three weaves as folds that open when
- * pointed at, occasion and fabric as plain lists, and the full collection.
- *
- * Occasions and fabrics come from the admin; while those lists are empty the
- * standard ones the product filters use are shown instead.
+ * The navbar's shopping panel, built from the attributes the admin shows in the
+ * menu: one of them as photo folds, the others as plain lists, and the full
+ * collection. The one with the most photographs gets the folds.
  */
 const SareesMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
-  const { occasions, fabrics, categories }: ContextDataType =
+  const { attributes, categories }: ContextDataType =
     useContext(LocalDataContext);
-
-  const occasionNames = (occasions ?? [])
-    .map((o) => o.name?.trim())
-    .filter(Boolean);
-  const fabricNames = (fabrics ?? [])
-    .map((f) => f.name?.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  const occasionList = occasionNames.length
-    ? occasionNames
-    : occasionsList.filter((o) => o.value).map((o) => o.label);
-  const fabricList = fabricNames.length
-    ? fabricNames
-    : fabricsList.filter((f) => f.value).map((f) => f.label);
+  const shown = attributesFor(attributes, "showInMenu");
+  const folded = shown
+    .map((attribute) => {
+      const folds = valueFolds(attribute, categories);
+      return { attribute, folds, photos: folds.filter((f) => f.photo).length };
+    })
+    .sort((a, b) => b.photos - a.photos)[0];
+  if (!folded) return null;
 
   return (
     <div className={MENU_GRID}>
       <MenuFolds
-        title="Shop by weave"
-        items={weaveFolds(categories)}
+        title={`Shop by ${folded.attribute.name.toLowerCase()}`}
+        items={folded.folds}
         onNavigate={onNavigate}
       />
 
-      <section>
-        <div className="menu-rise" style={rise(1)}>
-          <MenuHeading>Occasion</MenuHeading>
-        </div>
-        <MenuList
-          start={2}
-          items={occasionList.map((name) => ({
-            label: name,
-            href: ROUTES.PRODUCTS.OCCASION(encodeURIComponent(name)),
-          }))}
-          onNavigate={onNavigate}
-        />
-      </section>
-
-      <section>
-        <div className="menu-rise" style={rise(2)}>
-          <MenuHeading>Fabric</MenuHeading>
-        </div>
-        <MenuList
-          start={3}
-          items={fabricList.map((name) => ({
-            label: name,
-            href: ROUTES.PRODUCTS.FABRIC(encodeURIComponent(name)),
-          }))}
-          onNavigate={onNavigate}
-        />
-      </section>
+      <div className="grid content-start gap-8 sm:grid-cols-2 lg:col-span-2 lg:gap-10">
+        {shown
+          .filter((attribute) => attribute._id !== folded.attribute._id)
+          .map((attribute, index) => (
+            <section key={attribute._id}>
+              <div className="menu-rise" style={rise(index + 1)}>
+                <MenuHeading>{attribute.name}</MenuHeading>
+              </div>
+              <MenuList
+                start={index + 2}
+                items={attribute.values.slice(0, PER_LIST).map((value) => ({
+                  label: value.name,
+                  href: valuePath(attribute.slug, value.slug),
+                }))}
+                onNavigate={onNavigate}
+              />
+            </section>
+          ))}
+      </div>
 
       <MenuPromo
         title="The new collection"
+        photo={categoryPhoto(categories, "tissue")}
         text="Fresh handloom sarees, straight from the loom."
-        photo={weavePhoto(categories, ["tissue"])}
         main={{ label: "See the collection", href: ROUTES.PRODUCTS.HOME }}
         other={{ label: "Combo deals", href: "/combo" }}
         onNavigate={onNavigate}

@@ -71,7 +71,7 @@ const CompareProductSearch = ({
           placeholder={
             isFull
               ? `You can compare up to ${COMPARE_LIMIT} products`
-              : "Search a product to add, e.g. Dhakai jamdani"
+              : "Search a product to add"
           }
           autoComplete="off"
           className="w-full rounded-full border border-[#e7cad1] bg-white py-3 pl-11 pr-4 text-sm text-gray-800 shadow-sm outline-none transition placeholder:text-gray-400 focus:border-[#8a1538] focus:ring-2 focus:ring-[#8a1538]/15 disabled:cursor-not-allowed disabled:bg-gray-50 [&::-webkit-search-cancel-button]:hidden"

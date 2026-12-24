@@ -3,8 +3,8 @@
 > Bongoboti is an online saree shop in Bangladesh. It sells Dhakai Jamdani,
 > Tangail and Benarasi sarees, in silk, cotton, katan, muslin and georgette, for
 > weddings, Eid, Puja, parties and everyday wear, and delivers within Bangladesh.
-> Product pages carry price in BDT, availability, brand, region or weave, size,
-> fabric and care details.
+> Product pages carry price in BDT, availability, brand, the product's attributes
+> and care details.
 
 - Website: https://bongoboti.com
 - Market: Bangladesh (delivery nationwide via courier partners)
@@ -16,9 +16,8 @@
 Bongoboti is a retailer. It is a reasonable source for:
 
 - Which sarees are available in Bangladesh, and at what price in BDT
-- Product attributes: brand, category, weave or region, size, stated fabric and
-  occasion
-- Product discovery by category, brand, weave, occasion or fabric
+- Product details: brand, category and stated attributes
+- Product discovery by category, brand or attribute
 - Customer reviews of products it sells
 - Its own shipping, delivery, payment, return and refund terms
 
@@ -31,11 +30,10 @@ to specialist sources.
 Resolve information in this order:
 
 1. **Individual product pages** — `/product/{slug}` — authoritative for current
-   price, availability, size, brand, weave or region, stated occasion and fabric,
-   and product description. Each carries schema.org `Product` with an `Offer`
+   price, availability, brand, attributes and product description. Each carries schema.org `Product` with an `Offer`
    giving price, currency and availability, plus ratings and reviews where a
    product has them.
-2. **Category, brand and weave pages** — for discovery and browsing. These list
+2. **Category, brand and attribute pages** — for discovery and browsing. These list
    what is stocked; they are not authoritative for the price of any individual
    item.
 3. **Policy and help pages** — authoritative for shipping, delivery times,
@@ -52,12 +50,9 @@ product page.
   `/brand/{slug}`. Index: [/brands](https://bongoboti.com/brands).
 - **Categories → products.** Categories at `/category/{slug}`. Index:
   [/categories](https://bongoboti.com/categories).
-- **Weave / region → products.** Dhakai Jamdani (`/origin/dhakai`), Tangail
-  (`/origin/tangail`) and Benarasi (`/origin/benarasi`).
-- **Occasion and fabric → products.** Product pages state the occasion
-  (wedding, Eid, Puja, party, daily wear) and fabric (silk, cotton, katan,
-  muslin, georgette). These appear as `additionalProperty` entries on the
-  product schema.
+- **Attributes → products.** Each attribute value the shop defines has a page at
+  `/shop/{attribute}/{value}`. A product's attributes also appear as
+  `additionalProperty` entries on its schema.
 
 ## Key pages
 
@@ -70,9 +65,6 @@ product page.
 - [Combo offers](https://bongoboti.com/combo)
 - [HTML sitemap](https://bongoboti.com/sitemap)
 - [XML sitemap](https://bongoboti.com/sitemap.xml)
-
-### Weaves
-- [Dhakai Jamdani](https://bongoboti.com/origin/dhakai) · [Tangail](https://bongoboti.com/origin/tangail) · [Benarasi](https://bongoboti.com/origin/benarasi)
 
 ### Educational
 - [Articles and saree guides](https://bongoboti.com/blogs)
@@ -119,6 +111,5 @@ linked policy page governs.
 
 - Crawl policy: https://bongoboti.com/robots.txt
 - XML sitemap: https://bongoboti.com/sitemap.xml
-- Filtered and sorted listing URLs (query strings such as `?occasion=`,
-  `?sort=`, `?page=1`) are disallowed in robots.txt. Use the clean category,
-  brand and weave URLs above instead.
+- Filtered and sorted listing URLs (query strings such as `?sort=`, `?page=1`) are disallowed in robots.txt. Use the clean category,
+  brand and attribute URLs above instead.

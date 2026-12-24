@@ -205,7 +205,7 @@ export const getBreadcrumbSchema = (
 // ── Product factory ───────────────────────────────────────────────────────────
 // Used for simple product cards / lightweight schema needs.
 // The full product page schema is built inline in /product/[slug]/page.tsx
-// to have access to all product fields (reviews, faqs, occasion, etc.).
+// to have access to all product fields (reviews, faqs, etc.).
 export const getProductSchema = (product: {
   name: string;
   description: string;
@@ -235,7 +235,6 @@ export const getProductSchema = (product: {
     name: product.brand ?? "Bongoboti",
   },
   sku: product.sku ?? "",
-  countryOfOrigin: product.origin ?? "KR",
   offers: {
     "@type": "Offer",
     url: product.url,

@@ -48,7 +48,7 @@ const LinkedProductPart = ({ productDetails, accessToken }: Props) => {
       const data = {
         id: productDetails?.id,
         name: productDetails?.name,
-        size: productDetails?.size,
+        variantLabel: productDetails?.variantLabel,
         price: productDetails?.price,
         discountPrice: productDetails?.discountPrice,
         deal: productDetails?.deal,
@@ -101,7 +101,7 @@ const LinkedProductPart = ({ productDetails, accessToken }: Props) => {
       const productDetailsForCart = {
         id: productDetails?.linkedProduct?.id ?? "",
         name: productDetails?.linkedProduct?.name ?? "",
-        size: productDetails?.linkedProduct?.size ?? "",
+        variantLabel: productDetails?.linkedProduct?.variantLabel ?? "",
         price: productDetails?.linkedProduct?.price ?? 0,
         discountPrice: productDetails?.linkedProduct?.discountPrice ?? 0,
         deal: productDetails?.linkedProduct?.deal ?? "",

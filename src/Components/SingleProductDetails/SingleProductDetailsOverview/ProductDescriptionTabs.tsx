@@ -1,7 +1,6 @@
 "use client";
 import React, { useState } from "react";
 import DescriptionTab from "../SingleProductDetailsWidgets/DescriptionTab";
-import AdditionalInfoTab from "../SingleProductDetailsWidgets/AdditionalInfoTab";
 import ReviewTab from "../SingleProductDetailsWidgets/ReviewTab";
 import DeliveryTab from "../SingleProductDetailsWidgets/DeliveryTab";
 import {
@@ -25,7 +24,7 @@ const ProductDescriptionTabs = ({
     <div className="mt-8 w-full overflow-x-hidden rounded-2xl border border-[#e8d7db] bg-white p-4 text-black shadow-lg md:p-5">
       <div className="mb-5 overflow-x-auto">
         <div className="inline-flex min-w-full flex-nowrap items-center justify-between rounded-2xl bg-[#f9f2f4] p-2 md:min-w-max">
-          {["DESCRIPTION", "INGREDIENTS", "HOW TO USE", "REVIEWS"].map(
+          {["DESCRIPTION", "HOW TO USE", "REVIEWS"].map(
             (singleTab: string) => (
               <button
                 key={singleTab}
@@ -60,8 +59,6 @@ const ProductDescriptionTabs = ({
             relatedProducts={relatedProducts}
             sameBrandProducts={sameBrandProducts}
           />
-        ) : selectedTab === "INGREDIENTS" ? (
-          <AdditionalInfoTab productDetails={productDetails?.result} />
         ) : selectedTab === "HOW TO USE" ? (
           <div
             dangerouslySetInnerHTML={{

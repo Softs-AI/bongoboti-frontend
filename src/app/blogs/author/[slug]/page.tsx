@@ -25,7 +25,7 @@ export const generateMetadata = async ({
   const title = `${author.name}${role} | Bongoboti Blog${page > 1 ? ` — Page ${page}` : ""}`;
   const description =
     author.bio?.slice(0, 160) ||
-    `Saree guides and articles by ${author.name} on Bongoboti blog.`;
+    `Guides and articles by ${author.name} on Bongoboti blog.`;
   const url = `${SITE_URL}/blogs/author/${author.slug}${page > 1 ? `?page=${page}` : ""}`;
   const image = authorImage(author) || "https://bongoboti.com/og-image.jpg";
   // An author with no published posts has nothing to rank for.

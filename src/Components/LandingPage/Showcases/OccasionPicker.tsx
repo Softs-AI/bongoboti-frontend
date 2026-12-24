@@ -5,7 +5,7 @@ import { ROUTES } from "@/Routes";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import SectionHeader from "./SectionHeader";
 import { RingLink, SareePrice, ShowcaseSaree } from "./shared";
 
@@ -13,6 +13,8 @@ export interface OccasionChoice {
   _id: string;
   name: string;
   brief?: string;
+  /** The page listing this value's sarees. */
+  href: string;
   sarees: ShowcaseSaree[];
 }
 
@@ -20,7 +22,14 @@ export interface OccasionChoice {
  * "What is the occasion?": pointing at or tapping an occasion shows sarees for
  * it. An occasion's photos are only requested once it has been looked at.
  */
-const OccasionPicker = ({ occasions }: { occasions: OccasionChoice[] }) => {
+const OccasionPicker = ({
+  title,
+  occasions,
+}: {
+  title: string;
+  occasions: OccasionChoice[];
+}) => {
+  const headingId = useId();
   const [active, setActive] = useState(0);
   const [seen, setSeen] = useState([0]);
   if (!occasions.length) return null;
@@ -31,19 +40,19 @@ const OccasionPicker = ({ occasions }: { occasions: OccasionChoice[] }) => {
   };
   const current = occasions[active];
   const link = {
-    href: ROUTES.PRODUCTS.OCCASION(encodeURIComponent(current.name)),
+    href: current.href,
     label: `See ${current.name} sarees`,
   };
 
   return (
     <section
-      aria-labelledby="occasion-heading"
+      aria-labelledby={headingId}
       className="bg-[#fbf4f5] py-10 lg:py-14"
     >
       <div className="px-4 sm:px-6 lg:px-10 xl:px-16">
         <SectionHeader
-          id="occasion-heading"
-          title="What is the occasion?"
+          id={headingId}
+          title={title}
           text={current.brief}
           // Two lines on a phone, so the names below stay put.
           textClassName="max-sm:min-h-[3.25em]"

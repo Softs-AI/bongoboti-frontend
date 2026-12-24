@@ -17,7 +17,6 @@ import ProductsListSkeleton from "../ReusableComponents/Loaders/ProductListSkele
 import ProductFilterOptions from "../ReusableComponents/ProductFilterOptions/ProductFilterOptions";
 import { EmptyProductCollection } from "../ReusableComponents/ProductsListViewer/EmptyProductCollection";
 import ProductsListViewer from "../ReusableComponents/ProductsListViewer/ProductsListViewer";
-import AboutSarees from "./AboutSarees";
 import ListingDescription from "./ListingDescription";
 import ListingHeader from "./ListingHeader";
 import { Option } from "../utils/filterOptionData";
@@ -27,8 +26,8 @@ interface Props {
   pageType: string;
   brandName?: string;
   categoryName?: string;
-  originName?: string;
-  originSlug?: string;
+  /** On an attribute value page: the value it lists. */
+  fixed?: { attribute: string; value: string; label: string };
   description?: string;
   banner?: string;
   /** The page's one <h1>, e.g. "Anua Products in Bangladesh". */
@@ -53,13 +52,13 @@ const ProductsPage = ({
   categoryName,
   description,
   banner,
-  originSlug,
-  originName,
+  fixed,
   heading,
   displayName,
   parentCrumb,
 }: Props) => {
-  const { brands, categories }: ContextDataType = useContext(LocalDataContext);
+  const { brands, categories, attributes }: ContextDataType =
+    useContext(LocalDataContext);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -83,8 +82,11 @@ const ProductsPage = ({
   const brand = searchParams.get("brand") || "";
   const productType = searchParams.get("productType") || "";
   const category = searchParams.get("category") || "";
-  const occasion = searchParams.get("occasion") || "";
-  const fabric = searchParams.get("fabric") || "";
+  /** The attribute filters in the address, as [slug, "a,b"]. */
+  const chosen = (attributes ?? [])
+    .map((a) => [a.slug, searchParams.get(a.slug) || ""])
+    .filter(([, value]) => value);
+  const chosenKey = new URLSearchParams(chosen).toString();
   const page = Math.max(1, Number(searchParams.get("page")) || 1);
   const size = searchParams.get("size") || "";
 
@@ -104,13 +106,12 @@ const ProductsPage = ({
     if (pageType === "brand") add("brand", brandName);
     else if (pageType === "category") add("productCategory", categoryName);
     else if (pageType === "main-category") add("productType", categoryName);
-    else if (pageType === "origin") add("origin", originName || originSlug);
+    else if (pageType === "attribute") add(fixed?.attribute ?? "", fixed?.value);
     else {
       add("productCategory", category);
       add("productType", productType);
-      add("occasion", occasion);
       add("brand", brand);
-      add("fabric", fabric);
+      new URLSearchParams(chosenKey).forEach((value, key) => add(key, value));
     }
     return params.toString();
   }, [
@@ -118,10 +119,9 @@ const ProductsPage = ({
     brandName,
     category,
     categoryName,
-    fabric,
-    occasion,
-    originName,
-    originSlug,
+    chosenKey,
+    fixed?.attribute,
+    fixed?.value,
     pageType,
     productType,
     size,
@@ -146,27 +146,22 @@ const ProductsPage = ({
     return qs ? `${pathname}?${qs}` : pathname;
   };
 
-  const handleChangeBrand = (value: string) => {
-    const params = new URLSearchParams();
-    if (value) params.set("brand", value);
-    if (productType) params.set("productType", productType);
-    if (category) params.set("category", category);
-    if (occasion) params.set("occasion", occasion);
-    if (fabric) params.set("fabric", fabric);
+  /** Changes one filter and keeps the rest of the address. */
+  const setFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("page");
+    if (fixed) params.set(fixed.attribute, fixed.value);
+    if (pageType === "brand" && brandName) params.set("brand", brandName);
+    if (pageType === "category" && categoryName)
+      params.set("category", categoryName);
+    if (value) params.set(key, value);
+    else params.delete(key);
     const qs = params.toString();
     router.push(qs ? `/products?${qs}` : "/products");
   };
 
-  const handleChangeCategory = (value: string) => {
-    const params = new URLSearchParams();
-    if (brand) params.set("brand", brand);
-    if (productType) params.set("productType", productType);
-    if (value) params.set("category", value);
-    if (occasion) params.set("occasion", occasion);
-    if (fabric) params.set("fabric", fabric);
-    const qs = params.toString();
-    router.push(qs ? `/products?${qs}` : "/products");
-  };
+  const handleChangeBrand = (value: string) => setFilter("brand", value);
+  const handleChangeCategory = (value: string) => setFilter("category", value);
 
   useEffect(() => {
     if (brands) {
@@ -199,22 +194,30 @@ const ProductsPage = ({
       .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
       .join(" ");
 
-  /** The products page names itself after its filters: "Eid Silk Sarees". */
-  const filterWords = [occasion, fabric].filter(Boolean).join(" ");
+  /** The products page names itself after its filters. */
+  const filterWords = chosen
+    .flatMap(([slug, csv]) => {
+      const values = attributes?.find((a) => a.slug === slug)?.values ?? [];
+      return csv
+        .split(",")
+        .map((v) => values.find((value) => value.slug === v)?.name ?? v);
+    })
+    .join(" ");
   const pageHeading =
     heading ||
     (pageType !== "products"
-      ? originName || ""
+      ? ""
       : filterWords
-        ? `${filterWords} Sarees`
+        ? filterWords
         : category
           ? categoriesList?.find((c) => c.value === category)?.label ||
             humanizeSlug(category)
           : brand
-            ? `${brandsList?.find((b) => b.value === brand)?.label || humanizeSlug(brand)} Sarees`
+            ? brandsList?.find((b) => b.value === brand)?.label ||
+              humanizeSlug(brand)
             : productType
               ? humanizeSlug(productType)
-              : "All Sarees");
+              : "All products");
   const total = Number(data?.count) || 0;
   const headerPhotos = Array.from(
     new Set((data?.results ?? []).map((p) => p.mainImageUrl).filter(Boolean)),
@@ -230,7 +233,7 @@ const ProductsPage = ({
     }
 
     if (pageType === "category" && categoryName) {
-      // Home › Sarees › Jamdani when the main category is known.
+      // Home › main category › category when the main category is known.
       items.push(
         parentCrumb
           ? { label: parentCrumb.label, href: parentCrumb.href }
@@ -254,12 +257,9 @@ const ProductsPage = ({
       return items;
     }
 
-    if (pageType === "origin" && (originName || originSlug)) {
+    if (pageType === "attribute" && fixed) {
       items.push({ label: "Products", href: ROUTES.PRODUCTS.HOME });
-      items.push({
-        label: originName || humanizeSlug(originSlug ?? ""),
-        current: true,
-      });
+      items.push({ label: fixed.label, current: true });
       return items;
     }
 
@@ -272,8 +272,7 @@ const ProductsPage = ({
   }, [
     brandName,
     categoryName,
-    originName,
-    originSlug,
+    fixed,
     pageType,
     displayName,
     parentCrumb,
@@ -301,6 +300,7 @@ const ProductsPage = ({
             pageType={pageType}
             brandName={brandName}
             categoryName={categoryName}
+            fixed={fixed}
           />
         </div>
 
@@ -361,8 +361,8 @@ const ProductsPage = ({
                   ? "No products for this brand yet"
                   : pageType === "category"
                     ? "No products in this category yet"
-                    : pageType === "origin"
-                      ? "No products from this origin yet"
+                    : pageType === "attribute"
+                      ? "No products here yet"
                       : "No products match these filters"
               }
             />
@@ -371,7 +371,7 @@ const ProductsPage = ({
             <div ref={endRef} className="mb-8 mt-3 md:mt-4">
               {loadMoreFailed && !isLoadingMore ? (
                 <p role="alert" className="m-0 mb-3 text-center text-sm text-gray-700">
-                  More sarees could not load. Check your connection.
+                  More products could not load. Check your connection.
                 </p>
               ) : (
                 // Only seen when someone outruns the preloading.
@@ -392,7 +392,7 @@ const ProductsPage = ({
                     loadMore();
                   }}
                 >
-                  {loadMoreFailed ? "Try again" : "Show more sarees"}
+                  {loadMoreFailed ? "Try again" : "Show more products"}
                 </Link>
               </div>
             </div>
@@ -402,22 +402,8 @@ const ProductsPage = ({
 
           {description ? (
             <ListingDescription html={demoteHeadings(description)} />
-          ) : (
-            <AboutSarees photo={data?.results?.at(-1)?.mainImageUrl} />
-          )}
+          ) : null}
 
-          {/* {description ? (
-            <div className="mt-4">
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: description ? description : "<p>No content</p>",
-                }}
-                className="textStyle"
-              />
-            </div>
-          ) : (
-            ""
-          )} */}
         </div>
       </div>
       <LeftSideFilterSlider
@@ -426,6 +412,7 @@ const ProductsPage = ({
         pageType={pageType}
         brandName={brandName}
         categoryName={categoryName}
+        fixed={fixed}
       />
     </div>
   );

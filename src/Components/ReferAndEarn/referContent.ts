@@ -32,7 +32,7 @@ export const referContent = {
     toRedeem: (n: number) => `${n} more points to start redeeming`,
     canRedeem: "You can redeem your points at checkout!",
     shareText: (code: string) =>
-      `Use my Bongoboti referral code ${code} and get 5% off your first order of authentic sarees! https://bongoboti.com`,
+      `Use my Bongoboti referral code ${code} and get 5% off your first order! https://bongoboti.com`,
     codeLockedBadge: "Not active yet",
     codeLockedTitle: "Your code unlocks after your first delivery",
     codeLockedText:

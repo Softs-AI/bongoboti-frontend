@@ -25,8 +25,8 @@ export const generateMetadata = async ({
     : "Search Products | Bongoboti";
 
   const description = query
-    ? `Browse Bongoboti search results for ${query}. Discover authentic sarees at the best prices in Bangladesh.`
-    : "Search authentic sarees on Bongoboti. Find Dhakai, Tangail and Benarasi sarees at the best prices in Bangladesh.";
+    ? `Browse Bongoboti search results for ${query}. Great prices in Bangladesh.`
+    : "Search products on Bongoboti at the best prices in Bangladesh.";
 
   const canonical = query
     ? `https://bongoboti.com/search?searchQuery=${encodedQuery}`

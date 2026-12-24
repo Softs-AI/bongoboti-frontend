@@ -1,4 +1,5 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
+import { valuePath } from "@/services/attributeServices";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,23 +9,26 @@ import SectionHeader from "../Showcases/SectionHeader";
 import { RingLink } from "../Showcases/shared";
 import { titleClass } from "../Showcases/titleClass";
 
+/** The weaves are values of the admin's "region" attribute. */
+const weaveHref = (weave: string) => valuePath("region", weave);
+
 const linkClass =
   "font-medium text-[#8a1538] underline decoration-[#d9b26a] decoration-2 underline-offset-4 transition-colors hover:decoration-[#8a1538]";
 const bodyClass = "m-0 text-base leading-relaxed text-[#4a3d41] lg:text-lg";
 const sideClass = "px-4 sm:px-6 lg:px-10 xl:px-16";
 
 const Dhakai = ({ children = "Dhakai" }: { children?: ReactNode }) => (
-  <Link href="/origin/dhakai" className={linkClass}>
+  <Link href={weaveHref("dhakai")} className={linkClass}>
     {children}
   </Link>
 );
 const Tangail = ({ children = "Tangail" }: { children?: ReactNode }) => (
-  <Link href="/origin/tangail" className={linkClass}>
+  <Link href={weaveHref("tangail")} className={linkClass}>
     {children}
   </Link>
 );
 const Benarasi = ({ children = "Benarasi" }: { children?: ReactNode }) => (
-  <Link href="/origin/benarasi" className={linkClass}>
+  <Link href={weaveHref("benarasi")} className={linkClass}>
     {children}
   </Link>
 );
@@ -32,27 +36,28 @@ const Benarasi = ({ children = "Benarasi" }: { children?: ReactNode }) => (
 /** `saree` is the photo that shows the weave best; without it, the first one. */
 const WEAVES = [
   {
-    origin: "Dhakai",
+    region: "dhakai",
     saree: "black-pink-jamdani-saree",
     label: "Dhakai Jamdani sarees",
     desc: "Fine muslin with woven motifs",
-    href: "/origin/dhakai",
+    href: weaveHref("dhakai"),
   },
   {
-    origin: "Tangail",
+    region: "tangail",
     saree: "white-orange-tangail-saree",
     // She stands far off in this photo; drawn closer to match the others.
-    photoClass: "origin-[48%_100%] scale-[1.45] object-[50%_60%] max-sm:object-[50%_48%]",
+    photoClass:
+      "origin-[48%_100%] scale-[1.45] object-[50%_60%] max-sm:object-[50%_48%]",
     label: "Tangail sarees",
     desc: "Soft cotton & silk, bold borders",
-    href: "/origin/tangail",
+    href: weaveHref("tangail"),
   },
   {
-    origin: "Benarasi",
+    region: "benarasi",
     saree: "mint-green-katan-banarasi-silk-saree",
     label: "Benarasi sarees",
     desc: "Rich katan with zari work",
-    href: "/origin/benarasi",
+    href: weaveHref("benarasi"),
   },
 ];
 
@@ -63,17 +68,17 @@ const OCCASIONS = [
   {
     label: "Wedding sarees",
     desc: "Bridal and festive favourites",
-    href: "/products?occasion=Wedding",
+    href: valuePath("occasion", "wedding"),
   },
   {
     label: "Eid & Puja sarees",
     desc: "Festive colours and finishes",
-    href: "/products?occasion=Eid",
+    href: valuePath("occasion", "eid"),
   },
   {
     label: "Daily wear sarees",
     desc: "Light, breathable and easy to care for",
-    href: "/products?occasion=Daily%20Wear",
+    href: valuePath("occasion", "daily-wear"),
   },
 ];
 
@@ -154,7 +159,7 @@ const CHOOSING: { step: string; text: ReactNode }[] = [
  */
 const HomePageBottomSection = async () => {
   const lists = await Promise.all(
-    WEAVES.map((weave) => getSarees("origin", weave.origin)),
+    WEAVES.map((weave) => getSarees("region", weave.region)),
   );
   const photos = WEAVES.map(
     (weave, index) =>
@@ -423,7 +428,7 @@ const HomePageBottomSection = async () => {
             <RingLink dark href="/categories">
               Browse categories
             </RingLink>
-            <RingLink dark href="/origin/dhakai">
+            <RingLink dark href={weaveHref("dhakai")}>
               See Dhakai Jamdani
             </RingLink>
           </div>

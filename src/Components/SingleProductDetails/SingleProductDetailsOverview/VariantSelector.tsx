@@ -24,7 +24,7 @@ const VariantSelector = ({ variants, selectedVariantId, onSelect }: Props) => {
         </span>
         <span className="text-xs font-semibold text-gray-900">
           {variants.find((variant) => variant._id === selectedVariantId)
-            ?.size || ""}
+            ?.variantLabel || ""}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
@@ -40,7 +40,7 @@ const VariantSelector = ({ variants, selectedVariantId, onSelect }: Props) => {
               onClick={() => onSelect(variant)}
               disabled={!variant.isAvailable}
               aria-pressed={isSelected}
-              aria-label={`variant-${variant.size || variant.name}`}
+              aria-label={`variant-${variant.variantLabel || variant.name}`}
               className={`relative flex w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 text-left transition-all duration-200 last:odd:col-span-2 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:last:odd:col-span-1 ${
                 isSelected
                   ? "border-[#8a1538] bg-[#8a1538]/10 shadow-sm ring-1 ring-[#8a1538]/30"
@@ -58,7 +58,7 @@ const VariantSelector = ({ variants, selectedVariantId, onSelect }: Props) => {
               ) : null}
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-xs font-semibold text-gray-900">
-                  {variant.size || variant.name}
+                  {variant.variantLabel || variant.name}
                 </span>
                 <span className="text-[11px] font-semibold text-[#8a1538]">
                   ৳{finalPrice}

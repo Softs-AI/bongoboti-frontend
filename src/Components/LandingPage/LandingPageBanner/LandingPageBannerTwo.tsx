@@ -58,7 +58,7 @@ const LandingPageBannerTwo = ({ banners }: { banners?: SingleBanner[] }) => {
           const art = (
             <Image
               src={generateProductImage(banner.imageUrl)}
-              alt={banner.imageAlt || "Bongoboti saree collection"}
+              alt={banner.imageAlt || "Bongoboti collection"}
               fill
               className="object-fill"
               priority={first}

@@ -8,7 +8,6 @@ import {
   GetSingleCategoryDetailsResponse,
   SingleCategory,
 } from "@/services/bannerBrandCategoryServices";
-import { getCategoryKnowledge } from "@/Components/SingleCategoryPage/categoryKnowledge";
 import { CategoryLinks, getCategoryLinks } from "@/services/taxonomyLinks";
 import { getBreadcrumbSchema } from "@/utils/seoSchema";
 import { Metadata } from "next";
@@ -34,8 +33,7 @@ function buildTitle(
       : category.metaTitle;
   }
 
-  const kb = getCategoryKnowledge(slug);
-  const displayName = kb?.displayName ?? category.name ?? slug;
+  const displayName = category.name ?? slug;
   const base = `${displayName} in Bangladesh — Buy Authentic ${displayName} Online | Bongoboti`;
   return page > 1 ? `${base} — Page ${page}` : base;
 }
@@ -44,15 +42,12 @@ function buildDescription(category: SingleCategory, slug: string): string {
   if (category.metaDescription?.length > 10) return category.metaDescription;
   if (category.brief?.length > 10) return category.brief;
 
-  const kb = getCategoryKnowledge(slug);
-  const name = kb?.displayName ?? category.name ?? slug;
+  const name = category.name ?? slug;
   return `Shop ${name} products in Bangladesh at Bongoboti. Original products, prices in BDT and delivery across Bangladesh.`;
 }
 
 function buildKeywords(category: SingleCategory, slug: string): string[] {
-  const kb = getCategoryKnowledge(slug);
-  const name = kb?.displayName ?? category.name ?? slug;
-  const plainName = name;
+  const name = category.name ?? slug;
 
   const apiKeywords = category.keywords
     ? category.keywords
@@ -67,11 +62,8 @@ function buildKeywords(category: SingleCategory, slug: string): string[] {
     `${name} price in Bangladesh`,
     `buy ${name} online Bangladesh`,
     `authentic ${name} Bangladesh`,
-    `best ${plainName} Bangladesh`,
+    `best ${name} Bangladesh`,
     `${name} Bongoboti`,
-    `saree Bangladesh`,
-    `${plainName} for wedding Bangladesh`,
-    `${plainName} for Eid Bangladesh`,
     `${name} online shopping Bangladesh`,
   ].filter(Boolean);
 
@@ -128,26 +120,17 @@ function buildItemListSchema(products: any[], slug: string) {
   };
 }
 
-/**
- * The category FAQ, shown on the page and mirrored in FAQPage schema. Curated
- * knowledge-base answers are kept, except "where to buy" / "which brands",
- * which claimed every product was imported from South Korea: those are
- * rebuilt from the catalogue.
- */
+/** The category FAQ, built from the admin's brief and the catalogue. Shown on
+ * the page and mirrored in FAQPage schema. */
 function buildCategoryFaq(
   slug: string,
   category: SingleCategory,
   productCount: number,
   links: CategoryLinks | null,
 ): FaqItem[] {
-  const kb = getCategoryKnowledge(slug);
   const name = category.name ?? slug;
-  const curated = (kb?.faqs ?? []).filter(
-    (faq) => !/where to buy|brands does bongoboti carry/i.test(faq.q),
-  );
-  const items: FaqItem[] = curated.length
-    ? curated
-    : category.brief?.length > 20
+  const items: FaqItem[] =
+    category.brief?.length > 20
       ? [{ q: `What is ${name}?`, a: category.brief }]
       : [];
 
@@ -247,7 +230,6 @@ export const generateMetadata = async ({
     authors: [{ name: "Bongoboti", url: "https://bongoboti.com" }],
     publisher: "Bongoboti",
     creator: "Bongoboti",
-    category: "Sarees",
     openGraph: {
       title,
       description,
@@ -317,7 +299,7 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
   const parent = links?.productType ?? null;
 
   // ── Schemas ─────────────────────────────────────────────────────────────────
-  // Home › Sarees › Jamdani, matching the visible trail.
+  // Home › main category › category, matching the visible trail.
   const breadcrumbSchema = getBreadcrumbSchema(
     [
       { name: "Home", url: "https://bongoboti.com" },

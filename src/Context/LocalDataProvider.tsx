@@ -1,5 +1,6 @@
 "use client";
 
+import { getAttributeListApi, StoreAttribute } from "@/services/attributeServices";
 import { SingleCartItem } from "@/Types/cartPageTypes";
 import { SingleLocalCartItem } from "@/Types/localCartTypes";
 import { ShopSettings } from "@/Types/public-types";
@@ -10,8 +11,6 @@ import { readCookie } from "@/services/readCookie";
 import {
   getBrandsListApi,
   getCategoryListApi,
-  getFabricListApi,
-  getOccasionListApi,
   SingleBrand,
   SingleCategory,
 } from "@/services/bannerBrandCategoryServices";
@@ -43,7 +42,7 @@ const LocalDataProvider = ({
 }: {
   children: any;
   shopSettings: ShopSettings;
-  /** Banners, categories, brands, navbar offers and the occasion and fabric filters, already
+  /** Banners, categories, brands, navbar offers and the attributes, already
    * fetched on the server. Seeded into the queries below so the browser makes no
    * request for them on first paint. */
   layoutData?: LayoutData;
@@ -289,30 +288,15 @@ const useLocalDataContext = (
       : undefined,
   });
 
-  const occasionsApiConfig = useMemo(() => getOccasionListApi(), []);
-  const { data: occasions, isLoading: isOccasionsLoading } = useQuery({
-    queryKey: occasionsApiConfig.getKey(),
-    queryFn: occasionsApiConfig.api,
+  const attributesApiConfig = useMemo(() => getAttributeListApi(), []);
+  const { data: attributeData, isLoading: isAttributesLoading } = useQuery({
+    queryKey: attributesApiConfig.getKey(),
+    queryFn: attributesApiConfig.api,
     enabled: isClientReady && shouldFetchTaxonomyFilters && !layoutData,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
-    staleTime: 1000 * 60 * 60,
-    initialData: layoutData
-      ? { message: "", status: true, results: layoutData.occasions as any }
-      : undefined,
-  });
-
-  const fabricApiConfig = useMemo(() => getFabricListApi(), []);
-  const { data: fabric, isLoading: isFabricLoading } = useQuery({
-    queryKey: fabricApiConfig.getKey(),
-    queryFn: fabricApiConfig.api,
-    enabled: isClientReady && shouldFetchTaxonomyFilters && !layoutData,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    staleTime: 1000 * 60 * 60,
-    initialData: layoutData
-      ? { message: "", status: true, results: layoutData.fabrics as any }
-      : undefined,
+    staleTime: 1000 * 60 * 10,
+    initialData: layoutData ? { results: layoutData.attributes } : undefined,
   });
 
   useEffect(() => {
@@ -347,10 +331,8 @@ const useLocalDataContext = (
       isCategoriesLoading,
       brands: brands?.results,
       isBrandsLoading,
-      occasions: occasions?.results,
-      isOccasionsLoading,
-      fabrics: fabric?.results,
-      isFabricsLoading: isFabricLoading,
+      attributes: attributeData?.results,
+      isAttributesLoading,
       banners: banners?.results,
       isBannersLoading,
       navbarOffers: navbarOffers?.results,
@@ -381,10 +363,6 @@ const useLocalDataContext = (
       isCategoriesLoading,
       brands,
       isBrandsLoading,
-      occasions,
-      isOccasionsLoading,
-      fabric,
-      isFabricLoading,
       banners,
       isBannersLoading,
       navbarOffers,
@@ -416,10 +394,8 @@ export interface ContextDataType {
   brands: SingleBrand[];
   isCategoriesLoading: boolean;
   isBrandsLoading: boolean;
-  occasions: SingleBrand[];
-  isOccasionsLoading: boolean;
-  fabrics: SingleBrand[];
-  isFabricsLoading: boolean;
+  attributes?: StoreAttribute[];
+  isAttributesLoading: boolean;
   shopSettings: ShopSettings;
   banners: SingleBanner[];
   isBannersLoading: boolean;

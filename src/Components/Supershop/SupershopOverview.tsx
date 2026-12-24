@@ -106,7 +106,7 @@ const SupershopOverview = ({ initialKind }: { initialKind: AisleKind }) => {
           <div className="supershop-awning h-6 md:h-8" aria-hidden />
           <div className="mx-auto max-w-6xl px-4 pb-8 pt-6 md:px-8 md:pb-10 md:pt-8">
             <p className="text-xs font-bold uppercase tracking-[0.3em] text-[#f3b6c6]">Bongoboti</p>
-            <h1 className="mt-1 text-3xl font-black md:text-5xl">Saree Supershop</h1>
+            <h1 className="mt-1 text-3xl font-black md:text-5xl">Supershop</h1>
             <p className="mt-2 max-w-xl text-sm text-white/75 md:text-base">
               Walk the aisles, pick what you love and drop it in your trolley — then head to the
               counter and place one order for everything.

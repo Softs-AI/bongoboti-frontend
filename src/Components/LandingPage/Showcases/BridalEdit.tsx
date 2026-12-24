@@ -21,14 +21,18 @@ const FRAMING: Record<string, { scale: number; origin: string }> = {
 };
 
 /**
- * "For the bride": four tall portraits in one even row. The admin's "Wedding"
- * occasion decides which sarees these are.
+ * One featured value, e.g. "For the bride": four tall portraits in one even
+ * row. The admin decides which sarees these are.
  */
 const BridalEdit = ({
+  title,
+  linkLabel,
   sarees,
   text,
   href,
 }: {
+  title: string;
+  linkLabel: string;
   sarees: ShowcaseSaree[];
   text?: string;
   href: string;
@@ -42,9 +46,9 @@ const BridalEdit = ({
     >
       <SectionHeader
         id="bridal-heading"
-        title="For the bride"
+        title={title}
         text={text}
-        link={{ href, label: "See wedding sarees", short: true }}
+        link={{ href, label: linkLabel, short: true }}
       />
 
       <ul className="m-0 mt-5 grid list-none grid-cols-2 gap-x-3 gap-y-7 p-0 sm:gap-x-5 lg:mt-8 lg:grid-cols-4 lg:gap-x-6 xl:gap-x-8">
