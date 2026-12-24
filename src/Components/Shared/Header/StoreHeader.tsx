@@ -297,7 +297,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
           <HeaderLogo />
 
           {/* ---------- right: the other links, then the actions ---------- */}
-          <div className="flex items-center justify-end gap-5 xl:gap-7">
+          <div className="flex items-center justify-end gap-5 2xl:gap-9">
             <nav
               aria-label="More"
               className={navClass}
@@ -336,7 +336,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
               />
             </nav>
 
-            <div className="flex items-center lg:gap-1">
+            <div className="header-actions flex items-center">
               <button
                 type="button"
                 aria-label="Search"
@@ -397,7 +397,7 @@ const StoreHeader = ({ showOfferCountdown = true, zIndex = 99 }: Props) => {
                 href={ROUTES.CART}
                 name="Cart"
                 count={cartCount}
-                className="max-md:hidden"
+                className="header-cart max-md:hidden"
               >
                 {/* Products added to the cart fly here (flyToCartAnimation). */}
                 <span data-cart-target className="flex">
@@ -468,17 +468,17 @@ const HeaderLogo = () => (
     <Image
       src={logo}
       alt="Bongoboti"
-      width={160}
-      height={54}
+      width={186}
+      height={63}
       priority
-      className="h-8 w-[96px] object-contain lg:h-[52px] lg:w-[156px]"
+      className="store-logo h-8 w-[96px] object-contain lg:h-[53px] lg:w-[156px] 2xl:h-[63px] 2xl:w-[186px]"
     />
   </Link>
 );
 
-const navClass = "hidden h-20 items-stretch gap-5 lg:flex xl:gap-7";
+const navClass = "hidden h-20 items-stretch gap-5 lg:flex xl:gap-6 2xl:gap-10";
 
-const navTextClass = `${displayFont.className} store-nav-item text-[17px] font-medium`;
+const navTextClass = `${displayFont.className} store-nav-item text-[17px] font-medium 2xl:text-[19px]`;
 
 const NavLink = ({
   href,
@@ -553,11 +553,9 @@ const NavTrigger = ({
   );
 };
 
-/** The word under an action's icon; from lg, where there is room for it. */
+/** An action's name: shown under its seal when pointed at (globals.css). */
 const ActionName = ({ children }: { children: React.ReactNode }) => (
-  <span className="hidden text-xs font-medium leading-4 lg:block">
-    {children}
-  </span>
+  <span className="header-action__name">{children}</span>
 );
 
 const ActionLink = ({

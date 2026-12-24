@@ -1817,21 +1817,56 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
    Store header (Components/Shared/Header/StoreHeader.tsx)
    ------------------------------------------------------------------------- */
 .store-header {
-  background-color: #fff;
   color: #2b1016;
-  /* The gold hem the sliding thread rides on. */
-  box-shadow: inset 0 -1px 0 #ecdcc0;
+  /* A gold hem, like a saree border; the sliding thread rides on it. */
+  box-shadow: inset 0 -2px 0 #dfbf85;
   transition: box-shadow 0.35s ease;
 }
 .store-header[data-scrolled] {
   box-shadow:
-    inset 0 -1px 0 #ecdcc0,
+    inset 0 -2px 0 #dfbf85,
     0 14px 30px -22px rgba(50, 10, 24, 0.55);
+}
+/* Two grounds behind the bar, both ending above the hem: frosted glass, and a
+   solid one over it that fades away once the page scrolls beneath. It returns
+   while a menu or the search is open. */
+.store-header::before,
+.store-header::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 2px;
+  z-index: -1;
+  pointer-events: none;
+}
+.store-header::before {
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.72),
+    rgba(253, 240, 243, 0.56)
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+.store-header[data-scrolled]::before {
+  -webkit-backdrop-filter: blur(18px) saturate(1.7);
+  backdrop-filter: blur(18px) saturate(1.7);
+}
+.store-header::after {
+  background: linear-gradient(#fff 45%, #fdf3f5);
+  transition: opacity 0.45s ease;
+}
+.store-header[data-scrolled]:not(:has([aria-expanded="true"]))::after {
+  opacity: 0;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .store-header[data-scrolled]::after {
+    opacity: 1 !important;
+  }
 }
 .store-header svg[stroke-width="2"] {
   stroke-width: 1.5;
 }
 .store-nav-item {
+  color: #3a0b1a;
+  letter-spacing: 0.01em;
   transition: color 0.2s;
 }
 .store-nav-item:hover,
@@ -1882,12 +1917,135 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   line-height: 18px;
   text-align: center;
 }
-@media (min-width: 1024px) {
+.header-action__name {
+  display: none;
+}
+/* From a tablet up each action is a blush seal with a gold edge, and the cart
+   a burgundy one; on a wide screen the cart opens into a button with its name. */
+@media (min-width: 768px) {
+  .header-actions {
+    gap: 6px;
+  }
   .header-action {
-    min-width: 48px;
+    width: 44px;
+    min-width: 0;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(250, 232, 237, 0.75);
+    box-shadow: inset 0 0 0 1px #e6c99c;
+    transition:
+      color 0.25s,
+      background-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .header-action .zari-icon {
+    width: 23px;
+    height: 23px;
+  }
+  .header-action:hover,
+  .header-action[aria-expanded="true"],
+  .header-cart {
+    color: #fff;
+    background: #7a1232;
+    box-shadow:
+      inset 0 0 0 1px #7a1232,
+      inset 0 0 0 2px rgba(243, 217, 164, 0.7);
+  }
+  .header-action:hover .zari-icon .zari,
+  .header-action[aria-expanded="true"] .zari-icon .zari,
+  .header-cart .zari-icon .zari {
+    stroke: #f3d9a4;
+  }
+  .header-action:hover .zari-icon .body,
+  .header-action:focus-visible .zari-icon .body {
+    fill: transparent;
+  }
+  .header-cart:hover {
+    color: #fff;
+    background: #5f0e27;
   }
   .header-action__count {
-    top: -6px;
+    top: -5px;
+    left: auto;
+    right: -5px;
+    min-width: 20px;
+    line-height: 20px;
+  }
+  .header-cart .header-action__count {
+    color: #5f0e27;
+    background: linear-gradient(140deg, #fbe9c3, #e3bd74);
+    font-weight: 700;
+  }
+}
+@media (min-width: 1024px) {
+  .header-actions {
+    position: relative;
+    padding-left: 16px;
+  }
+  .header-actions::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 1px;
+    background: linear-gradient(transparent, #d9b26a, transparent);
+  }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .header-action__name {
+    display: block;
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 14px;
+    white-space: nowrap;
+    color: #7a1232;
+    opacity: 0;
+    transform: translate(-50%, -4px);
+    transition:
+      opacity 0.2s,
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .header-action:hover .header-action__name,
+  .header-action:focus-visible .header-action__name {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (min-width: 1536px) {
+  .header-actions {
+    gap: 9px;
+    padding-left: 24px;
+  }
+  .header-cart {
+    flex-direction: row;
+    gap: 9px;
+    width: auto;
+    height: 46px;
+    margin-left: 6px;
+    padding: 0 20px 0 17px;
+  }
+  .header-cart .header-action__name,
+  .header-cart:hover .header-action__name {
+    display: block;
+    position: static;
+    font-size: 15.5px;
+    line-height: 1;
+    color: #fff;
+    opacity: 1;
+    transform: none;
+  }
+  .header-cart .header-action__count {
+    position: static;
+    min-width: 23px;
+    margin-right: -8px;
+    font-size: 13px;
+    line-height: 23px;
+    box-shadow: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2251,8 +2409,8 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
   left: 0;
   bottom: 0;
   width: 1px;
-  height: 2px;
-  background: #d9b26a;
+  height: 3px;
+  background: #8a1538;
   opacity: 0;
   transform-origin: 0 50%;
   transition:
