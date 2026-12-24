@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { displayFont } from "@/utils/displayFont";
 import TaxonomyHeading from "./TaxonomyHeading";
 
@@ -21,14 +22,13 @@ export const faqSchema = (items: FaqItem[], id: string) => ({
   })),
 });
 
-const TaxonomyFaq = ({
+/** The panel itself, for a page that publishes its own schema. */
+export const FaqPanel = ({
   title,
   items,
-  schemaId,
 }: {
   title: string;
-  items: FaqItem[];
-  schemaId: string;
+  items: { q: string; a: ReactNode }[];
 }) => {
   if (!items.length) return null;
   return (
@@ -36,12 +36,6 @@ const TaxonomyFaq = ({
       className="mb-4 mt-10 grid gap-x-16 gap-y-4 rounded-2xl bg-[#fbf4f5] px-5 py-8 sm:px-8 lg:mb-6 lg:mt-16 lg:grid-cols-[4fr_7fr] lg:px-14 lg:py-14"
       aria-label={title}
     >
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(faqSchema(items, schemaId)),
-        }}
-      />
       <TaxonomyHeading thread={false}>{title}</TaxonomyHeading>
       <div>
         {items.map((item, index) => (
@@ -67,6 +61,28 @@ const TaxonomyFaq = ({
         ))}
       </div>
     </section>
+  );
+};
+
+const TaxonomyFaq = ({
+  schemaId,
+  ...panel
+}: {
+  title: string;
+  items: FaqItem[];
+  schemaId: string;
+}) => {
+  if (!panel.items.length) return null;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqSchema(panel.items, schemaId)),
+        }}
+      />
+      <FaqPanel {...panel} />
+    </>
   );
 };
 

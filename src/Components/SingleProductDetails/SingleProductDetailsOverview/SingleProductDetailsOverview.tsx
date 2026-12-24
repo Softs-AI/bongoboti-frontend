@@ -1,6 +1,5 @@
 "use client";
 import Breadcrumbs from "@/Components/ReusableComponents/Breadcrumbs/Breadcrumbs";
-import TitleViewer from "@/Components/ReusableComponents/TitleViewer/TitleViewer";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import {
   SingleProductOfList,
@@ -8,8 +7,10 @@ import {
 } from "@/Types/productTypes";
 import { gtmDataLayerDataPass } from "@/lib/gtm";
 import dynamic from "next/dynamic";
-import { Suspense, useContext, useEffect } from "react";
+import { Suspense, useContext, useEffect, useMemo } from "react";
 import ReactPlayer from "react-player";
+import ProductReviewsPanel from "../SingleProductDetailsWidgets/ProductReviewsPanel";
+import TaxonomyHeading from "@/Components/TaxonomyLinks/TaxonomyHeading";
 import ProductDescriptionsAccordion from "./ProductDescriptionsAccordion";
 import ProductDetailsWithCartAndOtherIcons from "./ProductDetailsWithCartAndOtherIcons";
 import SingleProductImageViewerTwo from "./SingleProductImageViewerTwo";
@@ -22,18 +23,7 @@ const ProductsListViewer = dynamic(
     ),
 );
 
-const VerticalProductListViewer = dynamic(
-  () =>
-    import(
-      "@/Components/ReusableComponents/ProductsListViewer/VerticleProductListViewer"
-    ),
-);
-
 const LinkedProductPart = dynamic(() => import("./LinkedProductPart"));
-const ProductDescriptionTabs = dynamic(
-  () => import("./ProductDescriptionTabs"),
-);
-
 interface Props {
   /** Home → category → product, built on the server alongside the
    * BreadcrumbList schema so both describe the same hierarchy. */
@@ -72,6 +62,28 @@ const SingleProductDetailsOverview = ({
     ? productDetails?.result?.relatedProducts
     : relatedProducts;
 
+  /* Two rows of other sarees. When only a few are related, they lead one row
+     together with the brand's others, so no row is left nearly empty. */
+  const rails = useMemo(() => {
+    const seen = new Set([productDetails?.result?._id]);
+    const fresh = (list?: SingleProductOfList[]) =>
+      (list ?? []).filter(
+        (item) => item?._id && !seen.has(item._id) && seen.add(item._id),
+      );
+    const related = fresh(relatedList);
+    const sameBrand = fresh(sameBrandProducts);
+    return (
+      related.length < 5 || sameBrand.length < 5
+        ? [{ title: "You may also like", list: [...related, ...sameBrand] }]
+        : [
+            { title: "You may also like", list: related },
+            { title: "More from this brand", list: sameBrand },
+          ]
+    )
+      .map((rail) => ({ ...rail, list: rail.list.slice(0, 10) }))
+      .filter((rail) => rail.list.length);
+  }, [productDetails, relatedList, sameBrandProducts]);
+
   useEffect(() => {
     if (productDetails) {
       const props = {
@@ -107,188 +119,94 @@ const SingleProductDetailsOverview = ({
   // `app/product/[slug]/page.tsx` and shared with the BreadcrumbList schema, so
   // the visible trail and the structured data cannot drift apart.
 
+  const product = productDetails?.result;
+
   return (
-    <div className="mt-2">
-      <div className="pb-4 pt-0">
-        {/* top part  */}
-        <div className="grid grid-cols-12 gap-2">
-          <div className="col-span-12 rounded-2xl border border-[#eddadf] bg-white px-3 py-3 md:px-5 md:py-5 lg:col-span-9">
-            {breadcrumbTrail?.length ? (
-              <Breadcrumbs
-                items={breadcrumbTrail.map((crumb, index) => ({
-                  label: crumb.label,
-                  href: crumb.href,
-                  current: index === breadcrumbTrail.length - 1,
-                }))}
-                className="mb-2"
-              />
-            ) : null}
-            <div className="grid grid-cols-12 gap-x-6 gap-y-3">
-              {/* Left Part */}
-              <div className="col-span-12 sm:col-span-5 md:col-span-5 lg:col-span-5 xl:col-span-5 2xl:col-span-5">
-                <SingleProductImageViewerTwo
-                  productDetails={productDetails.result}
-                  variantOptions={variantOptions}
-                  selectedVariant={selectedVariant}
-                />
-                {productDetails?.result?.video ? (
-                  <div className="mt-2 hidden h-[300px] md:block">
-                    <ReactPlayer
-                      className="react-player"
-                      url={productDetails?.result?.video}
-                      width="100%"
-                      height="100%"
-                      controls
-                    />
-                  </div>
-                ) : null}
-              </div>
-              {/* Right Part */}
-              <div className="col-span-12 sm:col-span-7 md:col-span-7 lg:col-span-7 xl:col-span-7 2xl:col-span-7">
-                <ProductDetailsWithCartAndOtherIcons
-                  productDetails={productDetails?.result}
-                  accessToken={accessToken}
-                  variantOptions={variantOptions}
-                  selectedVariant={selectedVariant}
-                  selectedVariantId={selectedVariantId}
-                  onSelectVariant={selectVariant}
-                />
-                {productDetails?.result?.video ? (
-                  <div className="xs:hidden mt-2 block h-[300px] w-full items-center justify-center md:hidden">
-                    <ReactPlayer
-                      className="react-player"
-                      url={productDetails?.result?.video}
-                      width="100%"
-                      height="100%"
-                      controls
-                    />
-                  </div>
-                ) : null}
-              </div>
-            </div>
-            <div className="mt-4">
-              {productDetails?.result?.linkedProduct?.slug ? (
-                <Suspense fallback={null}>
-                  <LinkedProductPart
-                    productDetails={productDetails?.result}
-                    accessToken={accessToken}
-                  />
-                </Suspense>
-              ) : (
-                ""
-              )}
-            </div>
-          </div>
-          <div className="col-span-3 hidden flex-col rounded-lg border-2 px-2 py-2 shadow-lg md:px-3 md:py-4 lg:flex">
-            <div className="mb-2 flex gap-2 border-b-2 border-primary pb-1 pr-8">
-              <h2 className="font-semibold md:text-lg lg:text-xl xl:text-2xl ">
-                Related
-              </h2>
-              <h2 className="font-semibold text-[#8a1538] md:text-lg lg:text-xl xl:text-2xl">
-                Products
-              </h2>
-            </div>
-            {/* The product card beside this sets the row height; the list
-                fills it and scrolls, rather than stopping at a fixed height
-                and leaving the two columns uneven. Absolute positioning keeps
-                a long list from stretching the row instead. */}
-            <div className="relative min-h-[420px] flex-1">
-              <div className="absolute inset-0">
-                <Suspense
-                  fallback={<div className="h-full rounded-lg bg-white/60" />}
-                >
-                  <VerticalProductListViewer
-                    productList={relatedList}
-                    loading={false}
-                    accessToken={accessToken}
-                    fillHeight
-                  />
-                </Suspense>
-              </div>
-            </div>
+    <div className="pt-2 md:pt-4">
+      {breadcrumbTrail?.length ? (
+        <Breadcrumbs
+          items={breadcrumbTrail.map((crumb, index) => ({
+            label: crumb.label,
+            href: crumb.href,
+            current: index === breadcrumbTrail.length - 1,
+          }))}
+          className="mb-3 md:mb-5"
+        />
+      ) : null}
+
+      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:gap-x-12 xl:gap-x-16 2xl:grid-cols-[minmax(0,680px)_minmax(0,1fr)]">
+        <div className="min-w-0">
+          {/* Stays in view while the longer column beside it scrolls. */}
+          <div className="md:sticky md:top-24">
+            <SingleProductImageViewerTwo
+              productDetails={product}
+              variantOptions={variantOptions}
+              selectedVariant={selectedVariant}
+            />
           </div>
         </div>
-        {/* Bottom Part - Tabs */}
-        <Suspense
-          fallback={
-            <div className="mt-4 min-h-[280px] rounded-lg border-2 p-4 shadow-lg" />
-          }
+
+        <ProductDetailsWithCartAndOtherIcons
+          productDetails={product}
+          accessToken={accessToken}
+          variantOptions={variantOptions}
+          selectedVariant={selectedVariant}
+          selectedVariantId={selectedVariantId}
+          onSelectVariant={selectVariant}
         >
-          {/* <ProductDescriptionTabs
-            productDetails={productDetails}
-            relatedProducts={relatedList}
-            sameBrandProducts={sameBrandProducts}
-          /> */}
           <ProductDescriptionsAccordion productDetails={productDetails} />
-        </Suspense>
+        </ProductDetailsWithCartAndOtherIcons>
       </div>
-      <div className="hidden md:block">
-        <div className="py-4">
-          <TitleViewer
-            titleTwo="Same Brand"
-            titleOne="From"
-            seeAllButton={false}
+
+      {product?.video ? (
+        <div className="mx-auto mt-10 aspect-video max-w-[960px] overflow-hidden rounded-2xl bg-[#2b1016] lg:mt-16">
+          <ReactPlayer
+            className="react-player"
+            url={product.video}
+            width="100%"
+            height="100%"
+            controls
           />
+        </div>
+      ) : null}
+
+      {product?.linkedProduct?.slug ? (
+        <div className="mt-10 lg:mt-16">
+          <Suspense fallback={null}>
+            <LinkedProductPart
+              productDetails={product}
+              accessToken={accessToken}
+            />
+          </Suspense>
+        </div>
+      ) : null}
+
+      {rails.map((rail) => (
+        <section key={rail.title} className="mt-12 lg:mt-20">
+          <div className="mb-5 lg:mb-8">
+            <TaxonomyHeading>{rail.title}</TaxonomyHeading>
+          </div>
           <Suspense
-            fallback={<div className="min-h-[220px] rounded-lg bg-white/60" />}
+            fallback={
+              <div className="min-h-[220px] rounded-2xl bg-[#fbf4f5]" />
+            }
           >
             <ProductsListViewer
-              productList={sameBrandProducts}
+              productList={rail.list}
               loading={false}
               accessToken={accessToken}
-              xxl={6}
-              xl={5}
+              // Four fill the row; five or more go five across.
+              xxl={rail.list.length === 4 ? 4 : 5}
+              xl={rail.list.length === 4 ? 4 : 5}
               lg={4}
               md={3}
               sm={2}
             />
           </Suspense>
-        </div>
-      </div>
-      <div className="block md:hidden">
-        <div className="py-4">
-          <TitleViewer
-            titleTwo="Related Products"
-            titleOne=""
-            seeAllButton={false}
-          />
-          <Suspense
-            fallback={<div className="min-h-[220px] rounded-lg bg-white/60" />}
-          >
-            <ProductsListViewer
-              productList={relatedList}
-              loading={false}
-              accessToken={accessToken}
-              xxl={6}
-              xl={5}
-              lg={4}
-              md={3}
-              sm={2}
-            />
-          </Suspense>
-        </div>
-        <div className="py-4">
-          <TitleViewer
-            titleTwo="From Same Brand"
-            titleOne=""
-            seeAllButton={false}
-          />
-          <Suspense
-            fallback={<div className="min-h-[220px] rounded-lg bg-white/60" />}
-          >
-            <ProductsListViewer
-              productList={sameBrandProducts}
-              loading={false}
-              accessToken={accessToken}
-              xxl={6}
-              xl={5}
-              lg={4}
-              md={3}
-              sm={2}
-            />
-          </Suspense>
-        </div>
-      </div>
+        </section>
+      ))}
+
+      <ProductReviewsPanel productId={product?._id ?? ""} />
     </div>
   );
 };

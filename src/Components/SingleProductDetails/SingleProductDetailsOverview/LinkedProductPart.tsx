@@ -8,6 +8,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateUserData } from "@/services/invalidateUserData";
 import Image from "next/image";
 import Link from "next/link";
+import { displayFont } from "@/utils/displayFont";
+import { useOfferPrice } from "@/hooks/useActiveOffers";
 import { useContext } from "react";
 import toast from "react-hot-toast";
 import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
@@ -115,86 +117,72 @@ const LinkedProductPart = ({ productDetails, accessToken }: Props) => {
       toast.success("Product Added to cart Successful");
     }
   };
+  const linked = productDetails?.linkedProduct;
+  // With any running offer, as the cart will charge.
+  const { finalPrice } = useOfferPrice(productDetails?.discountPrice);
+  const { finalPrice: linkedPrice } = useOfferPrice(linked?.discountPrice ?? 0);
+  const items = [productDetails, linked].filter(
+    (item): item is NonNullable<typeof item> => Boolean(item),
+  );
+
   return (
-    <div className="rounded-xl border border-primary px-4 py-4">
-      <>
-        <h2 className="pb-4 text-xl font-bold">Frequently bought together</h2>
-        <div className="mb-2 flex flex-wrap items-center gap-8">
-          <div className="flex items-center gap-6">
-            <div>
-              <Image
-                src={generateProductImage(productDetails?.mainImageUrl)}
-                alt={productDetails?.name ?? "Product image"}
-                height={100}
-                width={100}
-                className="h-[100px]"
-              />
-            </div>
-            <div className="text-3xl font-semibold">+</div>
-            <div>
+    <section className="grid gap-x-14 gap-y-6 rounded-2xl bg-[#fbf4f5] px-5 py-7 sm:px-8 lg:grid-cols-[1fr_auto] lg:items-center lg:px-12 lg:py-10">
+      <div className="min-w-0">
+        <h2
+          className={`${displayFont.className} m-0 text-[25px] font-medium leading-tight text-[#5f0e27] lg:text-[32px]`}
+        >
+          Frequently bought together
+        </h2>
+        <ul className="m-0 mt-5 grid list-none gap-5 p-0 sm:grid-cols-2">
+          {items.map((item) => (
+            <li key={item._id} className="m-0 min-w-0">
               <Link
-                href={ROUTES.PRODUCTS.VIEW(
-                  productDetails?.linkedProduct?.slug!,
-                )}
+                href={ROUTES.PRODUCTS.VIEW(item.slug)}
+                className="group flex items-center gap-4 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538]"
               >
-                <Image
-                  src={generateProductImage(
-                    productDetails?.linkedProduct?.mainImageUrl!,
-                  )}
-                  alt={productDetails?.linkedProduct?.name ?? "Product image"}
-                  height={100}
-                  width={100}
-                  className="h-[100px]"
-                />
+                <span className="relative block aspect-saree w-20 shrink-0 overflow-hidden rounded-xl lg:w-24">
+                  <Image
+                    src={generateProductImage(item.mainImageUrl)}
+                    alt=""
+                    fill
+                    sizes="96px"
+                    className="object-cover"
+                  />
+                </span>
+                <span className="min-w-0">
+                  <span
+                    className={`${displayFont.className} block text-lg font-medium leading-snug text-[#2b1016] transition-colors group-hover:text-[#8a1538]`}
+                  >
+                    {item.name}
+                  </span>
+                  <span className="mt-1 block text-base font-semibold text-[#8a1538]">
+                    ৳{item === linked ? linkedPrice : finalPrice}
+                    {item.price > item.discountPrice ? (
+                      <s className="ml-2 text-sm font-normal text-[#80606a]">
+                        ৳{item.price}
+                      </s>
+                    ) : null}
+                  </span>
+                </span>
               </Link>
-            </div>
-          </div>
-          <div>
-            <h2>
-              Total Price:
-              <span className="ml-2 font-bold text-primary">
-                ৳
-                {Number(productDetails?.discountPrice) +
-                  Number(productDetails?.linkedProduct?.discountPrice)}
-              </span>
-            </h2>
-            <button
-              className="mt-2 rounded-lg bg-primary px-4 py-2 text-white"
-              onClick={() => handleAddCurrentProductToCart()}
-            >
-              Add Both To Cart
-            </button>
-          </div>
-        </div>
-        <div>
-          <div>
-            <span>1. {productDetails?.name}</span>
-            <span className="ml-4 font-bold text-primary">
-              ৳{productDetails?.discountPrice}
-            </span>
-            {productDetails?.price > productDetails?.discountPrice ? (
-              <span className="ml-4 line-through">
-                ৳{productDetails?.price}
-              </span>
-            ) : (
-              ""
-            )}
-          </div>
-          <Link
-            href={ROUTES.PRODUCTS.VIEW(productDetails?.linkedProduct?.slug!)}
-            className="cursor-pointer hover:text-[#8a1538]"
-          >
-            <span>2. {productDetails?.linkedProduct?.name}</span>
-            <span className="ml-4 font-bold text-primary">
-              ৳{productDetails?.linkedProduct?.discountPrice}
-            </span>
-            <span className="ml-4 line-through">
-              ৳{productDetails?.linkedProduct?.price}
-            </span>
-          </Link>
-        </div>
-      </>
-    </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="lg:text-right">
+        <p className="m-0 text-base text-[#6d5a60]">Total price</p>
+        <p className="m-0 text-[30px] font-semibold leading-tight text-[#5f0e27]">
+          ৳{finalPrice + linkedPrice}
+        </p>
+        <button
+          type="button"
+          className="mt-4 inline-flex h-12 items-center rounded-full bg-[#5f0e27] px-7 text-base font-semibold text-white transition-colors hover:bg-[#8a1538] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538]"
+          onClick={() => handleAddCurrentProductToCart()}
+        >
+          Add both to cart
+        </button>
+      </div>
+    </section>
   );
 };
 

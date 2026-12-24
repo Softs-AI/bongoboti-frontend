@@ -1,6 +1,10 @@
+import type { ReactNode } from "react";
 import { ROUTES } from "@/Routes";
 import { valuePath } from "@/services/attributeServices";
 import { SingleProductDetailsType } from "@/Types/productTypes";
+import { OfferAmount } from "@/Components/ReusableComponents/OfferPrice/OfferPrice";
+import { FaqPanel } from "@/Components/TaxonomyLinks/TaxonomyFaq";
+import TaxonomyHeading from "@/Components/TaxonomyLinks/TaxonomyHeading";
 import Link from "next/link";
 
 interface FaqItem {
@@ -13,293 +17,208 @@ interface Props {
   finalFaqs: FaqItem[];
 }
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+const textLink =
+  "rounded font-medium text-[#8a1538] underline decoration-[#d9b26a] decoration-[1.5px] underline-offset-[5px] transition-colors hover:text-[#5f0e27] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]";
 
-const TRUST_ICONS: Record<string, string> = {
-  authentic: "✓",
-  shipping: "✓",
-  payment: "✓",
-  delivery: "✓",
-  returns: "✓",
+/** An answer that quotes the sale price shows what it costs with a running
+ * offer, like the price at the top of the page. */
+const withOfferPrice = (answer: string, discountPrice: number): ReactNode => {
+  const [before, ...after] = answer.split(`৳${discountPrice} `);
+  if (!after.length) return answer;
+  return (
+    <>
+      {before}
+      <OfferAmount discountPrice={discountPrice} />{" "}
+      {after.join(`৳${discountPrice} `)}
+    </>
+  );
 };
 
-// ─── Sub-components (all server-rendered) ────────────────────────────────────
-
+/** The saree in one sentence, with the ways to more like it. */
 function QuickAnswer({ product }: { product: SingleProductDetailsType }) {
   return (
-    <div className="mb-8">
-      <h2 className="mb-3 text-xl font-bold text-gray-900 md:text-2xl">
-        What is {product.name}?
-      </h2>
-      <p className="leading-7 text-gray-700">
-        <strong>{product.name}</strong>
-        {product.brand && product.productCategory && (
+    <div>
+      <TaxonomyHeading thread={false}>
+        {`What is ${product.name}?`}
+      </TaxonomyHeading>
+      <p className="m-0 mt-4 text-base leading-relaxed text-[#4a3d41] lg:mt-6 lg:text-lg lg:leading-loose">
+        <strong className="font-semibold text-[#2b1016]">{product.name}</strong>
+        {product.brand && product.productCategory ? (
           <>
             {" "}
             is a{" "}
             <Link
               href={ROUTES.PRODUCTS.CATEGORY(product.categorySlug)}
-              className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
+              className={textLink}
             >
               {product.productCategory.toLowerCase()}
             </Link>{" "}
             by{" "}
             <Link
               href={ROUTES.BRANDS.VIEW(product.brandSlug)}
-              className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
+              className={textLink}
             >
               {product.brand}
             </Link>
+            . It is available
           </>
-        )}
-        {". "}
-        Available at Bongoboti — Bangladesh&apos;s online shop — at{" "}
-        <strong className="text-gray-900">৳{product.discountPrice} BDT</strong>,
-        with delivery across all districts of Bangladesh.
+        ) : (
+          " is available"
+        )}{" "}
+        at Bongoboti for{" "}
+        <strong className="font-semibold text-[#2b1016]">
+          <OfferAmount discountPrice={product.discountPrice} />
+        </strong>
+        , with delivery across all districts of Bangladesh.
       </p>
     </div>
   );
 }
 
 function ProductSpecs({ product }: { product: SingleProductDetailsType }) {
-  const rows = [
+  type Row = {
+    label: string;
+    value: ReactNode;
+    links?: { name: string; href: string }[];
+  };
+  const rows: Row[] = [
     {
       label: "Brand",
       value: product.brand,
-      href: product.brandSlug ? ROUTES.BRANDS.VIEW(product.brandSlug) : null,
+      links: product.brandSlug
+        ? [{ name: product.brand, href: ROUTES.BRANDS.VIEW(product.brandSlug) }]
+        : undefined,
     },
     {
       label: "Category",
       value: product.productCategory,
-      href: product.categorySlug
-        ? ROUTES.PRODUCTS.CATEGORY(product.categorySlug)
-        : null,
+      links: product.categorySlug
+        ? [
+            {
+              name: product.productCategory,
+              href: ROUTES.PRODUCTS.CATEGORY(product.categorySlug),
+            },
+          ]
+        : undefined,
     },
     ...(product.attributes ?? []).map((attribute) => ({
       label: attribute.name,
       value: attribute.values.map((v) => v.name).join(", "),
-      href: null,
+      links: attribute.values.map((v) => ({
+        name: v.name,
+        href: valuePath(attribute.slug, v.slug),
+      })),
     })),
-    {
-      label: "SKU",
-      value: product.id,
-      href: null,
-    },
+    { label: "Code", value: product.id },
     {
       label: "Price in Bangladesh",
-      value: product.discountPrice ? `৳${product.discountPrice} BDT` : null,
-      href: null,
+      value: product.discountPrice ? (
+        <OfferAmount discountPrice={product.discountPrice} />
+      ) : null,
     },
     {
       label: "Availability",
-      value: product.isAvailable ? "In Stock" : "Out of Stock",
-      href: null,
-      highlight: product.isAvailable,
+      value: product.isAvailable
+        ? "In stock"
+        : product.isPreOrder
+          ? "Pre-order"
+          : "Out of stock",
     },
-  ].filter((r) => r.value);
+  ].filter((row) => row.value);
 
   return (
-    <div>
-      <h2 className="mb-4 text-lg font-bold text-gray-900">
-        Product Specifications
-      </h2>
-      <dl className="divide-y divide-gray-100">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-start gap-3 py-2 text-sm">
-            <dt className="w-36 shrink-0 font-semibold text-gray-500">
-              {row.label}
-            </dt>
-            <dd
-              className={
-                "highlight" in row && row.highlight
-                  ? "font-medium text-green-600"
-                  : "text-gray-800"
-              }
-            >
-              {row.href ? (
-                <Link
-                  href={row.href}
-                  className="text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]"
-                >
-                  {String(row.value)}
-                </Link>
-              ) : (
-                String(row.value)
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
-
-function BestForAndTrust({ product }: { product: SingleProductDetailsType }) {
-  return (
-    <div>
-      {(product.attributes ?? []).map((attribute) => (
-        <div key={attribute.slug} className="mb-4">
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            {attribute.name}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {attribute.values.map((value) => (
-              <Link
-                key={value._id}
-                href={valuePath(attribute.slug, value.slug)}
-                className="rounded-full border border-[#8a1538] bg-[#fcf3f5] px-3 py-1 text-sm font-medium text-[#8a1538] transition-colors duration-150 hover:bg-[#8a1538] hover:text-white"
-              >
-                {value.name}
-              </Link>
-            ))}
-          </div>
+    <dl
+      aria-label="Product specifications"
+      className="m-0 border-0 border-t border-solid border-[#e6cfa3]"
+    >
+      {rows.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-baseline gap-4 border-0 border-b border-solid border-[#f0e2c6] py-3 text-base"
+        >
+          <dt className="w-[44%] shrink-0 font-normal text-[#80606a] sm:w-52">
+            {row.label}
+          </dt>
+          <dd className="m-0 font-medium text-[#2b1016]">
+            {row.links?.length
+              ? row.links.map((link, index) => (
+                  <span key={link.href}>
+                    {index ? ", " : ""}
+                    <Link href={link.href} className={textLink}>
+                      {link.name}
+                    </Link>
+                  </span>
+                ))
+              : row.value}
+          </dd>
         </div>
       ))}
-
-      {/* Trust signals directly below the attributes — same column */}
-      <div className="mt-6">
-        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-          Bongoboti Guarantee
-        </p>
-        <ul className="space-y-1.5 text-sm text-gray-700">
-          {[
-            {
-              key: "authentic",
-              text: "100% Authentic — checked before shipping",
-            },
-            {
-              key: "delivery",
-              text: "Delivered in 1–5 business days across Bangladesh",
-            },
-            {
-              key: "payment",
-              text: "Cash on Delivery · bKash · Nagad · Card",
-            },
-            {
-              key: "returns",
-              text:
-                "Returns for damaged, defective or wrong items — report within 7 working days",
-            },
-            {
-              key: "shipping",
-              text:
-                "Delivery charge shown at checkout · 1-3 days in Dhaka, 2-5 days outside",
-            },
-          ].map(({ key, text }) => (
-            <li key={key} className="flex items-start gap-2">
-              <span className="mt-0.5 shrink-0 text-green-500">
-                {TRUST_ICONS[key]}
-              </span>
-              <span>{text}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-function FaqSection({
-  faqs,
-  productName,
-}: {
-  faqs: FaqItem[];
-  productName: string;
-}) {
-  if (!faqs.length) return null;
-
-  return (
-    <div className="border-t border-gray-200 pt-8">
-      <h2 className="mb-5 text-xl font-bold text-gray-900">
-        Frequently Asked Questions about {productName}
-      </h2>
-      <div className="space-y-2">
-        {faqs.map((faq, i) => (
-          <details
-            key={i}
-            className="group overflow-hidden rounded-xl border border-gray-200 bg-gray-50 open:border-[#8a1538]/30 open:bg-[#f9f2f4]"
-          >
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-4 font-semibold text-gray-900 hover:text-[#8a1538]">
-              <span className="text-sm md:text-base">{faq.question}</span>
-              <span
-                className="mt-0.5 shrink-0 text-xs text-gray-400 transition-transform duration-200 group-open:rotate-180"
-                aria-hidden="true"
-              >
-                ▼
-              </span>
-            </summary>
-            <div
-              className="border-t border-gray-200 px-5 py-4 text-sm leading-7 text-gray-700"
-              dangerouslySetInnerHTML={{ __html: faq.answer }}
-            />
-          </details>
-        ))}
-      </div>
-    </div>
+    </dl>
   );
 }
 
 function ExploreMore({ product }: { product: SingleProductDetailsType }) {
   const links = [
-    { label: "All Products", href: ROUTES.PRODUCTS.HOME },
-    { label: "All Brands", href: ROUTES.BRANDS.HOME },
-    { label: "Guides & Articles", href: ROUTES.BLOGS.HOME },
-    { label: "FAQs", href: ROUTES.FAQ },
     ...(product.categorySlug
-      ? [{ label: product.productCategory ?? "This Category", href: ROUTES.PRODUCTS.CATEGORY(product.categorySlug) }]
+      ? [
+          {
+            label: product.productCategory ?? "This category",
+            href: ROUTES.PRODUCTS.CATEGORY(product.categorySlug),
+          },
+        ]
       : []),
     ...(product.brandSlug
-      ? [{ label: `All ${product.brand} Products`, href: ROUTES.BRANDS.VIEW(product.brandSlug) }]
+      ? [
+          {
+            label: `All ${product.brand}`,
+            href: ROUTES.BRANDS.VIEW(product.brandSlug),
+          },
+        ]
       : []),
+    { label: "All sarees", href: ROUTES.PRODUCTS.HOME },
+    { label: "All brands", href: ROUTES.BRANDS.HOME },
+    { label: "Guides and articles", href: ROUTES.BLOGS.HOME },
+    { label: "FAQ", href: ROUTES.FAQ },
   ];
   return (
     <nav
       aria-label="Explore more on Bongoboti"
-      className="mt-8 rounded-xl border border-[#e8d7db] bg-[#f9f2f4] p-5"
+      className="mt-8 flex flex-wrap gap-2.5"
     >
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
-        Explore More
-      </p>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
-        {links.map(({ label, href }) => (
-          <Link key={href} href={href} className="font-medium text-[#8a1538] underline underline-offset-2 hover:text-[#6b1030]">
-            {label}
-          </Link>
-        ))}
-      </div>
+      {links.map(({ label, href }) => (
+        <Link
+          key={href}
+          href={href}
+          className="inline-flex min-h-[44px] items-center rounded-full border border-solid border-[#dcbf8a] px-5 text-[15px] font-medium text-[#7a1232] transition-colors hover:border-[#5f0e27] hover:bg-[#5f0e27] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538]"
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }
 
-// ─── Main export ──────────────────────────────────────────────────────────────
-
-const ProductSEOContent = ({ product, finalFaqs }: Props) => {
-  return (
-    <section
-      aria-label={`Detailed information about ${product.name}`}
-      className="mx-auto mt-4 px-2 pb-10 sm:px-6 md:px-6 lg:px-20 xl:px-28 2xl:px-32"
-    >
-      <div className="rounded-2xl border border-[#e8d7db] bg-white p-5 shadow-sm md:p-8">
-        {/* 1 ─ Quick Answer */}
+const ProductSEOContent = ({ product, finalFaqs }: Props) => (
+  <section
+    aria-label={`Detailed information about ${product.name}`}
+    className="mt-12 pb-10 lg:mt-20"
+  >
+    <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2 lg:gap-x-24">
+      <div>
         <QuickAnswer product={product} />
-
-        {/* 2 ─ Specs + attributes (two-column grid on md+) */}
-        <div className="mb-8 grid gap-8 md:grid-cols-2">
-          <ProductSpecs product={product} />
-          <BestForAndTrust product={product} />
-        </div>
-
-        {/* 3 ─ FAQ */}
-        <FaqSection
-          faqs={finalFaqs}
-          productName={product.name ?? "this product"}
-        />
-
-        {/* 4 ─ Internal link cluster */}
         <ExploreMore product={product} />
       </div>
-    </section>
-  );
-};
+      <ProductSpecs product={product} />
+    </div>
+
+    <FaqPanel
+      title="Questions and answers"
+      items={finalFaqs.map((faq) => ({
+        q: faq.question,
+        a: withOfferPrice(faq.answer, product.discountPrice),
+      }))}
+    />
+  </section>
+);
 
 export default ProductSEOContent;

@@ -13,25 +13,22 @@ import {
   SingleProductOfList,
 } from "@/Types/productTypes";
 import { SingleWishlistItem } from "@/Types/wishlistTypes";
-import icon2 from "@/dummyImages/icon/credit-card.png";
-import icon1 from "@/dummyImages/icon/genuine.png";
-import icon3 from "@/dummyImages/icon/headset.png";
 import { gtmDataLayerDataPass, trackAddToWishlist } from "@/lib/gtm";
 import { addToCartApi } from "@/services/cartServices";
 import { addToCheckoutApi } from "@/services/checkoutServices";
 import { addToWishListApi } from "@/services/wishlistServices";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { invalidateUserData } from "@/services/invalidateUserData";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useContext, useEffect, useRef, useState } from "react";
+import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai";
 import { FiMinus, FiPlus, FiShare2, FiZap } from "react-icons/fi";
 import { IoCartOutline } from "react-icons/io5";
 import { BsTiktok } from "react-icons/bs";
 import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
+import { PiHandCoins, PiHeadset, PiSealCheck } from "react-icons/pi";
 import VariantSelector from "./VariantSelector";
 import {
   PRODUCT_GALLERY_ACTION,
@@ -51,27 +48,23 @@ import type { ContactInfo } from "@/utils/contactInfo";
  * under secure payment because COD is the only method checkout accepts.
  */
 const trustPointsFor = (contact: ContactInfo) => [
-  { icon: icon1, title: "100% Authentic", detail: "Genuine products" },
-  { icon: icon2, title: "Secure Payment", detail: "Cash on delivery" },
+  { icon: PiSealCheck, title: "100% Authentic", detail: "Genuine products" },
+  { icon: PiHandCoins, title: "Secure Payment", detail: "Cash on delivery" },
   // Phone from admin → Shop Settings; without one, point to the contact page.
   contact.phone
     ? {
-        icon: icon3,
+        icon: PiHeadset,
         title: "Help Center",
         detail: contact.phoneDisplay,
         href: contact.phoneHref,
       }
     : {
-        icon: icon3,
+        icon: PiHeadset,
         title: "Help Center",
         detail: "Contact us",
         href: "/contact-us",
       },
 ];
-
-/** Shared so the tel: card and the two plain ones cannot drift apart. */
-const trustCardClass =
-  "flex h-full flex-col items-center justify-start gap-1.5 rounded-xl border border-primary/20 bg-[#fdf7f8] px-2 py-3 text-center transition-colors hover:border-primary/40 sm:gap-2 sm:px-3 sm:py-4";
 
 const DETAILS_PREVIEW_LENGTH = 150;
 
@@ -86,6 +79,9 @@ interface Props {
   selectedVariant?: SingleProductOfList;
   selectedVariantId?: string;
   onSelectVariant?: (variant: SingleProductOfList) => void;
+  /** The product's details, set under the buy box, or beside it on a very
+   * wide screen. The short intro is left out when they already say it. */
+  children?: ReactNode;
 }
 
 const ProductDetailsWithCartAndOtherIcons = ({
@@ -95,6 +91,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
   selectedVariant,
   selectedVariantId,
   onSelectVariant,
+  children,
 }: Props) => {
   const { details, categorySlug, slug, sku } = productDetails;
 
@@ -147,7 +144,11 @@ const ProductDetailsWithCartAndOtherIcons = ({
     useState<boolean>(false);
   const [isDetailsExpanded, setIsDetailsExpanded] = useState<boolean>(false);
 
-  const normalizedDetails = details?.trim() ?? "";
+  const introText = details?.trim() ?? "";
+  const normalizedDetails =
+    children && saysAll(productDetails.productDescription, introText)
+      ? ""
+      : introText;
   const hasLongDetails = normalizedDetails.length > DETAILS_PREVIEW_LENGTH;
   const visibleDetails =
     hasLongDetails && !isDetailsExpanded
@@ -405,16 +406,19 @@ const ProductDetailsWithCartAndOtherIcons = ({
   // places share one cart and checkout path (tracking included).
   useEffect(() => {
     const onGalleryAction = (event: Event) => {
-      const { action, button } = (event as CustomEvent<{
-        action: ProductGalleryAction;
-        button?: HTMLElement | null;
-      }>).detail;
+      const { action, button } = (
+        event as CustomEvent<{
+          action: ProductGalleryAction;
+          button?: HTMLElement | null;
+        }>
+      ).detail;
       if (!canOrder) return;
       if (action === "addToCart") handleAddToCart(button);
       else if (action === "buyNow") handleCheckout();
     };
     window.addEventListener(PRODUCT_GALLERY_ACTION, onGalleryAction);
-    return () => window.removeEventListener(PRODUCT_GALLERY_ACTION, onGalleryAction);
+    return () =>
+      window.removeEventListener(PRODUCT_GALLERY_ACTION, onGalleryAction);
   });
 
   useEffect(() => {
@@ -469,38 +473,77 @@ const ProductDetailsWithCartAndOtherIcons = ({
     }
   };
 
-  /* The quick facts under the title, as chips. The category and each
-     attribute value open their listing. */
-  type ProductChip = { key: string; label?: string; value: string; href?: string };
-  const productChips: ProductChip[] = [
-    { key: "code", label: "Code", value: sku?.trim() || id },
+  /* What the saree is, at a glance. The category and each attribute value open
+     their listing. */
+  type ProductFact = {
+    key: string;
+    label: string;
+    values: { name: string; href?: string }[];
+  };
+  const facts: ProductFact[] = [
     ...(productCategory
       ? [
           {
             key: "category",
-            value: productCategory,
-            href: ROUTES.PRODUCTS.CATEGORY(categorySlug),
+            label: "Category",
+            values: [
+              {
+                name: productCategory,
+                href: ROUTES.PRODUCTS.CATEGORY(categorySlug),
+              },
+            ],
           },
         ]
       : []),
-    ...(attributes ?? []).flatMap((attribute) =>
-      attribute.values.map((value) => ({
-        key: value._id,
-        label: attribute.name,
-        value: value.name,
+    ...(attributes ?? []).map((attribute) => ({
+      key: attribute.slug,
+      label: attribute.name,
+      values: attribute.values.map((value) => ({
+        name: value.name,
         href: valuePath(attribute.slug, value.slug),
       })),
-    ),
-  ];
+    })),
+    { key: "code", label: "Code", values: [{ name: sku?.trim() || id }] },
+  ].filter((fact) => fact.values.length);
 
   return (
-    <div className="flex-1 px-1 text-black md:px-2">
-      <div className="md:flex  md:flex-col md:justify-between">
+    <div
+      className={`min-w-0 flex-1 ${
+        children
+          ? "min-[1700px]:grid min-[1700px]:grid-cols-2 min-[1700px]:items-start min-[1700px]:gap-16"
+          : ""
+      }`}
+    >
+      <div className="min-w-0">
+        {brand ? (
+          productDetails.brandSlug ? (
+            <Link
+              href={ROUTES.BRANDS.VIEW(productDetails.brandSlug)}
+              className="inline-block rounded text-[15px] font-medium leading-7 text-[#8a1538] decoration-[#d9b26a] decoration-[1.5px] underline-offset-[6px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]"
+            >
+              {brand}
+            </Link>
+          ) : (
+            <p className="m-0 text-[15px] leading-7 text-[#8a1538]">{brand}</p>
+          )
+        ) : null}
         <h1
-          className={`${displayFont.className} mb-1 mt-1 text-2xl font-semibold leading-tight text-[#200f13] md:mt-0 lg:text-[2rem]`}
+          className={`${displayFont.className} mb-3 mt-1 text-[28px] font-semibold leading-[1.15] tracking-[-0.01em] text-[#2b1016] [text-wrap:balance] lg:mb-4 lg:text-[38px] xl:text-[42px]`}
         >
           {name ?? productDetails?.name ?? ""}
         </h1>
+        {!isAvailable ? (
+          <p
+            className={`m-0 mb-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold ${
+              isPreOrder
+                ? "bg-[#f8ead0] text-[#6b1030]"
+                : "bg-[#f3dfe4] text-[#8a1538]"
+            }`}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-current" />
+            {isPreOrder ? "Pre-order" : "Out of stock"}
+          </p>
+        ) : null}
         <VariantSelector
           variants={activeVariantOptions}
           selectedVariantId={activeVariantId}
@@ -520,58 +563,20 @@ const ProductDetailsWithCartAndOtherIcons = ({
           name={name}
         />
 
-        <ul className="!ml-0 mt-3 flex list-none flex-wrap gap-2">
-          {!isAvailable ? (
-            <li className="!mb-0">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                  isPreOrder
-                    ? "bg-fuchsia-50 text-fuchsia-700"
-                    : "bg-red-50 text-red-600"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isPreOrder ? "bg-fuchsia-500" : "bg-red-500"
-                  }`}
-                />
-                {isPreOrder ? "Pre-order" : "Out of stock"}
-              </span>
-            </li>
-          ) : null}
-          {productChips.map((chip) => {
-            const body = (
-              <>
-                {chip.label ? (
-                  <span className="text-gray-400">{chip.label}</span>
-                ) : null}
-                <span className="font-semibold text-[#200f13]">{chip.value}</span>
-              </>
-            );
-            return (
-              <li key={chip.key} className="!mb-0">
-                {chip.href ? (
-                  <Link href={chip.href} className={`${chipClass} ${chipLinkClass}`}>
-                    {body}
-                  </Link>
-                ) : (
-                  <span className={chipClass}>{body}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <div className="mt-4 hidden md:block">
+        <div className="mt-5 hidden md:block">
           <OfferPrice
             price={price}
             discountPrice={discountPrice}
-            className="text-3xl font-bold tracking-tight text-gray-900 lg:text-4xl"
+            className="text-[34px] font-semibold tracking-tight text-[#5f0e27] lg:text-[42px]"
             strikeClassName="ml-1 text-base font-normal text-slate-400 line-through"
             variant="detail"
           />
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <QuantityStepper quantity={quantity} onChange={handleChangeQuantity} />
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <QuantityStepper
+              quantity={quantity}
+              onChange={handleChangeQuantity}
+            />
             <div className="flex min-w-[260px] flex-1 gap-3">
               <button
                 className={cartBtn}
@@ -594,7 +599,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#efdee2] pt-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <div className="-ml-2.5 flex items-center gap-1">
               <button
                 onClick={() => handleAddToWishlist()}
@@ -623,7 +628,9 @@ const ProductDetailsWithCartAndOtherIcons = ({
             </div>
             <div className="flex items-center gap-1.5">
               <button
-                onClick={() => shareProduct({ platform: "facebook", text: name })}
+                onClick={() =>
+                  shareProduct({ platform: "facebook", text: name })
+                }
                 className={`${socialBtn} hover:border-[#1877F2] hover:bg-[#1877F2]`}
                 aria-label="facebook-share"
                 title="Share on Facebook"
@@ -631,7 +638,9 @@ const ProductDetailsWithCartAndOtherIcons = ({
                 <FaFacebookF />
               </button>
               <button
-                onClick={() => shareProduct({ platform: "twitter", text: name })}
+                onClick={() =>
+                  shareProduct({ platform: "twitter", text: name })
+                }
                 className={`${socialBtn} hover:border-sky-500 hover:bg-sky-500`}
                 aria-label="twitter-share"
                 title="Share on X / Twitter"
@@ -664,8 +673,8 @@ const ProductDetailsWithCartAndOtherIcons = ({
           </div>
         </div>
         {normalizedDetails ? (
-          <section className="my-2" aria-labelledby="product-details-heading">
-            <p className="text-sm font-normal leading-6 text-[#5f1d2d]">
+          <section className="mt-5">
+            <p className="m-0 text-base leading-7 text-[#4a3d41]">
               {visibleDetails}
             </p>
             {hasLongDetails ? (
@@ -679,40 +688,66 @@ const ProductDetailsWithCartAndOtherIcons = ({
             ) : null}
           </section>
         ) : null}
-        <div className="mt-4 grid grid-cols-3 items-stretch gap-2 sm:mt-5 sm:gap-3">
-          {trustPoints.map(({ icon, title, detail, href }) => {
+
+        <dl className="m-0 mt-6 grid grid-cols-2 gap-y-4 border-0 border-y border-solid border-[#e6cfa3] py-4 sm:grid-cols-3 md:grid-cols-2 lg:mt-8 xl:grid-cols-3">
+          {facts.map((fact) => (
+            <div key={fact.key} className="min-w-0 pr-4">
+              <dt className="text-sm font-normal leading-5 text-[#80606a]">
+                {fact.label}
+              </dt>
+              <dd className="m-0 mt-0.5 text-base font-semibold leading-6 text-[#2b1016]">
+                {fact.values.map((value, index) => (
+                  <span key={value.name}>
+                    {index ? ", " : ""}
+                    {value.href ? (
+                      <Link href={value.href} className={factLinkClass}>
+                        {value.name}
+                      </Link>
+                    ) : (
+                      value.name
+                    )}
+                  </span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-x-2 p-0">
+          {trustPoints.map(({ icon: Icon, title, detail, href }) => {
             const body = (
               <>
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 sm:h-11 sm:w-11">
-                  <Image
-                    src={icon}
-                    alt=""
-                    height={100}
-                    width={100}
-                    className="h-auto w-[18px] sm:w-[22px]"
-                  />
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#f8e9ed] text-2xl text-[#8a1538]">
+                  <Icon aria-hidden />
                 </span>
-                <span className="text-[11px] font-semibold leading-tight text-[#571525] sm:text-xs">
-                  {title}
-                </span>
-                <span className="text-[10px] leading-tight text-[#6f3040] sm:text-[11px]">
-                  {detail}
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-5 text-[#2b1016]">
+                    {title}
+                  </span>
+                  <span className="block whitespace-nowrap text-xs leading-5 text-[#6d5a60] sm:text-[13px]">
+                    {detail}
+                  </span>
                 </span>
               </>
             );
 
-            return href ? (
-              <a key={title} href={href} className={trustCardClass}>
-                {body}
-              </a>
-            ) : (
-              <div key={title} className={trustCardClass}>
-                {body}
-              </div>
+            return (
+              <li key={title} className="m-0">
+                {href ? (
+                  <a href={href} className={`${trustClass} hover:opacity-80`}>
+                    {body}
+                  </a>
+                ) : (
+                  <div className={trustClass}>{body}</div>
+                )}
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
+      {children ? (
+        <div className="mt-8 min-w-0 min-[1700px]:mt-0">{children}</div>
+      ) : null}
     </div>
   );
 };
@@ -725,14 +760,28 @@ const cartBtn =
 /** The main call to action; its colour and hover light live in globals.css (.buy-now-btn). */
 const buyNowBtn =
   "buy-now-btn flex h-12 flex-1 items-center justify-center gap-2 px-4 text-base font-bold disabled:cursor-not-allowed";
-const chipClass =
-  "inline-flex items-center gap-1.5 rounded-full border border-[#ecdfe2] bg-white px-3 py-1.5 text-xs";
-const chipLinkClass =
-  "transition hover:border-[#200f13] hover:bg-[#faf6f4]";
+const factLinkClass =
+  "rounded decoration-[#d9b26a] decoration-[1.5px] underline-offset-[5px] transition-colors hover:text-[#8a1538] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]";
+const trustClass =
+  "flex h-full flex-col items-center gap-2 rounded-lg text-center transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]";
+/** Whether the full description already holds every sentence of the intro. */
+const saysAll = (html = "", intro: string) => {
+  const plain = (text: string) =>
+    text
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  const full = plain(html);
+  return intro
+    .split(/[.।!?]\s+/)
+    .every((sentence) => full.includes(plain(sentence)));
+};
 const ghostBtn =
-  "flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-gray-600 transition hover:bg-[#faf3f5] hover:text-[#6b1030]";
+  "flex min-h-[40px] items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[15px] font-medium text-[#4a3d41] transition hover:bg-[#fbf4f5] hover:text-[#8a1538]";
 const socialBtn =
-  "flex h-8 w-8 items-center justify-center rounded-full border border-[#eddadf] text-[13px] text-gray-500 transition hover:text-white";
+  "flex h-9 w-9 items-center justify-center rounded-full border border-solid border-[#e6cfa3] text-sm text-[#7a1232] transition hover:text-white";
 
 const QuantityStepper = ({
   quantity,
@@ -831,33 +880,37 @@ const SmallScreenComponent = ({
       <OfferPrice
         price={price}
         discountPrice={discountPrice}
-        className="text-[26px] font-bold tracking-tight text-gray-900"
+        className="text-[32px] font-semibold tracking-tight text-[#5f0e27]"
         strikeClassName="ml-1 text-sm font-normal text-slate-400 line-through"
         variant="detail"
       />
 
       <div ref={actionsRef}>
-      <div className="mt-4 flex items-center gap-2">
-        <QuantityStepper quantity={quantity} onChange={handleChangeQuantity} compact />
+        <div className="mt-4 flex items-center gap-2">
+          <QuantityStepper
+            quantity={quantity}
+            onChange={handleChangeQuantity}
+            compact
+          />
+          <button
+            className={cartBtn}
+            onClick={(event) => handleAddToCart(event.currentTarget)}
+            disabled={!isAvailable}
+            aria-label="addToCartButton"
+          >
+            <IoCartOutline className="text-lg" />
+            Add to cart
+          </button>
+        </div>
         <button
-          className={cartBtn}
-          onClick={(event) => handleAddToCart(event.currentTarget)}
+          onClick={() => handleCheckout()}
+          className={`${buyNowBtn} mt-2 w-full`}
           disabled={!isAvailable}
-          aria-label="addToCartButton"
+          aria-label="buyNowButton"
         >
-          <IoCartOutline className="text-lg" />
-          Add to cart
+          <FiZap className="text-base" />
+          {isPreOrder ? "Pre-order now" : "Buy now"}
         </button>
-      </div>
-      <button
-        onClick={() => handleCheckout()}
-        className={`${buyNowBtn} mt-2 w-full`}
-        disabled={!isAvailable}
-        aria-label="buyNowButton"
-      >
-        <FiZap className="text-base" />
-        {isPreOrder ? "Pre-order now" : "Buy now"}
-      </button>
       </div>
 
       <div className="-ml-2.5 mt-2 flex items-center gap-1">

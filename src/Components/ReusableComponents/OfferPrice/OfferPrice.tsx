@@ -46,10 +46,12 @@ const DetailPriceBlock = ({
   save: number;
   showCountdown: boolean;
 }) => (
-  <div className="min-w-0 space-y-2">
+  <div className="min-w-0 space-y-3">
     <div className="flex flex-wrap items-end gap-x-2.5 gap-y-1">
       <span className={`${className} leading-none`}>
-        <span className="mr-0.5 align-top text-[0.6em] font-semibold text-[#8a1538]">৳</span>
+        <span className="mr-0.5 align-top text-[0.6em] font-semibold text-[#8a1538]">
+          ৳
+        </span>
         {finalPrice}
       </span>
       {salePrice || regularPrice ? (
@@ -73,13 +75,17 @@ const DetailPriceBlock = ({
         </span>
       ) : null}
       {tagLabel ? (
-        <OfferTag label={tagLabel} size="md" className="mb-0.5 self-end max-md:!text-[10px]" />
+        <OfferTag
+          label={tagLabel}
+          size="md"
+          className="mb-0.5 self-end max-md:!text-[10px]"
+        />
       ) : null}
     </div>
     {save > 0 || showCountdown ? (
       <div className="flex flex-wrap items-center gap-2 empty:hidden">
         {save > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f8e9ed] px-3 py-1 text-[13px] font-medium text-[#8a1538]">
             You save <span className="font-bold">৳{save}</span>
           </span>
         ) : null}
@@ -87,6 +93,11 @@ const DetailPriceBlock = ({
       </div>
     ) : null}
   </div>
+);
+
+/** Just the amount to pay now, for running text and tables. */
+export const OfferAmount = ({ discountPrice }: { discountPrice: number }) => (
+  <>৳{useOfferPrice(discountPrice).finalPrice}</>
 );
 
 /**
@@ -149,7 +160,9 @@ const OfferPrice = ({
 
   if (variant === "detail") {
     const totalSave = Math.max(0, Number(price) - finalPrice);
-    const showSalePrice = Number(discountPrice) > finalPrice && Number(discountPrice) < Number(price);
+    const showSalePrice =
+      Number(discountPrice) > finalPrice &&
+      Number(discountPrice) < Number(price);
     return (
       <DetailPriceBlock
         className={className}

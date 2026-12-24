@@ -7,9 +7,17 @@ import {
   SingleProductOfList,
 } from "@/Types/productTypes";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
-import { FiMaximize2 } from "react-icons/fi";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { PiArrowsOut, PiCaretLeft, PiCaretRight } from "react-icons/pi";
 import ProductImageLightbox from "./ProductImageLightbox";
+
+/* react-dom brings its own copy of the React types here, which TypeScript takes
+   for different ones. */
+const portal = createPortal as unknown as (
+  node: ReactNode,
+  container: Element,
+) => ReactNode;
 
 interface Props {
   productDetails: SingleProductDetailsType;
@@ -66,43 +74,88 @@ const SingleProductImageViewerTwo = ({
 
   const percentOff = discountPercentage(price, discountPrice);
   const currentIndex = Math.max(0, thumbnailImages.indexOf(selectedImage));
+  const count = thumbnailImages.length;
+  const show = (index: number) =>
+    setSelectedImage(thumbnailImages[(index + count) % count]);
+
+  // A sideways swipe on the photo turns it; the tap that ends one must not
+  // also open the full-screen viewer.
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
   return (
-    <div className="grid w-full grid-cols-12 gap-2 md:gap-0">
-      <div className="relative col-span-10 flex aspect-saree w-full items-center justify-center rounded-2xl bg-[#F4F4F4] sm:col-span-12 md:col-span-12">
+    <div className="flex w-full flex-col gap-3 lg:flex-row-reverse lg:gap-4">
+      <div className="relative aspect-saree min-w-0 flex-1 overflow-hidden rounded-2xl bg-[#fbf4f5] max-lg:w-full max-lg:flex-none">
         <button
           type="button"
-          onClick={() => setLightboxOpen(true)}
-          className="group relative h-full w-full cursor-zoom-in p-1.5"
+          onClick={() => {
+            if (!swiped.current) setLightboxOpen(true);
+            swiped.current = false;
+          }}
+          onTouchStart={(event) => {
+            const { clientX, clientY } = event.touches[0];
+            touchStart.current = { x: clientX, y: clientY };
+            swiped.current = false;
+          }}
+          onTouchEnd={(event) => {
+            const start = touchStart.current;
+            touchStart.current = null;
+            if (!start || count < 2) return;
+            const { clientX, clientY } = event.changedTouches[0];
+            const dx = clientX - start.x;
+            if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(clientY - start.y))
+              return;
+            swiped.current = true;
+            show(currentIndex + (dx < 0 ? 1 : -1));
+          }}
+          className="group absolute inset-0 block h-full w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8a1538]"
           aria-label="Open photo viewer"
         >
-          {/* Inner radius = outer 16px − 6px padding, so the curves run parallel. */}
-          <span className="relative block h-full w-full overflow-hidden rounded-[10px]">
-            <Image
-              src={generateProductImage(selectedImage || activeImage)}
-              alt={productDetails?.name || "Product image"}
-              fill
-              priority
-              // Where the add-to-cart flight starts from — see handleAddToCart.
-              data-product-main-image=""
-              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 40vw, 33vw"
-              className="object-cover transition-transform duration-300 ease-out group-hover:scale-105"
-            />
-          </span>
+          <Image
+            src={generateProductImage(selectedImage || activeImage)}
+            alt={productDetails?.name || "Product image"}
+            fill
+            priority
+            // Where the add-to-cart flight starts from — see handleAddToCart.
+            data-product-main-image=""
+            sizes="(max-width: 767px) 94vw, (max-width: 1023px) 46vw, 560px"
+            className="object-cover transition-transform duration-700 ease-out motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]"
+          />
         </button>
 
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          className="absolute bottom-2 left-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gray-600 shadow-sm ring-1 ring-black/5 transition hover:text-[#6b1030]"
-          aria-label="View full screen"
-          title="View full screen"
+        <span
+          aria-hidden
+          className="pointer-events-none absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-xl text-[#5f0e27]"
         >
-          <FiMaximize2 />
-        </button>
+          <PiArrowsOut />
+        </span>
+
+        {count > 1 ? (
+          <div className="absolute bottom-3 right-3 flex items-center rounded-full bg-white/90 text-[#5f0e27]">
+            <button
+              type="button"
+              onClick={() => show(currentIndex - 1)}
+              aria-label="Previous photo"
+              className={arrowBtn}
+            >
+              <PiCaretLeft />
+            </button>
+            <span className="text-sm font-medium tabular-nums">
+              {currentIndex + 1} / {count}
+            </span>
+            <button
+              type="button"
+              onClick={() => show(currentIndex + 1)}
+              aria-label="Next photo"
+              className={arrowBtn}
+            >
+              <PiCaretRight />
+            </button>
+          </div>
+        ) : null}
 
         {percentOff > 0 ? (
-          <span className="seasonal-badge-wrap pointer-events-none absolute right-2.5 top-2.5 z-10 md:right-3 md:top-3">
+          <span className="seasonal-badge-wrap pointer-events-none absolute right-3 top-3 z-10">
             <span className="seasonal-badge zari-seal relative">
               {percentOff}%<small>off</small>
             </span>
@@ -110,49 +163,62 @@ const SingleProductImageViewerTwo = ({
         ) : null}
       </div>
 
-      <div className="col-span-2 flex max-h-[320px] flex-col gap-2 overflow-auto [scrollbar-width:none] sm:col-span-12 md:col-span-12 md:mt-4 md:flex-row md:items-center md:gap-4">
-        {thumbnailImages.map((image: string, index: number) => (
-          <button
-            type="button"
-            key={`${image}-${index}`}
-            onClick={() => setSelectedImage(image)}
-            className="shrink-0 rounded-lg"
-            aria-label={`View ${productDetails?.name} image ${index + 1}`}
-            aria-current={selectedImage === image}
-          >
-            <Image
-              height={150}
-              width={100}
-              src={generateProductImage(image)}
-              className="aspect-saree h-auto w-[50px] rounded-lg object-cover 2xl:w-[64px]"
-              alt={`${productDetails?.name} thumbnail ${index + 1}`}
-              sizes="80px"
-              style={{
-                border: selectedImage === image ? "2px solid #8a1538" : "",
-              }}
-            />
-          </button>
-        ))}
-      </div>
-
-      {lightboxOpen ? (
-        <ProductImageLightbox
-          images={
-            thumbnailImages.length
-              ? thumbnailImages
-              : [selectedImage || activeImage]
-          }
-          startIndex={currentIndex}
-          name={selectedVariant?.name || productDetails?.name || ""}
-          price={price}
-          discountPrice={baseDiscountPrice}
-          canOrder={Boolean(isAvailable || isPreOrder)}
-          isPreOrder={isPreOrder}
-          onClose={() => setLightboxOpen(false)}
-        />
+      {count > 1 ? (
+        // Beside the photo on a computer, where a long set scrolls within the
+        // photo's height; a sideways row under it elsewhere.
+        <div className="relative shrink-0 lg:w-[76px] xl:w-[88px]">
+          <div className="flex gap-2.5 overflow-auto [scrollbar-width:none] lg:absolute lg:inset-0 lg:flex-col lg:gap-3 [&::-webkit-scrollbar]:hidden">
+            {thumbnailImages.map((image: string, index: number) => (
+              <button
+                type="button"
+                key={`${image}-${index}`}
+                onClick={() => setSelectedImage(image)}
+                className={`relative aspect-saree w-16 shrink-0 overflow-hidden rounded-lg border-2 border-solid p-0 transition-[border-color,opacity] duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#8a1538] lg:w-full ${
+                  selectedImage === image
+                    ? "border-[#c9973f]"
+                    : "border-transparent opacity-70 hover:opacity-100"
+                }`}
+                aria-label={`View ${productDetails?.name} image ${index + 1}`}
+                aria-current={selectedImage === image}
+              >
+                <Image
+                  fill
+                  src={generateProductImage(image)}
+                  className="object-cover"
+                  alt=""
+                  sizes="88px"
+                />
+              </button>
+            ))}
+          </div>
+        </div>
       ) : null}
+
+      {lightboxOpen
+        ? // On the body: inside the sticky column it would sit under the page.
+          portal(
+            <ProductImageLightbox
+              images={
+                thumbnailImages.length
+                  ? thumbnailImages
+                  : [selectedImage || activeImage]
+              }
+              startIndex={currentIndex}
+              name={selectedVariant?.name || productDetails?.name || ""}
+              price={price}
+              discountPrice={baseDiscountPrice}
+              canOrder={Boolean(isAvailable || isPreOrder)}
+              isPreOrder={isPreOrder}
+              onClose={() => setLightboxOpen(false)}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 };
 
 export default SingleProductImageViewerTwo;
+
+const arrowBtn =
+  "flex h-10 w-10 items-center justify-center rounded-full text-lg transition-colors hover:text-[#8a1538] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#8a1538]";

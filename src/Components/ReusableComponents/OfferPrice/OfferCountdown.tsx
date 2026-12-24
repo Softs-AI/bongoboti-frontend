@@ -54,9 +54,15 @@ const describeOffer = (entry: OfferTimelineEntry) => {
     };
   }
   if (entry.type === "cartDiscount") {
-    return { title: entry.label || "Extra Discount", detail: `${off} ${overMin}` };
+    return {
+      title: entry.label || "Extra Discount",
+      detail: `${off} ${overMin}`,
+    };
   }
-  return { title: entry.label || "Free Delivery", detail: `Free delivery on ${overMin}` };
+  return {
+    title: entry.label || "Free Delivery",
+    detail: `Free delivery on ${overMin}`,
+  };
 };
 
 /** "Sun, 11 Nov · 11:59 PM", in Bangladesh time. */
@@ -76,7 +82,7 @@ const pad = (value: number) => String(value).padStart(2, "0");
 /** One "05 / Hours" unit. The number re-mounts on change to play its tick. */
 const TimeUnit = ({ value, unit }: { value: number; unit: string }) => (
   <span className="offer-unit">
-    <span className="text-[17px] font-semibold leading-5 tabular-nums text-white md:text-xl md:leading-6">
+    <span className="text-[17px] font-semibold tabular-nums leading-5 text-white md:text-xl md:leading-6">
       <span key={value} className="countdown-digit">
         {pad(value)}
       </span>
@@ -150,7 +156,9 @@ export const OfferCountdownBar = () => {
             {status}
           </span>
           <span className="flex" role="timer" aria-live="off">
-            {days > 0 && <TimeUnit value={days} unit={days === 1 ? "Day" : "Days"} />}
+            {days > 0 && (
+              <TimeUnit value={days} unit={days === 1 ? "Day" : "Days"} />
+            )}
             <TimeUnit value={hours} unit="Hrs" />
             <TimeUnit value={minutes} unit="Min" />
             <TimeUnit value={seconds} unit="Sec" />
@@ -203,7 +211,11 @@ export const OfferCountdownBar = () => {
  * Compact countdown for the product page: when the flat offer ends, or
  * when an upcoming one starts.
  */
-export const FlatOfferCountdownChip = ({ short = false }: { short?: boolean }) => {
+export const FlatOfferCountdownChip = ({
+  short = false,
+}: {
+  short?: boolean;
+}) => {
   const { timeline, clockOffsetMs, refetch } = useOfferTimeline();
   const entry = pickEntry(timeline, ["flatDiscount"]);
   const target = entry ? countdownTarget(entry) : null;
@@ -221,7 +233,7 @@ export const FlatOfferCountdownChip = ({ short = false }: { short?: boolean }) =
 
   return (
     <div
-      className={`inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2.5 py-1 text-xs ${
+      className={`inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full px-3 py-1 text-[13px] ${
         isLive ? "bg-[#f8ead0] text-[#6b1030]" : "bg-amber-50 text-amber-800"
       }`}
     >

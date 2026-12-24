@@ -1,3 +1,4 @@
+import { displayFont } from "@/utils/displayFont";
 import type { ProductReview } from "@/services/serverQueries";
 
 /**
@@ -38,9 +39,9 @@ const formatted = (value?: string) => {
 };
 
 const Stars = ({ score }: { score: number }) => (
-  <span aria-hidden="true" className="text-sm tracking-tight text-[#E8A33D]">
+  <span aria-hidden="true" className="text-base tracking-tight text-[#c9973f]">
     {"★".repeat(Math.max(0, Math.min(5, Math.round(score))))}
-    <span className="text-gray-300">
+    <span className="text-[#e8d7db]">
       {"★".repeat(Math.max(0, 5 - Math.min(5, Math.round(score))))}
     </span>
   </span>
@@ -62,46 +63,46 @@ const ProductReviewSummary = ({
   return (
     <section
       aria-labelledby="product-review-summary"
-      className="mt-6 rounded-lg border-2 px-3 py-4 shadow-lg md:px-4"
+      className="mt-10 lg:mt-14"
     >
       <h2
         id="product-review-summary"
-        className="mb-3 text-lg font-semibold text-gray-900 md:text-xl"
+        className={`${displayFont.className} m-0 mb-3 text-[23px] font-medium leading-tight text-[#5f0e27] lg:text-[28px]`}
       >
         Customer reviews for {productName}
       </h2>
 
       {average > 0 && total > 0 ? (
-        <p className="mb-4 flex flex-wrap items-center gap-2 text-sm text-gray-700">
+        <p className="mb-4 flex flex-wrap items-center gap-2 text-base text-[#4a3d41]">
           <Stars score={average} />
-          <span className="font-semibold text-gray-900">
+          <span className="font-semibold text-[#2b1016]">
             {average.toFixed(1)} out of 5
           </span>
-          <span className="text-gray-500">
+          <span className="text-[#80606a]">
             based on {total} {total === 1 ? "review" : "reviews"}
           </span>
         </p>
       ) : null}
 
       {reviews.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="m-0 grid list-none gap-x-10 gap-y-6 p-0 md:grid-cols-3">
           {reviews.slice(0, 3).map((review) => (
             <li
               key={review.id}
-              className="border-t pt-3 first:border-t-0 first:pt-0"
+              className="m-0 border-0 border-t border-solid border-[#e6cfa3] pt-4"
             >
               <div className="flex flex-wrap items-center gap-2">
                 <Stars score={review.rating} />
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-base font-medium text-[#2b1016]">
                   {review.reviewerName}
                 </span>
                 {formatted(review.createdAt) ? (
-                  <span className="text-xs text-gray-400">
+                  <span className="text-sm text-[#80606a]">
                     {formatted(review.createdAt)}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1 text-sm leading-relaxed text-gray-600">
+              <p className="m-0 mt-1 text-base leading-relaxed text-[#4a3d41]">
                 {review.reviewMessage}
               </p>
             </li>
