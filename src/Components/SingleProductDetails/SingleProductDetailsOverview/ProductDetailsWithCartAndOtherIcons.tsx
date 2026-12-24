@@ -867,7 +867,9 @@ const SmallScreenComponent = ({
       </div>
 
       {isActionFloating && (
-        <div className="fixed bottom-[calc(3.75rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 border-t border-[#eddadf] bg-white/95 px-3 py-3 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] backdrop-blur md:hidden">
+        // One panel down to the screen edge, under the menu bar (z-40), with the
+        // buttons clear of the cart button that stands out above that bar.
+        <div className="buy-dock fixed inset-x-0 bottom-0 z-[39] rounded-t-2xl bg-white px-3 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-6px_rgba(50,10,24,0.28)] md:hidden">
           <div className="mx-auto flex max-w-screen-md items-center gap-2">
             <button
               className={cartBtn}

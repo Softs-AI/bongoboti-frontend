@@ -2795,3 +2795,10 @@ html[data-seasonal-theme="summer"] .seasonal-badge::after {
     box-shadow: 0 0 0 12px rgba(243, 217, 164, 0);
   }
 }
+
+/* The last footer lines stay readable above the phone buy panel. */
+@media (max-width: 767px) {
+  body:has(.buy-dock) footer {
+    padding-bottom: 64px;
+  }
+}

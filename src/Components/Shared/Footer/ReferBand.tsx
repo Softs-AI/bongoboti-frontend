@@ -72,7 +72,7 @@ const ReferBand = () => {
                   {who}
                 </dt>
                 <dd
-                  className={`${displayFont.className} refer-prize m-0 mt-1 text-[23px] sm:text-[27px] font-semibold leading-tight lg:text-[clamp(34px,3vw,50px)]`}
+                  className={`${displayFont.className} refer-prize m-0 mt-1 text-[23px] font-semibold leading-tight sm:text-[27px] lg:text-[clamp(34px,3vw,50px)]`}
                 >
                   {what}
                 </dd>
