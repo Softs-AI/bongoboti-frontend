@@ -73,40 +73,47 @@ const SingleProductDetailsOverview = ({
   const product = productDetails?.result;
 
   return (
-    <div className="pt-2 md:pt-4">
-      {breadcrumbTrail?.length ? (
-        <Breadcrumbs
-          items={breadcrumbTrail.map((crumb, index) => ({
-            label: crumb.label,
-            href: crumb.href,
-            current: index === breadcrumbTrail.length - 1,
-          }))}
-          className="mb-3 md:mb-5"
-        />
-      ) : null}
-
-      <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 lg:gap-x-12 xl:gap-x-16 2xl:grid-cols-[minmax(0,680px)_minmax(0,1fr)]">
-        <div className="min-w-0">
-          {/* Stays in view while the longer column beside it scrolls. */}
-          <div className="md:sticky md:top-24">
-            <SingleProductImageViewerTwo
-              productDetails={product}
-              variantOptions={variantOptions}
-              selectedVariant={selectedVariant}
+    <>
+      {/* One photo beside a white card, on a blush ground from edge to edge. */}
+      <div className="-mx-4 -mt-2 bg-[linear-gradient(#f8e9ed,#fbf4f5)] px-4 pb-8 pt-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10 lg:pb-14 lg:pt-6 xl:-mx-16 xl:px-16">
+        <div className="mx-auto max-w-[1440px]">
+          {breadcrumbTrail?.length ? (
+            <Breadcrumbs
+              items={breadcrumbTrail.map((crumb, index) => ({
+                label: crumb.label,
+                href: crumb.href,
+                current: index === breadcrumbTrail.length - 1,
+              }))}
+              className="mb-3 md:mb-5"
             />
+          ) : null}
+
+          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:gap-x-10">
+            <div className="min-w-0">
+              {/* Stays in view while the longer column beside it scrolls. */}
+              <div className="md:sticky md:top-24">
+                <SingleProductImageViewerTwo
+                  productDetails={product}
+                  variantOptions={variantOptions}
+                  selectedVariant={selectedVariant}
+                />
+              </div>
+            </div>
+
+            <div className="min-w-0 self-start lg:rounded-3xl lg:bg-white lg:p-7 xl:p-10">
+              <ProductDetailsWithCartAndOtherIcons
+                productDetails={product}
+                accessToken={accessToken}
+                variantOptions={variantOptions}
+                selectedVariant={selectedVariant}
+                selectedVariantId={selectedVariantId}
+                onSelectVariant={selectVariant}
+              >
+                <ProductDescriptionsAccordion productDetails={productDetails} />
+              </ProductDetailsWithCartAndOtherIcons>
+            </div>
           </div>
         </div>
-
-        <ProductDetailsWithCartAndOtherIcons
-          productDetails={product}
-          accessToken={accessToken}
-          variantOptions={variantOptions}
-          selectedVariant={selectedVariant}
-          selectedVariantId={selectedVariantId}
-          onSelectVariant={selectVariant}
-        >
-          <ProductDescriptionsAccordion productDetails={productDetails} />
-        </ProductDetailsWithCartAndOtherIcons>
       </div>
 
       {product?.video ? (
@@ -122,7 +129,7 @@ const SingleProductDetailsOverview = ({
       ) : null}
 
       {product?.linkedProduct?.slug ? (
-        <div className="mt-10 lg:mt-16">
+        <div className="mx-auto mt-10 max-w-[1440px] lg:mt-16">
           <Suspense fallback={null}>
             <LinkedProductPart
               productDetails={product}
@@ -131,7 +138,7 @@ const SingleProductDetailsOverview = ({
           </Suspense>
         </div>
       ) : null}
-    </div>
+    </>
   );
 };
 

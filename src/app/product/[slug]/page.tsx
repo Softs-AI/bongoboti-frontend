@@ -2,8 +2,8 @@ import { valueText } from "@/services/attributeServices";
 import { ROUTES } from "@/Routes";
 import ProductReviewSummary from "@/Components/SingleProductDetails/ProductReviewSummary";
 import ProductRail from "@/Components/SingleProductDetails/ProductRail";
-import ProductSEOContent, {
-  ProductFaq,
+import ProductFaq, {
+  ExploreMore,
 } from "@/Components/SingleProductDetails/ProductSEOContent";
 import ProductReviewsPanel from "@/Components/SingleProductDetails/SingleProductDetailsWidgets/ProductReviewsPanel";
 import SingleProductDetailsOverview from "@/Components/SingleProductDetails/SingleProductDetailsOverview/SingleProductDetailsOverview";
@@ -447,8 +447,6 @@ const ProductDetailsPage = async ({ params }: Props) => {
         productDetails={data}
       />
 
-      <ProductSEOContent product={p} />
-
       <ProductRail
         title="Related sarees"
         products={rails.related}
@@ -462,25 +460,27 @@ const ProductDetailsPage = async ({ params }: Props) => {
         look="band"
       />
 
-      <ProductReviewsPanel productId={p._id ?? ""} />
+      <div className="mx-auto max-w-[1440px]">
+        <ProductReviewsPanel productId={p._id ?? ""} />
 
-      {/* ── Server-rendered review summary (matches the aggregateRating) ── */}
-      <ProductReviewSummary
-        reviews={productReviews}
-        rating={p.rating}
-        reviewCount={p.reviewCount}
-        productName={p.name ?? "this product"}
-      />
+        {/* ── Server-rendered review summary (matches the aggregateRating) ── */}
+        <ProductReviewSummary
+          reviews={productReviews}
+          rating={p.rating}
+          reviewCount={p.reviewCount}
+          productName={p.name ?? "this product"}
+        />
 
-      <ProductFaq product={p} finalFaqs={finalFaqs} />
+        <ProductFaq product={p} finalFaqs={finalFaqs} />
+      </div>
 
       <ProductRail
         title="More sarees to explore"
         products={rails.more}
         accessToken={accessToken}
         look="grid"
-        link={{ label: "View all sarees", href: ROUTES.PRODUCTS.HOME }}
       />
+      <ExploreMore product={p} />
       <div className="h-8 lg:h-14" />
     </>
   );

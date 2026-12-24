@@ -4,6 +4,7 @@ import { SingleProductResponse } from "@/Types/productTypes";
 import { displayFont } from "@/utils/displayFont";
 import Link from "next/link";
 import { ReactNode } from "react";
+import { ProductSummary } from "../ProductSEOContent";
 
 interface Props {
   productDetails: SingleProductResponse;
@@ -34,14 +35,17 @@ const ProductDescriptionsAccordion = ({ productDetails }: Props) => {
 
   const sections: { title: string; body: ReactNode }[] = [
     // A section shows only when it has something to say.
-    ...(hasText(product?.productDescription)
-      ? [
-          {
-            title: "About this saree",
-            body: <RichText html={product.productDescription} />,
-          },
-        ]
-      : []),
+    {
+      title: "About this saree",
+      body: (
+        <>
+          {hasText(product?.productDescription) ? (
+            <RichText html={product.productDescription} />
+          ) : null}
+          {product ? <ProductSummary product={product} /> : null}
+        </>
+      ),
+    },
     ...(hasText(product?.howToUse)
       ? [{ title: "Care", body: <RichText html={product.howToUse} /> }]
       : []),

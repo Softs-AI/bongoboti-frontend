@@ -151,7 +151,7 @@ const SingleProductImageViewerTwo = ({
               priority
               // Where the add-to-cart flight starts from — see handleAddToCart.
               data-product-main-image=""
-              sizes="(max-width: 767px) 94vw, (max-width: 1023px) 46vw, 560px"
+              sizes="(max-width: 767px) 94vw, (max-width: 1023px) 46vw, 700px"
               className="object-cover"
             />
             {sharpImage && sharpImage === (selectedImage || activeImage) ? (

@@ -28,7 +28,7 @@ import { FiMinus, FiPlus, FiShare2, FiZap } from "react-icons/fi";
 import { IoCartOutline } from "react-icons/io5";
 import { BsTiktok } from "react-icons/bs";
 import { FaFacebookF, FaInstagram, FaTwitter } from "react-icons/fa";
-import { PiHandCoins, PiHeadset, PiSealCheck } from "react-icons/pi";
+import TrustPoints from "./TrustPoints";
 import VariantSelector from "./VariantSelector";
 import {
   PRODUCT_GALLERY_ACTION,
@@ -39,32 +39,7 @@ import { notifyCartItemAdded } from "@/Components/utils/cartAddedEvent";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { copyText, shareOrCopyLink } from "@/Components/utils/shareProduct";
 import CompareToggleButton from "@/Components/Compare/CompareToggleButton";
-import { useContactInfo } from "@/hooks/useContactInfo";
 import { displayFont } from "@/utils/displayFont";
-import type { ContactInfo } from "@/utils/contactInfo";
-
-/**
- * The three reassurances under the buy box. "Cash on delivery" is the detail
- * under secure payment because COD is the only method checkout accepts.
- */
-const trustPointsFor = (contact: ContactInfo) => [
-  { icon: PiSealCheck, title: "100% Authentic", detail: "Genuine products" },
-  { icon: PiHandCoins, title: "Secure Payment", detail: "Cash on delivery" },
-  // Phone from admin → Shop Settings; without one, point to the contact page.
-  contact.phone
-    ? {
-        icon: PiHeadset,
-        title: "Help Center",
-        detail: contact.phoneDisplay,
-        href: contact.phoneHref,
-      }
-    : {
-        icon: PiHeadset,
-        title: "Help Center",
-        detail: "Contact us",
-        href: "/contact-us",
-      },
-];
 
 const DETAILS_PREVIEW_LENGTH = 150;
 
@@ -139,7 +114,6 @@ const ProductDetailsWithCartAndOtherIcons = ({
   }: ContextDataType = useContext(LocalDataContext);
 
   const [quantity, setQuantity] = useState<number>(1);
-  const trustPoints = trustPointsFor(useContactInfo());
   const [isAlreadyInWishlist, setIsAlreadyInWishlist] =
     useState<boolean>(false);
   const [isDetailsExpanded, setIsDetailsExpanded] = useState<boolean>(false);
@@ -507,13 +481,7 @@ const ProductDetailsWithCartAndOtherIcons = ({
   ].filter((fact) => fact.values.length);
 
   return (
-    <div
-      className={`min-w-0 flex-1 ${
-        children
-          ? "min-[1700px]:grid min-[1700px]:grid-cols-2 min-[1700px]:items-start min-[1700px]:gap-16"
-          : ""
-      }`}
-    >
+    <div className="min-w-0 flex-1">
       <div className="min-w-0">
         {brand ? (
           productDetails.brandSlug ? (
@@ -713,41 +681,9 @@ const ProductDetailsWithCartAndOtherIcons = ({
           ))}
         </dl>
 
-        <ul className="m-0 mt-6 grid list-none grid-cols-3 gap-x-2 rounded-2xl bg-[#fbf4f5] px-2 py-5 sm:px-4">
-          {trustPoints.map(({ icon: Icon, title, detail, href }) => {
-            const body = (
-              <>
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-2xl text-[#8a1538]">
-                  <Icon aria-hidden />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold leading-5 text-[#2b1016]">
-                    {title}
-                  </span>
-                  <span className="block whitespace-nowrap text-xs leading-5 text-[#6d5a60] sm:text-[13px]">
-                    {detail}
-                  </span>
-                </span>
-              </>
-            );
-
-            return (
-              <li key={title} className="m-0">
-                {href ? (
-                  <a href={href} className={`${trustClass} hover:opacity-80`}>
-                    {body}
-                  </a>
-                ) : (
-                  <div className={trustClass}>{body}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <TrustPoints className="mt-6 grid" />
       </div>
-      {children ? (
-        <div className="mt-8 min-w-0 min-[1700px]:mt-0">{children}</div>
-      ) : null}
+      {children ? <div className="mt-6 min-w-0">{children}</div> : null}
     </div>
   );
 };
@@ -762,8 +698,6 @@ const buyNowBtn =
   "buy-now-btn flex h-12 flex-1 items-center justify-center gap-2 px-4 text-base font-bold disabled:cursor-not-allowed";
 const factLinkClass =
   "rounded decoration-[#d9b26a] decoration-[1.5px] underline-offset-[5px] transition-colors hover:text-[#8a1538] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]";
-const trustClass =
-  "flex h-full flex-col items-center gap-2 rounded-lg text-center transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8a1538]";
 /** Whether the full description already holds every sentence of the intro. */
 const saysAll = (html = "", intro: string) => {
   const plain = (text: string) =>

@@ -2,7 +2,6 @@
 import ProductsListViewer from "@/Components/ReusableComponents/ProductsListViewer/ProductsListViewer";
 import TaxonomyHeading from "@/Components/TaxonomyLinks/TaxonomyHeading";
 import type { SingleProductOfList } from "@/Types/productTypes";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PiCaretLeft, PiCaretRight } from "react-icons/pi";
 
@@ -13,17 +12,10 @@ interface Props {
   /** "row" scrolls sideways; "band" does so on a blush band from edge to edge;
    * "grid" lays them all out. */
   look?: "row" | "band" | "grid";
-  link?: { label: string; href: string };
 }
 
 /** One section of other sarees on the product page. */
-const ProductRail = ({
-  title,
-  products,
-  accessToken,
-  look = "row",
-  link,
-}: Props) => {
+const ProductRail = ({ title, products, accessToken, look = "row" }: Props) => {
   const listRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
   const isGrid = look === "grid";
@@ -59,15 +51,8 @@ const ProductRail = ({
     });
   };
 
-  return (
-    <section
-      aria-label={title}
-      className={
-        look === "band"
-          ? "-mx-4 mt-14 bg-[#f8e9ed] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10 lg:py-16 xl:-mx-16 xl:px-16"
-          : "mt-14 lg:mt-24"
-      }
-    >
+  const body = (
+    <>
       <div className="mb-5 flex items-center gap-5 lg:mb-8 lg:gap-8">
         <div className="min-w-0 flex-1">
           <TaxonomyHeading>{title}</TaxonomyHeading>
@@ -108,13 +93,22 @@ const ProductRail = ({
           sm={2}
         />
       </div>
-      {link ? (
-        <div className="mt-8 flex justify-center lg:mt-10">
-          <Link href={link.href} className="more-link">
-            {link.label}
-          </Link>
-        </div>
-      ) : null}
+    </>
+  );
+
+  return look === "band" ? (
+    <section
+      aria-label={title}
+      className="-mx-4 mt-14 bg-[#f8e9ed] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-10 lg:mt-24 lg:px-10 lg:py-16 xl:-mx-16 xl:px-16"
+    >
+      <div className="mx-auto max-w-[1440px]">{body}</div>
+    </section>
+  ) : (
+    <section
+      aria-label={title}
+      className="mx-auto mt-14 max-w-[1440px] lg:mt-24"
+    >
+      {body}
     </section>
   );
 };
