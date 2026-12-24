@@ -12,6 +12,11 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 
 const COLLAPSED_HEIGHT = 420;
 
+/** A line or two of plain text: no article to lay out. */
+const isShort = (html: string) =>
+  !/<(h\d|ul|ol|table|img|a|blockquote)[\s>]/i.test(html) &&
+  html.replace(/<[^>]*>/g, "").trim().length <= 240;
+
 const ListingDescription = ({ html }: { html: string }) => {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(false);
@@ -21,6 +26,15 @@ const ListingDescription = ({ html }: { html: string }) => {
     const el = bodyRef.current;
     if (el) setIsLong(el.scrollHeight > COLLAPSED_HEIGHT + 80);
   }, [html]);
+
+  if (isShort(html)) {
+    return (
+      <div
+        className={`${displayFont.className} mt-4 max-w-[34em] border-0 border-l-[3px] border-solid border-[#d9b26a] py-1 pl-5 text-[21px] leading-snug text-[#5f0e27] [text-wrap:pretty] lg:mt-8 lg:pl-8 lg:text-[clamp(26px,2vw,34px)] [&_*]:!m-0 [&_*]:![font:inherit]`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
 
   const clipped = isLong && !expanded;
 
@@ -35,7 +49,11 @@ const ListingDescription = ({ html }: { html: string }) => {
         <div
           ref={bodyRef}
           className="listing-description mx-auto px-5 py-8 md:px-10 md:py-12"
-          style={clipped ? { maxHeight: COLLAPSED_HEIGHT, overflow: "hidden" } : undefined}
+          style={
+            clipped
+              ? { maxHeight: COLLAPSED_HEIGHT, overflow: "hidden" }
+              : undefined
+          }
           dangerouslySetInnerHTML={{ __html: html }}
         />
         {clipped ? (
