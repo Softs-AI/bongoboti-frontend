@@ -23,17 +23,17 @@ const getList = async (query: string): Promise<SingleProductOfList[]> => {
 
 /**
  * The other sarees on a product page, each shown once:
- * - related: the admin's own picks, then the same category, fabric, region and
- *   brand;
- * - suggested: for the same occasion, then the closest in price;
+ * - related: the admin's own picks, then the same category, the same values of
+ *   every attribute but the first, and brand;
+ * - suggested: the same value of the first attribute (in the admin's order),
+ *   then the closest in price;
  * - more: the newest of what is left.
  */
 export const getProductRails = async (product: SingleProductDetailsType) => {
-  const matching = (slugs: string[]) =>
+  const [first, ...others] = product.attributes ?? [];
+  const matching = (attributes: NonNullable<typeof product.attributes>) =>
     Promise.all(
-      (product.attributes ?? [])
-        .filter((attribute) => slugs.includes(attribute.slug))
-        .flatMap((attribute) =>
+      attributes.flatMap((attribute) =>
           attribute.values.map((value) =>
             getList(
               `${encodeURIComponent(attribute.slug)}=${encodeURIComponent(value.slug)}&size=12`,
@@ -42,14 +42,14 @@ export const getProductRails = async (product: SingleProductDetailsType) => {
         ),
     ).then((lists) => lists.flat());
 
-  const [byShop, sameMake, sameOccasion, newest] = await Promise.all([
+  const [byShop, sameMake, sameFirst, newest] = await Promise.all([
     getRelatedProductsServer(
       product._id ?? "",
       product.productCategory,
       product.brand,
     ),
-    matching(["fabric", "region"]),
-    matching(["occasion"]),
+    matching(others),
+    matching(first ? [first] : []),
     getList("size=60"),
   ]);
 
@@ -76,7 +76,7 @@ export const getProductRails = async (product: SingleProductDetailsType) => {
       ...byShop.sameBrandProducts,
     ]),
     suggested: take([
-      ...sameOccasion,
+      ...sameFirst,
       ...[...newest].sort((a, b) => priceGap(a) - priceGap(b)),
     ]),
     more: take(newest),

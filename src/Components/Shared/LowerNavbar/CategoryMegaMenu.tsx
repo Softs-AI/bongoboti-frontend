@@ -11,7 +11,6 @@ import {
   MenuList,
   MenuPromo,
   rise,
-  categoryPhoto,
 } from "./menuParts";
 
 /** Categories shown as photos; the rest are listed by name. */
@@ -83,7 +82,7 @@ export const CategoryMegaMenu = ({
       <MenuPromo
         title="Find your saree"
         text="Every category, with its photo, on one page."
-        photo={categoryPhoto(categories, "silk")}
+        photo={categories?.filter((c) => c.imageUrl)[0]?.imageUrl}
         main={{ label: "All categories", href: ROUTES.CATEGORIES }}
         other={{ label: "See the offers", href: "/offers" }}
         onNavigate={onNavigate}

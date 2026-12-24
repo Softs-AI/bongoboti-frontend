@@ -1,99 +1,61 @@
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
-import { valuePath } from "@/services/attributeServices";
+import {
+  attributesFor,
+  StoreAttribute,
+  valuePath,
+} from "@/services/attributeServices";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
-import { ReactNode } from "react";
-import { getSarees } from "../Showcases/getSarees";
+import { Fragment, ReactNode } from "react";
+import { getList, getSarees } from "../Showcases/getSarees";
 import SectionHeader from "../Showcases/SectionHeader";
 import { RingLink } from "../Showcases/shared";
 import { titleClass } from "../Showcases/titleClass";
-
-/** The weaves are values of the admin's "region" attribute. */
-const weaveHref = (weave: string) => valuePath("region", weave);
 
 const linkClass =
   "font-medium text-[#8a1538] underline decoration-[#d9b26a] decoration-2 underline-offset-4 transition-colors hover:decoration-[#8a1538]";
 const bodyClass = "m-0 text-base leading-relaxed text-[#4a3d41] lg:text-lg";
 const sideClass = "px-4 sm:px-6 lg:px-10 xl:px-16";
 
-const Dhakai = ({ children = "Dhakai" }: { children?: ReactNode }) => (
-  <Link href={weaveHref("dhakai")} className={linkClass}>
-    {children}
-  </Link>
-);
-const Tangail = ({ children = "Tangail" }: { children?: ReactNode }) => (
-  <Link href={weaveHref("tangail")} className={linkClass}>
-    {children}
-  </Link>
-);
-const Benarasi = ({ children = "Benarasi" }: { children?: ReactNode }) => (
-  <Link href={weaveHref("benarasi")} className={linkClass}>
-    {children}
-  </Link>
-);
+/** How many values the cards, the links and the occasion row show. */
+const SHOWN = 3;
 
-/** `saree` is the photo that shows the weave best; without it, the first one. */
-const WEAVES = [
-  {
-    region: "dhakai",
-    saree: "black-pink-jamdani-saree",
-    label: "Dhakai Jamdani sarees",
-    desc: "Fine muslin with woven motifs",
-    href: weaveHref("dhakai"),
-  },
-  {
-    region: "tangail",
-    saree: "white-orange-tangail-saree",
-    // She stands far off in this photo; drawn closer to match the others.
-    photoClass:
-      "origin-[48%_100%] scale-[1.45] object-[50%_60%] max-sm:object-[50%_48%]",
-    label: "Tangail sarees",
-    desc: "Soft cotton & silk, bold borders",
-    href: weaveHref("tangail"),
-  },
-  {
-    region: "benarasi",
-    saree: "mint-green-katan-banarasi-silk-saree",
-    label: "Benarasi sarees",
-    desc: "Rich katan with zari work",
-    href: weaveHref("benarasi"),
-  },
-];
+/** "A, B and C", each linking to its own page. */
+const ValueLinks = ({ attribute }: { attribute: StoreAttribute }) => {
+  const values = attribute.values.slice(0, SHOWN);
+  return (
+    <>
+      {values.map((value, index) => (
+        <Fragment key={value._id}>
+          {index ? (index === values.length - 1 ? " and " : ", ") : ""}
+          <Link
+            href={valuePath(attribute.slug, value.slug)}
+            className={linkClass}
+          >
+            {value.name}
+          </Link>
+        </Fragment>
+      ))}
+    </>
+  );
+};
 
-/** Stands beside "Why choose Bongoboti"; one of the Benarasi sarees. */
-const WHY_SAREE = "red-pink-bridal-banarasi-saree";
-
-const OCCASIONS = [
-  {
-    label: "Wedding sarees",
-    desc: "Bridal and festive favourites",
-    href: valuePath("occasion", "wedding"),
-  },
-  {
-    label: "Eid & Puja sarees",
-    desc: "Festive colours and finishes",
-    href: valuePath("occasion", "eid"),
-  },
-  {
-    label: "Daily wear sarees",
-    desc: "Light, breathable and easy to care for",
-    href: valuePath("occasion", "daily-wear"),
-  },
-];
-
-const REASONS: { title: string; text: ReactNode }[] = [
+const reasonsFor = (
+  cards?: StoreAttribute,
+): { title: string; text: ReactNode }[] => [
   {
     title: "100% authentic handloom sarees",
-    text: "Bongoboti offers genuine Dhakai, Tangail and Benarasi sarees sourced directly from trusted weavers and sellers.",
+    text: "Bongoboti offers genuine sarees sourced directly from trusted weavers and sellers.",
   },
   {
-    title: "A wide range of weaves and fabrics",
-    text: (
+    title: "A wide range to explore",
+    text: cards ? (
       <>
-        Explore <Dhakai />, <Tangail /> and <Benarasi /> sarees in silk, cotton,
-        katan, muslin and georgette.
+        Explore <ValueLinks attribute={cards} /> sarees, and many more.
       </>
+    ) : (
+      "Explore the collection and find a saree for every day and every celebration."
     ),
   },
   {
@@ -108,7 +70,7 @@ const REASONS: { title: string; text: ReactNode }[] = [
         <Link href="/offers" className={linkClass}>
           discounts and special deals
         </Link>{" "}
-        around Eid, Puja and the wedding season.
+        around the festive seasons.
       </>
     ),
   },
@@ -119,30 +81,26 @@ const REASONS: { title: string; text: ReactNode }[] = [
         Browse sarees by{" "}
         <Link href="/categories" className={linkClass}>
           category
-        </Link>
-        , occasion, fabric or weave, making it easier to find the perfect saree.
+        </Link>{" "}
+        or use the filters to find the perfect saree.
       </>
     ),
   },
 ];
 
-const CHOOSING: { step: string; text: ReactNode }[] = [
-  {
-    step: "Pick the occasion",
-    text: "Wedding, Eid, Puja, party or daily wear decides how rich the saree should look.",
-  },
-  {
-    step: "Choose the fabric",
-    text: "Silk and katan for grandeur, cotton and muslin for comfort in the heat.",
-  },
-  {
-    step: "Select the weave",
+/** One step for each attribute the shop filters by, then the fixed ones. */
+const stepsFor = (
+  attributes: StoreAttribute[],
+): { step: string; text: ReactNode }[] => [
+  ...attributesFor(attributes, "showInFilters").map((attribute) => ({
+    step: `Choose by ${attribute.name.toLowerCase()}`,
     text: (
       <>
-        <Dhakai>Dhakai Jamdani</Dhakai>, <Tangail /> or <Benarasi />.
+        <ValueLinks attribute={attribute} />
+        {attribute.values.length > SHOWN ? " and more." : "."}
       </>
     ),
-  },
+  })),
   {
     step: "Match the colour",
     text: "Check the product photos; shades may look slightly different on different screens.",
@@ -158,15 +116,19 @@ const CHOOSING: { step: string; text: ReactNode }[] = [
  * shop sells and why, in words that search engines read too.
  */
 const HomePageBottomSection = async () => {
+  const attributes = await getList<StoreAttribute>("/attributes");
+  // In the admin's order: the first home attribute fills the row of links, the
+  // last one the photo cards.
+  const home = attributesFor(attributes, "showOnHome");
+  const cards = home[home.length - 1];
+  const row = home.length > 1 ? home[0] : undefined;
+  const cardValues = cards?.values.slice(0, SHOWN) ?? [];
   const lists = await Promise.all(
-    WEAVES.map((weave) => getSarees("region", weave.region)),
+    cardValues.map((value) => getSarees(cards.slug, value.slug)),
   );
-  const photos = WEAVES.map(
-    (weave, index) =>
-      (lists[index].find((s) => s.slug === weave.saree) ?? lists[index][0])
-        ?.mainImageUrl,
-  );
-  const whyPhoto = lists.flat().find((s) => s.slug === WHY_SAREE)?.mainImageUrl;
+  const whyPhoto = lists.flat().at(-1)?.mainImageUrl;
+  const reasons = reasonsFor(cards);
+  const steps = stepsFor(attributes);
 
   return (
     <>
@@ -176,7 +138,7 @@ const HomePageBottomSection = async () => {
       >
         <div>
           <h1 className={`${titleClass} text-[#5f0e27]`}>
-            Buy authentic Dhakai, Tangail &amp; Benarasi sarees in Bangladesh
+            Buy authentic handloom sarees in Bangladesh
           </h1>
           <span
             aria-hidden
@@ -187,7 +149,7 @@ const HomePageBottomSection = async () => {
           <h2
             className={`${displayFont.className} m-0 text-[21px] font-medium leading-snug text-[#8a1538] [text-wrap:balance] lg:text-[clamp(26px,2.1vw,34px)]`}
           >
-            Handloom sarees for weddings, Eid, Puja and everyday elegance
+            Handloom sarees for celebrations and everyday elegance
           </h2>
           <p className={bodyClass}>
             If you are looking for{" "}
@@ -199,14 +161,12 @@ const HomePageBottomSection = async () => {
               Bongoboti
             </Link>{" "}
             is your trusted online saree shop. We bring carefully selected
-            sarees from the weavers of Dhaka, Tangail and Varanasi so you can
+            sarees from skilled weavers so you can
             wear a piece of Bengal&apos;s weaving heritage on your most
             important days.
           </p>
           <p className={bodyClass}>
-            The Dhakai Jamdani, a muslin weave recognised by UNESCO, the soft
-            and colourful Tangail cotton and silk, and the rich Benarasi katan
-            with gold-toned zari are loved across Bangladesh for their
+            Handwoven sarees are loved across Bangladesh for their
             craftsmanship. At Bongoboti, you can explore a{" "}
             <Link href="/products" className={linkClass}>
               wide range of authentic sarees
@@ -216,7 +176,7 @@ const HomePageBottomSection = async () => {
         </div>
       </section>
 
-      {/* The three weaves */}
+      {/* What can be shopped */}
       <section
         aria-labelledby="weaves-heading"
         className={`bg-white pb-10 lg:pb-16 ${sideClass}`}
@@ -229,74 +189,78 @@ const HomePageBottomSection = async () => {
         />
         <div className="mt-3 grid gap-4 lg:mt-5 lg:grid-cols-2 lg:gap-16 xl:gap-24">
           <p className={bodyClass}>
-            At Bongoboti, every saree is selected for genuine weave, fabric
-            quality and finish. Our collection includes{" "}
-            <Dhakai>Dhakai Jamdani</Dhakai>, <Tangail>Tangail sarees</Tangail>{" "}
-            and <Benarasi>Benarasi sarees</Benarasi>, in silk, cotton, katan,
-            muslin and georgette.
+            At Bongoboti, every saree is selected for genuine weave, quality
+            and finish.
+            {cards ? (
+              <>
+                {" "}
+                Our collection includes <ValueLinks attribute={cards} /> sarees.
+              </>
+            ) : null}
           </p>
           <p className={bodyClass}>
-            Whether you are shopping for a bridal saree, an Eid outfit, a Puja
-            look, a party saree or a light cotton for daily wear, you will find
-            something that suits the occasion. Each product page lists the
-            fabric, weave and care details so you know exactly what you are
-            buying.
+            Whether you are shopping for a celebration or for daily wear, you
+            will find something that suits you. Each product page lists its
+            details so you know exactly what you are buying.
           </p>
         </div>
 
         <h3 className="sr-only">Popular collections</h3>
         <ul className="m-0 mt-6 grid list-none gap-3 p-0 sm:grid-cols-3 sm:gap-5 lg:mt-10 lg:gap-6 xl:gap-8">
-          {WEAVES.map((weave, index) => (
-            <li key={weave.href} className="m-0">
-              <Link
-                href={weave.href}
-                className="group relative block aspect-[5/4] overflow-hidden rounded-2xl bg-[#5f0e27] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] sm:aspect-[4/5]"
-              >
-                {photos[index] ? (
-                  <span className="absolute inset-0 transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
-                    <Image
-                      src={generateProductImage(photos[index])}
-                      alt=""
-                      fill
-                      sizes="(min-width: 640px) 46vw, 145vw"
-                      className={`object-cover ${
-                        weave.photoClass ?? "object-[50%_25%]"
-                      }`}
-                    />
+          {cardValues.map((value, index) => {
+            const photo = value.imageUrl || lists[index][0]?.mainImageUrl;
+            return (
+              <li key={value._id} className="m-0">
+                <Link
+                  href={valuePath(cards.slug, value.slug)}
+                  className="group relative block aspect-[5/4] overflow-hidden rounded-2xl bg-[#5f0e27] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] sm:aspect-[4/5]"
+                >
+                  {photo ? (
+                    <span className="absolute inset-0 transition-transform duration-[1800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.04]">
+                      <Image
+                        src={generateProductImage(photo)}
+                        alt=""
+                        fill
+                        sizes="(min-width: 640px) 46vw, 145vw"
+                        className="object-cover object-[50%_25%]"
+                      />
+                    </span>
+                  ) : null}
+                  <span className="absolute inset-x-0 bottom-0 block bg-[linear-gradient(to_top,rgba(43,8,20,0.9),rgba(43,8,20,0.6)_50%,transparent)] px-5 pb-5 pt-20 lg:px-7 lg:pb-7 lg:pt-28">
+                    <span
+                      className={`${displayFont.className} block text-[26px] font-medium leading-tight lg:text-[clamp(28px,2.4vw,40px)]`}
+                    >
+                      {value.name} sarees
+                    </span>
+                    {value.brief ? (
+                      <span className="mt-1.5 block text-base text-[#f8ecef] lg:text-lg">
+                        {value.brief}
+                      </span>
+                    ) : null}
                   </span>
-                ) : null}
-                <span className="absolute inset-x-0 bottom-0 block bg-[linear-gradient(to_top,rgba(43,8,20,0.9),rgba(43,8,20,0.6)_50%,transparent)] px-5 pb-5 pt-20 lg:px-7 lg:pb-7 lg:pt-28">
-                  <span
-                    className={`${displayFont.className} block text-[26px] font-medium leading-tight lg:text-[clamp(28px,2.4vw,40px)]`}
-                  >
-                    {weave.label}
-                  </span>
-                  <span className="mt-1.5 block text-base text-[#f8ecef] lg:text-lg">
-                    {weave.desc}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
         <ul className="m-0 mt-6 grid list-none p-0 sm:grid-cols-3 sm:gap-5 lg:mt-10 lg:gap-6 xl:gap-8">
-          {OCCASIONS.map((item) => (
+          {row?.values.slice(0, SHOWN).map((value) => (
             <li
-              key={item.href}
+              key={value._id}
               className="m-0 border-0 border-t border-solid border-[#e6cfa3]"
             >
               <Link
-                href={item.href}
+                href={valuePath(row.slug, value.slug)}
                 className="group block py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8a1538] lg:py-6"
               >
                 <span
                   className={`${displayFont.className} block text-[22px] font-medium leading-tight text-[#5f0e27] decoration-[#d9b26a] decoration-2 underline-offset-8 group-hover:underline lg:text-[clamp(24px,1.9vw,32px)]`}
                 >
-                  {item.label}
+                  {value.name} sarees
                 </span>
                 <span className="mt-1.5 block text-base text-[#4a3d41] lg:mt-2 lg:text-lg">
-                  {item.desc}
+                  {value.brief}
                 </span>
               </Link>
             </li>
@@ -320,7 +284,7 @@ const HomePageBottomSection = async () => {
             Why choose Bongoboti for sarees in Bangladesh
           </h2>
           <ul className="m-0 mt-3 list-none p-0 lg:mt-6">
-            {REASONS.map((reason, index) => (
+            {reasons.map((reason, index) => (
               <li
                 key={reason.title}
                 className={`m-0 grid gap-y-1.5 py-5 xl:grid-cols-[5fr_6fr] xl:gap-x-12 xl:py-7 ${
@@ -366,7 +330,7 @@ const HomePageBottomSection = async () => {
           text="Choosing a saree is easier when you decide in a few simple steps. At Bongoboti, you can follow this order:"
         />
         <ol className="m-0 mt-6 grid list-none gap-y-6 p-0 lg:mt-12 lg:grid-cols-5 lg:gap-x-8 xl:gap-x-12">
-          {CHOOSING.map((item, index) => (
+          {steps.map((item, index) => (
             <li key={item.step} className="m-0 flex gap-5 lg:block">
               <span
                 aria-hidden
@@ -428,9 +392,11 @@ const HomePageBottomSection = async () => {
             <RingLink dark href="/categories">
               Browse categories
             </RingLink>
-            <RingLink dark href={weaveHref("dhakai")}>
-              See Dhakai Jamdani
-            </RingLink>
+            {cardValues[0] ? (
+              <RingLink dark href={valuePath(cards.slug, cardValues[0].slug)}>
+                See {cardValues[0].name} sarees
+              </RingLink>
+            ) : null}
           </div>
         </div>
         {/* The right part of the film's still, without its side panels. */}

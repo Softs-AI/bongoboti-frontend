@@ -1,5 +1,10 @@
 import { ROUTES } from "@/Routes";
-import { valuePath } from "@/services/attributeServices";
+import {
+  attributesFor,
+  StoreAttribute,
+  valuePath,
+} from "@/services/attributeServices";
+import { getList } from "@/Components/LandingPage/Showcases/getSarees";
 import { displayFont } from "@/utils/displayFont";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,9 +20,6 @@ import ReferBand from "./ReferBand";
 import logo from "../../../dummyImages/logo-white.png";
 
 const shopLinks = [
-  { label: "Dhakai Jamdani", href: valuePath("region", "dhakai") },
-  { label: "Tangail", href: valuePath("region", "tangail") },
-  { label: "Benarasi", href: valuePath("region", "benarasi") },
   { label: "All Sarees", href: ROUTES.PRODUCTS.HOME },
   { label: "Brands", href: ROUTES.BRANDS.HOME },
   { label: "Categories", href: ROUTES.CATEGORIES },
@@ -131,7 +133,19 @@ const ContactLine = ({
  * left empty there is simply not shown.
  */
 const Footer = async () => {
-  const contact = await getContactInfo();
+  const [contact, attributes] = await Promise.all([
+    getContactInfo(),
+    getList<StoreAttribute>("/attributes"),
+  ]);
+  // The first values of the last attribute on the home page, in the admin's order.
+  const closing = attributesFor(attributes, "showOnHome").at(-1);
+  const links = [
+    ...(closing?.values.slice(0, 3).map((value) => ({
+      label: value.name,
+      href: valuePath(closing.slug, value.slug),
+    })) ?? []),
+    ...shopLinks,
+  ];
   const whatsapp = whatsappHref(
     contact,
     "Hi Bongoboti! I'd like to order a saree.",
@@ -203,7 +217,7 @@ const Footer = async () => {
             </div>
           </Lively>
 
-          <LinkColumn title="Shop" label="Shop" links={shopLinks} />
+          <LinkColumn title="Shop" label="Shop" links={links} />
           <LinkColumn
             title="Customer care"
             label="Customer service"

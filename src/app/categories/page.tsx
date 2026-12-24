@@ -12,34 +12,8 @@ import CategoriesList, { CategoryTile } from "./CategoriesList";
 /** Main categories that hold everything, so not a choice of their own. */
 const EVERYTHING = ["all", "saree", "sarees"];
 
-/** Shown in this order, so neighbouring photos differ in colour. Categories
- * the admin adds later follow at the end. */
-const ORDER = [
-  "bridal-saree",
-  "katan-saree",
-  "half-silk-saree",
-  "handloom-saree",
-  "jamdani-saree",
-  "tangail-saree",
-  "banarasi-saree",
-  "printed-saree",
-  "cotton-saree",
-  "silk-saree",
-  "khadi-saree",
-  "kanjivaram-saree",
-  "party-wear-saree",
-  "tissue-saree",
-  "block-print-saree",
-  "linen-saree",
-];
-
 /** The shop logo, set in the admin where a category has no photo yet. */
 const LOGO_IMAGE = "products/1797245279086";
-
-const rank = (slug: string) => {
-  const index = ORDER.indexOf(slug);
-  return index < 0 ? ORDER.length : index;
-};
 
 export const metadata: Metadata = {
   title: "Categories in Bangladesh | Bongoboti",
@@ -89,7 +63,6 @@ const CategoriesPage = async () => {
           c.name?.trim() &&
           !EVERYTHING.includes(c.name.trim().toLowerCase()),
       )
-      .sort((a, b) => rank(a.slug) - rank(b.slug))
       .map(async ({ _id, name, slug, imageUrl, href }) => ({
         _id,
         name,

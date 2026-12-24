@@ -11,7 +11,6 @@ import {
   MenuHeading,
   MenuList,
   MenuPromo,
-  categoryPhoto,
   rise,
 } from "./menuParts";
 
@@ -107,7 +106,7 @@ const MoreMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
       <MenuPromo
         title="Need help choosing?"
         text="Ask us about a saree, a colour or your order."
-        photo={categoryPhoto(categories, "khadi")}
+        photo={categories?.filter((c) => c.imageUrl)[1]?.imageUrl}
         main={{ label: "Contact us", href: ROUTES.CONTACT_US }}
         other={{ label: "Track your order", href: "/track" }}
         onNavigate={onNavigate}
