@@ -108,35 +108,21 @@ const PageVoiceOver = ({ src, onceKey, label }: Props) => {
       onClick={isPlaying ? toggleMute : replay}
       aria-label={isPlaying ? `Mute ${label}` : `Play ${label}`}
       data-playing={isPlaying || undefined}
-      className={`${styles.seal} fixed bottom-24 left-4 z-[90] flex h-12 min-w-[48px] items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] md:bottom-6 md:h-14 md:min-w-[56px]`}
+      // From xl it stands in the page's side margin, clear of the content.
+      className={`${styles.seal} fixed bottom-24 left-3 z-[90] flex h-11 min-w-[44px] items-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8a1538] md:bottom-6 md:h-12 md:min-w-[48px] xl:left-2`}
     >
       <span
         aria-hidden="true"
-        className="-mx-px flex h-12 w-12 shrink-0 items-center justify-center md:h-14 md:w-14"
+        className="-mx-px flex h-11 w-11 shrink-0 items-center justify-center gap-[3px] md:h-12 md:w-12"
       >
-        <span className={styles.coin}>
-          {isPlaying ? (
-            <>
-              <span className={styles.bar} />
-              <span className={styles.bar} />
-              <span className={styles.bar} />
-              <span className={styles.bar} />
-            </>
-          ) : (
-            <svg
-              viewBox="0 0 24 24"
-              className="ml-[3px] h-4 w-4 md:h-[18px] md:w-[18px]"
-              fill="currentColor"
-            >
-              <path d="M6 4.3v15.4c0 1.1 1.2 1.8 2.2 1.2l12.3-7.7c.9-.6.9-1.8 0-2.4L8.2 3.1C7.2 2.5 6 3.2 6 4.3Z" />
-            </svg>
-          )}
-        </span>
+        {[8, 14, 20, 12, 7].map((height, index) => (
+          <span key={index} className={styles.bar} style={{ height }} />
+        ))}
       </span>
       <span aria-hidden="true" className={styles.word}>
         <span>
           <span
-            className={`${displayFont.className} block pb-0.5 pl-1 pr-6 text-[17px] font-medium`}
+            className={`${displayFont.className} block pb-0.5 pl-0.5 pr-5 text-[16px] font-medium`}
           >
             {isPlaying ? "Mute" : "Listen"}
           </span>
