@@ -1,4 +1,5 @@
 "use client";
+import RestingVideo from "@/Components/ReusableComponents/RestingVideo/RestingVideo";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { ContextDataType, LocalDataContext } from "@/Context/LocalDataProvider";
 import { LandingPageProductDetails } from "@/Types/landingPageProductType";
@@ -52,7 +53,7 @@ const GrammokitchenLanding = ({ productDetails }: Props) => {
           <div className="mb-6 flex justify-center">
             {productDetails?.video ? (
               <div className="h-[450px] max-w-6xl rounded-xl border-2 border-[#A2449A] bg-[#A2449A] p-2 shadow-2xl md:h-[550px]">
-                <video
+                <RestingVideo
                   src={
                     productDetails?.video
                       ? generateProductImage(productDetails?.video)
@@ -60,7 +61,7 @@ const GrammokitchenLanding = ({ productDetails }: Props) => {
                   }
                   className="h-full w-full rounded-lg"
                   controls
-                  autoPlay
+                  startedBy="page"
                 />
               </div>
             ) : (

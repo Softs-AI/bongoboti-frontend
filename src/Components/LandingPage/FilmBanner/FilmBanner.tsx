@@ -1,6 +1,7 @@
 "use client";
 
 import Lively from "@/Components/ReusableComponents/Lively";
+import { releaseVideo, shouldHoldVideos } from "@/Components/utils/videoCare";
 import { Cormorant_Garamond } from "next/font/google";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import styles from "./FilmBanner.module.css";
@@ -39,18 +40,8 @@ const PHONE = "(max-width: 639px)";
 
 const AV1 = 'video/webm; codecs="av01.0.08M.10"';
 
-const shouldWait = () => {
-  const connection = (
-    navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }
-  ).connection;
-  return (
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    Boolean(connection?.saveData) ||
-    ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "")
-  );
-};
+/** How long a hidden tab keeps its film loaded, in milliseconds. */
+const HIDDEN_FOR = 30_000;
 
 /**
  * Whether the device plays the AV1 cut without wearing itself out. That file is
@@ -83,8 +74,9 @@ const playsAv1Easily = async () => {
  * opening frame; the film itself is only requested once the page has finished
  * loading and it is close to the screen, and not at all on a slow or
  * data-saving connection or for visitors who prefer reduced motion: they keep
- * the still. It rests while it is scrolled out of view, and is let go, with the
- * memory it holds, once it is far away; the browser's cache brings it back.
+ * the still. It rests while it is out of view or the tab is hidden, and is let
+ * go, with the memory it holds, once it has left the screen or the tab stays
+ * hidden; the browser's cache brings it back.
  */
 const FilmBanner = ({
   film,
@@ -104,33 +96,49 @@ const FilmBanner = ({
   const [hasFrames, setHasFrames] = useState(false);
 
   useEffect(() => {
-    if (shouldWait()) return;
+    if (shouldHoldVideos()) return;
     const section = sectionRef.current;
     if (!section) return;
-    let isGone = false;
+    let isNear = false;
+    let timer: number | undefined;
+    const load = async () => {
+      const easily = await playsAv1Easily();
+      // It may have been scrolled past, or the page left, in the meantime.
+      if (!isNear || document.hidden) return;
+      setIsAv1(easily);
+      setShape(window.matchMedia(PHONE).matches ? "mobile" : "desktop");
+    };
+    const letGo = () => {
+      setShape(null);
+      setHasFrames(false);
+    };
     const nearby = new IntersectionObserver(
-      async ([entry]) => {
+      ([entry]) => {
         if (!entry.isIntersecting) return;
-        const easily = await playsAv1Easily();
-        if (isGone) return;
-        setIsAv1(easily);
-        setShape(window.matchMedia(PHONE).matches ? "mobile" : "desktop");
+        isNear = true;
+        load();
       },
-      { rootMargin: "300px" },
+      { rootMargin: "100px" },
     );
-    const farAway = new IntersectionObserver(
+    // A little further out, so that a small scroll does not swap back and forth.
+    const away = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) return;
-        setShape(null);
-        setHasFrames(false);
+        isNear = false;
+        letGo();
       },
-      { rootMargin: "150%" },
+      { rootMargin: "200px" },
     );
-    let timer: number | undefined;
+    const onVisibility = () => {
+      window.clearTimeout(timer);
+      if (document.hidden) timer = window.setTimeout(letGo, HIDDEN_FOR);
+      else if (isNear) load();
+    };
     const start = () => {
       timer = window.setTimeout(() => {
         nearby.observe(section);
-        farAway.observe(section);
+        away.observe(section);
+        document.addEventListener("visibilitychange", onVisibility);
       }, 300);
     };
     if (document.readyState === "complete") start();
@@ -138,9 +146,10 @@ const FilmBanner = ({
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("load", start);
-      isGone = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+      isNear = false;
       nearby.disconnect();
-      farAway.disconnect();
+      away.disconnect();
     };
   }, []);
 
@@ -149,12 +158,22 @@ const FilmBanner = ({
     if (!shape || !video) return;
     // React does not write the `muted` attribute browsers check for autoplay.
     video.muted = true;
+    let isSeen = false;
+    const update = () => {
+      if (isSeen && !document.hidden) video.play().catch(() => {});
+      else video.pause();
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) video.pause();
-      else video.play().catch(() => {});
+      isSeen = entry.isIntersecting;
+      update();
     });
     observer.observe(video);
-    return () => observer.disconnect();
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      releaseVideo(video);
+    };
   }, [shape]);
 
   return (

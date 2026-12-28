@@ -1,10 +1,10 @@
 "use client";
 
 import { useContext, useState } from "react";
-import ReactPlayer from "react-player";
 import { Navigation, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 
+import RestingVideo from "@/Components/ReusableComponents/RestingVideo/RestingVideo";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { getReelsApi, SingleReelDetails } from "@/services/bannerServices";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -134,33 +134,16 @@ const ReelsVideos = ({ accessToken }: { accessToken: string }) => {
                 )}
 
                 {/* Video Player */}
-                <ReactPlayer
-                  url={generateProductImage(reel.videoUrl)}
-                  playing={isPlaying}
-                  loop
-                  // muted
-                  playsinline
-                  width="100%"
-                  height="100%"
-                  controls={true}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    opacity: isPlaying ? 1 : 0,
-                    pointerEvents: "none",
-                  }}
-                  config={{
-                    file: {
-                      attributes: {
-                        style: {
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                        },
-                      },
-                    },
-                  }}
-                />
+                {isPlaying && (
+                  <RestingVideo
+                    src={generateProductImage(reel.videoUrl)}
+                    startedBy="visitor"
+                    loop
+                    playsInline
+                    controls
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
               </div>
 
               {/* PRODUCT CARD */}

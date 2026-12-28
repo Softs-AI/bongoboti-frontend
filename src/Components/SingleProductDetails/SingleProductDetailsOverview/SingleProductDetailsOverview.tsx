@@ -5,9 +5,9 @@ import { SingleProductResponse } from "@/Types/productTypes";
 import { gtmDataLayerDataPass } from "@/lib/gtm";
 import dynamic from "next/dynamic";
 import { Suspense, useContext, useEffect } from "react";
-import ReactPlayer from "react-player";
 import ProductDescriptionsAccordion from "./ProductDescriptionsAccordion";
 import ProductDetailsWithCartAndOtherIcons from "./ProductDetailsWithCartAndOtherIcons";
+import ProductVideo from "./ProductVideo";
 import SingleProductImageViewerTwo from "./SingleProductImageViewerTwo";
 import { useProductVariants } from "./useProductVariants";
 
@@ -118,15 +118,7 @@ const SingleProductDetailsOverview = ({
       </div>
 
       {product?.video ? (
-        <div className="mx-auto mt-8 aspect-video max-w-[960px] overflow-hidden rounded-2xl bg-[#2b1016] lg:mt-10">
-          <ReactPlayer
-            className="react-player"
-            url={product.video}
-            width="100%"
-            height="100%"
-            controls
-          />
-        </div>
+        <ProductVideo key={product.video} url={product.video} />
       ) : null}
 
       {product?.linkedProduct?.slug ? (

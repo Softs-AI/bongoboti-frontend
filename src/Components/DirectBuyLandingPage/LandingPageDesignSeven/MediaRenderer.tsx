@@ -1,5 +1,6 @@
 "use client";
 
+import RestingVideo from "@/Components/ReusableComponents/RestingVideo/RestingVideo";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import Image from "next/image";
 import { useState } from "react";
@@ -48,7 +49,7 @@ const MediaRenderer = ({
           className,
         )}
       >
-        <video
+        <RestingVideo
           key={videoUrl}
           src={generateProductImage(videoUrl)}
           className="h-full w-full object-cover"
@@ -56,11 +57,10 @@ const MediaRenderer = ({
           muted
           loop
           playsInline
-          preload="metadata"
           aria-label={alt}
         >
           Your browser doesn&apos;t support embedded video.
-        </video>
+        </RestingVideo>
       </div>
     );
   }

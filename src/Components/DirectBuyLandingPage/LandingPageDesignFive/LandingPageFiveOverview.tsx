@@ -1,4 +1,5 @@
 "use client";
+import RestingVideo from "@/Components/ReusableComponents/RestingVideo/RestingVideo";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import {
   LandingPageProductDetails,
@@ -87,6 +88,7 @@ const LandingPageFiveOverview = ({ productDetails }: Props) => {
                   <div className="mx-auto max-w-full rounded-2xl bg-[#A2449A] p-2 sm:max-w-6xl">
                     {productDetails?.youtubeUrl ? (
                       <Iframe
+                        loading="lazy"
                         className="md:min-h-96 aspect-video w-full self-stretch rounded-lg"
                         url={productDetails?.youtubeUrl}
                         // frameBorder="0"
@@ -96,7 +98,7 @@ const LandingPageFiveOverview = ({ productDetails }: Props) => {
                     ) : (
                       <div>
                         <div className="h-[450px] max-w-6xl rounded-xl border-2 border-[#A2449A] bg-[#A2449A] p-2 shadow-2xl md:h-[550px]">
-                          <video
+                          <RestingVideo
                             src={
                               productDetails?.video
                                 ? generateProductImage(productDetails?.video)
@@ -104,7 +106,7 @@ const LandingPageFiveOverview = ({ productDetails }: Props) => {
                             }
                             className="h-full w-full rounded-lg"
                             controls
-                            autoPlay
+                            startedBy="page"
                           />
                         </div>
                       </div>

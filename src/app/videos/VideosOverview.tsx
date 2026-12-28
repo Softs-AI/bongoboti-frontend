@@ -1,9 +1,9 @@
 "use client";
 
 import { useContext, useState, useCallback } from "react";
-import ReactPlayer from "react-player";
 import Image from "next/image";
 
+import RestingVideo from "@/Components/ReusableComponents/RestingVideo/RestingVideo";
 import { generateProductImage } from "@/Components/utils/GenerateProductImage";
 import { getReelsApi, SingleReelDetails } from "@/services/bannerServices";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,29 +121,13 @@ const VideosOverview = ({
 
                 {/* ✅ VIDEO PLAYER — ONLY ONE MOUNTED */}
                 {isPlaying && (
-                  <ReactPlayer
-                    key={reel._id} // 🔥 important fix
-                    url={generateProductImage(reel.videoUrl)}
-                    playing={isPlaying}
+                  <RestingVideo
+                    src={generateProductImage(reel.videoUrl)}
+                    startedBy="visitor"
                     loop
-                    muted={false}
-                    playsinline
-                    width="100%"
-                    height="100%"
+                    playsInline
                     controls
-                    style={{ position: "absolute", inset: 0 }}
-                    config={{
-                      file: {
-                        attributes: {
-                          style: {
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                          },
-                        },
-                      },
-                    }}
-                    onEnded={() => setPlayingReelId(null)}
+                    className="absolute inset-0 h-full w-full object-cover"
                   />
                 )}
               </div>
